@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema de questões para concursos</title>
+<style>
+:root{--bg:#edf0f5;--sf:#fff;--ink:#1a2230;--mut:#586274;--ln:#c9d0dc;--ac:#2c4a8c;--acb:#e6edfb;--ok:#17703f;--okb:#e3f4ea;--bad:#a82b28;--badb:#fbe9e8}
+@media(prefers-color-scheme:dark){:root{--bg:#10141b;--sf:#1a202a;--ink:#e7ebf2;--mut:#9aa5b7;--ln:#3a4455;--ac:#8fb0ff;--acb:#22304f;--ok:#6fd49b;--okb:#17301f;--bad:#ff9b96;--badb:#3a1c1b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+h1{font:700 1.7rem/1.25 Georgia,"Times New Roman",serif;margin:.2em 0 .4em}
+h2{font:700 1.2rem/1.3 Georgia,serif;margin:1.4em 0 .5em}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:18px;margin:14px 0}
+.mut{color:var(--mut);font-size:.92rem}
+.enun{font:1.12rem/1.65 Georgia,"Times New Roman",serif;white-space:pre-wrap;margin:.2em 0 1em}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);padding:10px 16px;min-height:44px}
+button:disabled{cursor:not-allowed;opacity:.55}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
+button.link{border:0;background:none;color:var(--ac);text-decoration:underline;padding:6px;min-height:0}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.top .pos{font-weight:700}
+.tag{border:1px solid var(--ln);border-radius:99px;padding:1px 10px;font-size:.85rem;color:var(--mut)}
+.top .link{margin-left:auto}
+.bar{height:8px;background:var(--ln);border-radius:9px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0}
+.opt{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+.pick{flex:1;display:flex;gap:12px;align-items:flex-start;text-align:left;border:2px solid var(--ln);background:var(--sf);padding:12px 14px;white-space:pre-wrap}
+.mk{flex:none;width:28px;height:28px;border:2px solid var(--mut);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.opt.sel .pick{border-color:var(--ac);background:var(--acb);box-shadow:inset 5px 0 0 var(--ac)}
+.opt.sel .mk{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.opt.el .pick{border-style:dashed;background:transparent;color:#8a93a3;text-decoration:line-through;text-decoration-thickness:2px}
+.opt.el .mk{border-color:#8a93a3;color:#8a93a3}
+.opt.good .pick{border-color:var(--ok);background:var(--okb)}
+.opt.bad .pick{border-color:var(--bad);background:var(--badb)}
+.opt .pick:disabled{opacity:1;color:inherit}
+.opt.el .pick:disabled{color:#8a93a3}
+.badge{display:block;font-weight:700;font-size:.85rem;margin-top:4px;text-decoration:none}
+.good .badge{color:var(--ok)}.bad .badge{color:var(--bad)}
+.elim{flex:none;width:92px;font-size:.88rem;padding:6px}
+.elim[aria-pressed=true]{background:var(--ln)}
+.fb{border-radius:10px;padding:14px 16px;margin:14px 0;border:2px solid}
+.fb.ok{background:var(--okb);border-color:var(--ok)}
+.fb.er{background:var(--badb);border-color:var(--bad)}
+.fb h3{margin:0 0 6px;font-size:1.08rem}
+.fb p{white-space:pre-wrap;margin:.3em 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.msg{padding:10px 14px;border-radius:8px;border:1px solid var(--bad);background:var(--badb);margin:10px 0}
+.msg.info{border-color:var(--ac);background:var(--acb)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{border:1px solid var(--ln);border-radius:8px;padding:10px;background:var(--sf)}
+.stat b{display:block;font-size:1.6rem;line-height:1.2}
+.stack{display:flex;height:16px;border-radius:9px;overflow:hidden;background:var(--ln);margin:12px 0 6px}
+.stack i{display:block;height:100%}
+.f{margin:.7em 0}.f>strong{display:block;font-size:.88rem;color:var(--mut)}.f p{margin:.1em 0;white-space:pre-wrap}
+textarea{width:100%;min-height:180px;font:.85rem/1.4 monospace;background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:8px}
+input[type=file]{font:inherit;max-width:100%}
+ul{padding-left:1.2em}
+[hidden]{display:none!important}
+@media(max-width:480px){.opt{flex-direction:column}.elim{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<section id="intro">
+  <h1>Sistema de questões para concursos</h1>
+  <p>Carregue o arquivo JSON de questões, inicie a sessão e resolva uma questão por vez. O gabarito só aparece depois que você confirmar a resposta. Ao final, copie os erros para pedir a análise de outra IA.</p>
+  <div class="card">
+    <label for="file"><strong>Arquivo JSON de questões</strong></label><br>
+    <input type="file" id="file" accept=".json,application/json">
+    <div id="loadmsg" role="status" aria-live="polite"></div>
+    <div id="summary" hidden></div>
+    <div class="actions"><button id="start" class="pri" disabled>Iniciar sessão</button></div>
+  </div>
+</section>
+
+<section id="quiz" hidden>
+  <div class="top">
+    <span class="pos" id="pos"></span><span class="tag" id="tipo"></span><span class="tag" id="qid"></span>
+    <button class="link" id="end" type="button">Encerrar sessão</button>
+  </div>
+  <div class="bar" role="progressbar" id="prog" aria-label="Progresso da sessão" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
+  <div id="endbox" class="msg info" hidden>
+    <p>Encerrar agora? Questões não confirmadas serão listadas como não respondidas, não como erros.</p>
+    <div class="actions"><button id="endyes" class="pri" type="button">Encerrar e ver relatório</button><button id="endno" type="button">Continuar</button></div>
+  </div>
+  <article class="card">
+    <p class="enun" id="enun"></p>
+    <div id="opts" role="group" aria-label="Opções de resposta"></div>
+  </article>
+  <div id="fb"></div>
+  <div class="actions">
+    <button id="confirm" class="pri" type="button" disabled>Confirmar resposta</button>
+    <button id="next" class="pri" type="button" hidden>Próxima questão</button>
+  </div>
+  <p class="mut" id="hint">Selecione uma resposta para confirmar. “Riscar” apenas marca visualmente o que você descartou.</p>
+</section>
+
+<section id="result" hidden>
+  <h1>Relatório final</h1>
+  <div class="grid" id="stats"></div>
+  <div class="card"><div class="stack" id="stack" role="img"></div><div class="mut" id="legend"></div></div>
+  <div id="bytype"></div>
+  <div class="actions">
+    <button id="cpErr" class="pri" type="button">Copiar erros para análise por IA</button>
+    <button id="cpAll" type="button">Copiar relatório completo</button>
+  </div>
+  <div id="cpmsg" role="status" aria-live="polite"></div>
+  <div id="fallback" hidden class="card">
+    <p>Não foi possível copiar automaticamente. Selecione o texto abaixo e copie manualmente (Ctrl+C).</p>
+    <textarea id="fbtext" readonly aria-label="Texto para cópia manual"></textarea>
+  </div>
+  <h2>Questões erradas</h2><div id="wrong"></div>
+  <h2>Questões não respondidas</h2><div id="unans"></div>
+  <div class="actions">
+    <button id="again" type="button">Nova sessão (embaralhar de novo)</button>
+    <button id="reload" type="button">Carregar outro arquivo</button>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+/* ===== Utilidades ===== */
+const $ = s => document.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "class" ? (e.className = v) : e.setAttribute(k, v);
+  e.append(...kids);
+  return e;
+};
+const TIPOS = { CEBRASPE: ["Certo", "Errado"], FGV: ["A", "B", "C", "D", "E"] };
+const INSTRUCAO = "Analise as questões que errei e identifique padrões no meu raciocínio. Agrupe os erros por confusão conceitual, interpretação do enunciado, generalização indevida, desconhecimento do conteúdo ou outras categorias justificadas pelas evidências. Para cada padrão, apresente as questões que o sustentam, explique a provável origem do erro sem presumir informações não fornecidas, indique como distinguir os conceitos envolvidos e proponha recomendações específicas de estudo. Diferencie conclusões sustentadas pelos dados de hipóteses que precisariam ser confirmadas.";
+const show = id => ["intro", "quiz", "result"].forEach(s => ($("#" + s).hidden = s !== id));
+const pct = (a, b) => (b ? (a / b * 100).toFixed(1).replace(".", ",") + "%" : "—");
+function rich(el, text) { // exibe **negrito** como <strong>, sempre via textContent
+  el.replaceChildren();
+  text.split(/(\*\*[^*]+\*\*)/).forEach(p => {
+    if (/^\*\*[^*]+\*\*$/.test(p)) { const b = document.createElement("strong"); b.textContent = p.slice(2, -2); el.append(b); }
+    else if (p) el.append(p);
+  });
+}
+
+/* ===== Carregamento e validação ===== */
+function validar(data) {
+  if (!Array.isArray(data)) throw new Error("O arquivo deve conter uma lista (array) de questões.");
+  const validas = [], invalidas = [], ids = new Set();
+  data.forEach((q, n) => {
+    const p = [];
+    if (!q || typeof q !== "object" || Array.isArray(q)) { invalidas.push({ id: `(item ${n + 1})`, problemas: ["o item não é um objeto"] }); return; }
+    const idOk = typeof q.id === "string" && q.id.trim() !== "";
+    if (!idOk) p.push('campo "id" ausente ou inválido');
+    else if (ids.has(q.id)) p.push("id duplicado");
+    if (idOk) ids.add(q.id);
+    for (const k of ["enunciado", "justificativa"]) if (typeof q[k] !== "string" || !q[k].trim()) p.push(`campo "${k}" ausente ou vazio`);
+    const ops = TIPOS[q.tipo];
+    if (!ops) p.push(`tipo desconhecido ou ausente (${JSON.stringify(q.tipo)})`);
+    else {
+      if (!ops.includes(q.gabarito)) p.push(`gabarito ${JSON.stringify(q.gabarito)} inválido para ${q.tipo}`);
+      if (q.tipo === "FGV") {
+        if (!q.alternativas || typeof q.alternativas !== "object") p.push('campo "alternativas" ausente');
+        else for (const k of ops) if (typeof q.alternativas[k] !== "string" || !q.alternativas[k].trim()) p.push(`alternativa ${k} ausente ou vazia`);
+      }
+    }
+    p.length ? invalidas.push({ id: idOk ? q.id : `(item ${n + 1})`, problemas: p }) : validas.push(q);
+  });
+  return { validas, invalidas };
+}
+function onFile(ev) {
+  const f = ev.target.files[0], msg = $("#loadmsg");
+  S.all = []; $("#start").disabled = true; $("#summary").hidden = true; msg.replaceChildren();
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onerror = () => msg.replaceChildren(h("div", { class: "msg" }, "Não foi possível ler o arquivo selecionado."));
+  rd.onload = () => {
+    try {
+      const { validas, invalidas } = validar(JSON.parse(rd.result));
+      S.all = validas; resumoCarga(validas, invalidas);
+    } catch (e) {
+      msg.replaceChildren(h("div", { class: "msg" }, "Erro ao carregar o JSON: " + e.message));
+    }
+  };
+  rd.readAsText(f, "utf-8");
+}
+function resumoCarga(validas, invalidas) {
+  const box = $("#summary"); box.replaceChildren(); box.hidden = false;
+  box.append(h("p", {}, h("strong", {}, `${validas.length} questões válidas carregadas.`)));
+  const cont = {}; validas.forEach(q => (cont[q.tipo] = (cont[q.tipo] || 0) + 1));
+  box.append(h("ul", {}, ...Object.entries(cont).map(([t, n]) => h("li", {}, `${t}: ${n}`))));
+  if (invalidas.length) {
+    box.append(h("div", { class: "msg" }, h("strong", {}, `${invalidas.length} questão(ões) inválida(s) — serão ignoradas na sessão:`),
+      h("ul", {}, ...invalidas.map(i => h("li", {}, `${i.id}: ${i.problemas.join("; ")}`)))));
+  }
+  $("#start").disabled = validas.length === 0;
+  if (!validas.length) box.append(h("div", { class: "msg" }, "Nenhuma questão válida para iniciar a sessão."));
+}
+
+/* ===== Estado da sessão ===== */
+const S = { all: [], queue: [], i: 0, rec: [], sel: null, elim: new Set(), done: false };
+const cur = () => S.queue[S.i];
+const opcoes = q => TIPOS[q.tipo];
+function embaralhar(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function iniciar() {
+  if (!S.all.length) return;
+  S.queue = embaralhar(S.all); S.i = 0; S.rec = [];
+  show("quiz"); renderQ();
+}
+
+/* ===== Apresentação da questão ===== */
+function renderQ() {
+  const q = cur();
+  S.sel = null; S.elim = new Set(); S.done = false;
+  $("#pos").textContent = `Questão ${S.i + 1} de ${S.queue.length}`;
+  $("#tipo").textContent = q.tipo; $("#qid").textContent = q.id;
+  $("#enun").textContent = q.enunciado;
+  $("#fb").replaceChildren(); $("#endbox").hidden = true; $("#next").hidden = true;
+  desenharOpcoes(); atualizarBarra(); atualizarConfirmar();
+  window.scrollTo(0, 0);
+}
+function atualizarBarra() {
+  const n = S.i + (S.done ? 1 : 0), p = Math.round(n / S.queue.length * 100);
+  $("#fill").style.width = p + "%";
+  $("#prog").setAttribute("aria-valuenow", p);
+  $("#prog").setAttribute("aria-valuetext", `${n} de ${S.queue.length} questões respondidas`);
+}
+function atualizarConfirmar() {
+  const b = $("#confirm");
+  b.hidden = S.done; b.disabled = S.sel === null;
+  $("#hint").hidden = S.done;
+}
+function desenharOpcoes(foco) {
+  const q = cur(), box = $("#opts"), cebraspe = q.tipo === "CEBRASPE";
+  box.replaceChildren();
+  opcoes(q).forEach(k => {
+    const escolhida = S.sel === k, riscada = S.elim.has(k) && !escolhida;
+    const gab = S.done && k === q.gabarito, errada = S.done && escolhida && k !== q.gabarito;
+    const cls = ["opt", escolhida && "sel", riscada && !S.done && "el", riscada && S.done && !gab && "el", gab && "good", errada && "bad"].filter(Boolean).join(" ");
+    const texto = cebraspe ? k : q.alternativas[k];
+    const nome = cebraspe ? k : `Alternativa ${k}`;
+    const info = h("span", {}, texto);
+    if (gab || errada) info.append(h("span", { class: "badge" },
+      gab && escolhida ? "✓ Sua resposta e gabarito" : gab ? "✓ Gabarito" : "✗ Sua resposta"));
+    const pick = h("button", { type: "button", class: "pick", "data-k": k, "aria-pressed": String(escolhida), "aria-label": `${nome}${escolhida ? ", selecionada" : ""}${riscada ? ", riscada" : ""}` },
+      h("span", { class: "mk", "aria-hidden": "true" }, cebraspe ? (escolhida ? "●" : "") : k), info);
+    pick.disabled = S.done;
+    pick.onclick = () => { if (S.done) return; S.sel = k; S.elim.delete(k); desenharOpcoes({ k, t: "pick" }); atualizarConfirmar(); };
+    const el = h("button", { type: "button", class: "elim", "data-k": k, "aria-pressed": String(riscada),
+      "aria-label": `${riscada ? "Restaurar" : "Riscar"} ${nome}` }, riscada ? "Restaurar" : "Riscar");
+    el.disabled = S.done || escolhida;
+    if (escolhida && !S.done) el.title = "Troque a seleção para poder riscar esta opção";
+    el.onclick = () => { if (S.done || S.sel === k) return; S.elim.has(k) ? S.elim.delete(k) : S.elim.add(k); desenharOpcoes({ k, t: "elim" }); };
+    box.append(h("div", { class: cls }, pick, el));
+  });
+  if (foco) { const e = box.querySelector(`.${foco.t}[data-k="${foco.k}"]`); if (e) e.focus(); }
+}
+
+/* ===== Correção ===== */
+function confirmar() {
+  if (S.done || S.sel === null) return;       // protege contra cliques repetidos
+  const q = cur();
+  S.done = true;
+  const acertou = S.sel === q.gabarito;
+  S.rec.push({
+    posicao: S.i + 1, id: q.id, tipo: q.tipo, enunciado: q.enunciado,
+    alternativas: q.alternativas ? { ...q.alternativas } : null,
+    resposta: S.sel, gabarito: q.gabarito, resultado: acertou ? "acerto" : "erro",
+    justificativa: q.justificativa, eliminadas: opcoes(q).filter(k => S.elim.has(k) && k !== S.sel)
+  });
+  desenharOpcoes(); atualizarBarra(); atualizarConfirmar();
+  const just = h("p", {}); rich(just, q.justificativa);
+  $("#fb").replaceChildren(h("div", { class: "fb " + (acertou ? "ok" : "er"), role: "status" },
+    h("h3", {}, acertou ? "✓ Você acertou." : `✗ Você errou. Gabarito: ${q.gabarito}.`),
+    h("strong", {}, "Justificativa"), just));
+  const nx = $("#next"); nx.hidden = false;
+  nx.textContent = S.i === S.queue.length - 1 ? "Ver relatório final" : "Próxima questão";
+  nx.focus();
+}
+function avancar() {
+  if (!S.done) return;
+  if (S.i === S.queue.length - 1) return mostrarRelatorio();
+  S.i++; renderQ();
+}
+
+/* ===== Estatísticas ===== */
+function estatisticas() {
+  const total = S.queue.length, resp = S.rec.length;
+  const acertos = S.rec.filter(r => r.resultado === "acerto").length;
+  const porTipo = {};
+  S.rec.forEach(r => { const t = (porTipo[r.tipo] ||= { resp: 0, ac: 0 }); t.resp++; if (r.resultado === "acerto") t.ac++; });
+  const ids = new Set(S.rec.map(r => r.id));
+  const naoResp = S.queue.map((q, n) => ({ q, pos: n + 1 })).filter(x => !ids.has(x.q.id));
+  return { total, resp, acertos, erros: resp - acertos, naoResp, porTipo, perc: pct(acertos, resp) };
+}
+
+/* ===== Relatório na tela ===== */
+function campo(rotulo, valor) { return h("div", { class: "f" }, h("strong", {}, rotulo), h("p", {}, valor)); }
+const respTxt = (r, k) => (r.alternativas ? `${k}) ${r.alternativas[k]}` : k);
+function mostrarRelatorio() {
+  const e = estatisticas();
+  show("result");
+  $("#stats").replaceChildren(...[["Total", e.total], ["Respondidas", e.resp], ["Acertos", e.acertos], ["Erros", e.erros], ["Não respondidas", e.naoResp.length], ["% de acertos", e.perc]]
+    .map(([l, v]) => h("div", { class: "stat" }, h("b", {}, String(v)), h("span", { class: "mut" }, l))));
+  const seg = (n, cor) => { const i = h("i"); i.style.width = (e.total ? n / e.total * 100 : 0) + "%"; i.style.background = cor; return i; };
+  $("#stack").replaceChildren(seg(e.acertos, "var(--ok)"), seg(e.erros, "var(--bad)"));
+  $("#stack").setAttribute("aria-label", `${e.acertos} acertos, ${e.erros} erros, ${e.naoResp.length} não respondidas`);
+  $("#legend").textContent = `Verde: ${e.acertos} acertos · Vermelho: ${e.erros} erros · Cinza: ${e.naoResp.length} não respondidas`;
+  const tipos = Object.entries(e.porTipo);
+  $("#bytype").replaceChildren(...(tipos.length ? [h("h2", {}, "Desempenho por tipo"), h("ul", {}, ...tipos.map(([t, d]) =>
+    h("li", {}, `${t}: ${d.ac} acertos em ${d.resp} respondidas (${pct(d.ac, d.resp)})`)))] : []));
+  const erradas = S.rec.filter(r => r.resultado === "erro");
+  $("#wrong").replaceChildren(...(erradas.length ? erradas.map(cardErro) : [h("p", { class: "mut" }, e.resp ? "Nenhuma questão errada nesta sessão." : "Nenhuma questão foi respondida.")]));
+  $("#unans").replaceChildren(...(e.naoResp.length ? [h("p", { class: "mut" }, "Estas questões não foram confirmadas e não contam como erros."),
+    h("ul", {}, ...e.naoResp.map(x => h("li", {}, `Posição ${x.pos} — ${x.q.id} (${x.q.tipo})`)))] : [h("p", { class: "mut" }, "Nenhuma.")]));
+  $("#cpmsg").replaceChildren(); $("#fallback").hidden = true;
+  window.scrollTo(0, 0);
+}
+function cardErro(r) {
+  const c = h("article", { class: "card" }, h("strong", {}, `${r.id} · ${r.tipo} · posição ${r.posicao}`), campo("Enunciado", r.enunciado));
+  if (r.alternativas) c.append(campo("Alternativas", Object.keys(r.alternativas).map(k => `${k}) ${r.alternativas[k]}`).join("\n")));
+  c.append(campo("Sua resposta", respTxt(r, r.resposta)), campo("Gabarito", respTxt(r, r.gabarito)));
+  const j = h("p", {}); rich(j, r.justificativa);
+  c.append(h("div", { class: "f" }, h("strong", {}, "Justificativa"), j));
+  if (r.eliminadas.length) c.append(campo("Alternativas que você riscou", r.eliminadas.join(", ")));
+  return c;
+}
+
+/* ===== Geração dos textos de exportação ===== */
+function blocoMd(r, comResultado) {
+  const L = [`## ${r.id} (${r.tipo}) — posição ${r.posicao} na sessão`];
+  if (comResultado) L.push(`**Resultado:** ${r.resultado === "acerto" ? "ACERTO" : "ERRO"}`);
+  L.push(`**Enunciado:**\n${r.enunciado}`);
+  if (r.alternativas) L.push("**Alternativas:**\n" + Object.keys(r.alternativas).map(k => `- ${k}) ${r.alternativas[k]}`).join("\n"));
+  L.push(`**Resposta escolhida:** ${respTxt(r, r.resposta)}`, `**Gabarito:** ${respTxt(r, r.gabarito)}`, `**Justificativa original:**\n${r.justificativa}`,
+    `**Alternativas eliminadas pelo usuário:** ${r.eliminadas.length ? r.eliminadas.join(", ") : "nenhuma"}`);
+  return L.join("\n\n");
+}
+function mdErros() {
+  const erradas = S.rec.filter(r => r.resultado === "erro");
+  if (!erradas.length) return null;
+  return [INSTRUCAO, `---\n\nQuestões respondidas: ${S.rec.length}. Questões erradas: ${erradas.length}.`, ...erradas.map(r => blocoMd(r, false))].join("\n\n");
+}
+function mdCompleto() {
+  const e = estatisticas();
+  const L = ["# Relatório de desempenho",
+    `- Total de questões: ${e.total}\n- Respondidas: ${e.resp}\n- Acertos: ${e.acertos}\n- Erros: ${e.erros}\n- Não respondidas: ${e.naoResp.length}\n- Percentual de acertos (sobre respondidas): ${e.perc}`,
+    "## Desempenho por tipo\n" + (Object.entries(e.porTipo).map(([t, d]) => `- ${t}: ${d.ac}/${d.resp} (${pct(d.ac, d.resp)})`).join("\n") || "- sem dados"),
+    "# Questões respondidas", ...(S.rec.length ? S.rec.map(r => blocoMd(r, true)) : ["Nenhuma."]),
+    "# Questões não respondidas (não contam como erro)\n" + (e.naoResp.map(x => `- ${x.q.id} (${x.q.tipo}), posição ${x.pos}`).join("\n") || "Nenhuma.")];
+  return L.join("\n\n");
+}
+
+/* ===== Área de transferência ===== */
+function aviso(texto, info) { $("#cpmsg").replaceChildren(h("div", { class: "msg" + (info ? " info" : "") }, texto)); }
+async function copiar(texto, rotulo) {
+  $("#fallback").hidden = true;
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("API indisponível");
+    await navigator.clipboard.writeText(texto);
+    aviso(`${rotulo} copiado para a área de transferência.`, true);
+  } catch (_) {
+    aviso("A cópia automática falhou neste navegador. Use o texto abaixo para copiar manualmente.");
+    $("#fbtext").value = texto; $("#fallback").hidden = false; $("#fbtext").focus(); $("#fbtext").select();
+  }
+}
+function copiarErros() {
+  const t = mdErros();
+  if (!t) return aviso("Nenhuma questão respondida foi errada, então não há erros para analisar.", true);
+  copiar(t, "Relatório de erros");
+}
+
+/* ===== Eventos ===== */
+$("#file").addEventListener("change", onFile);
+$("#start").onclick = iniciar;
+$("#confirm").onclick = confirmar;
+$("#next").onclick = avancar;
+$("#end").onclick = () => { $("#endbox").hidden = false; $("#endyes").focus(); };
+$("#endno").onclick = () => { $("#endbox").hidden = true; $("#end").focus(); };
+$("#endyes").onclick = mostrarRelatorio;
+$("#cpErr").onclick = copiarErros;
+$("#cpAll").onclick = () => copiar(mdCompleto(), "Relatório completo");
+$("#again").onclick = iniciar;
+$("#reload").onclick = () => { show("intro"); };
+</script>
+</body>
+</html>

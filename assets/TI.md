@@ -1,0 +1,297 @@
+# Concurso Banco Central — FGV
+## Checklist de conteúdos programáticos — Tecnologia da Informação
+
+### 1. Gestão de ameaças, vulnerabilidades e riscos cibernéticos
+
+- [ ] **1.1. Gestão de Ameaças e Vulnerabilidades (GAV)**
+  - [ ] Gestão de Ameaças e Vulnerabilidades (GAV).
+- [ ] **1.2. Identificação, classificação e priorização**
+  - [ ] Identificação de ameaças.
+  - [ ] Classificação de ameaças.
+  - [ ] Priorização de ameaças.
+  - [ ] Identificação de vulnerabilidades.
+  - [ ] Classificação de vulnerabilidades.
+  - [ ] Priorização de vulnerabilidades.
+- [ ] **1.3. Avaliação e tratamento de riscos**
+  - [ ] Avaliação de riscos cibernéticos.
+  - [ ] Tratamento de riscos cibernéticos.
+- [ ] **1.4. Análise de impactos e riscos residuais**
+  - [ ] Análise de impactos.
+  - [ ] Análise de riscos residuais.
+- [ ] **1.5. Planos de tratamento de riscos**
+  - [ ] Elaboração de planos de tratamento de riscos.
+- [ ] **1.6. Indicadores de risco**
+  - [ ] Definição de indicadores de risco.
+  - [ ] Acompanhamento de indicadores de risco.
+- [ ] **1.7. Priorização de medidas de segurança**
+  - [ ] Priorização de medidas de segurança com base nos riscos institucionais.
+- [ ] **1.8. Superfície de ataque**
+  - [ ] Redução da superfície de ataque.
+
+### 2. Defesa cibernética, inteligência de ameaças e resposta a incidentes
+
+- [ ] **2.1. Equipes de segurança**
+  - [ ] Red Team.
+  - [ ] Blue Team.
+  - [ ] Purple Team.
+- [ ] **2.2. Simulação e validação de segurança**
+  - [ ] Simulação controlada de ataques.
+  - [ ] Validação de controles de segurança.
+- [ ] **2.3. Comportamento de atacantes**
+  - [ ] Técnicas de atacantes.
+  - [ ] Táticas de atacantes.
+  - [ ] Procedimentos de atacantes (TTPs).
+- [ ] **2.4. Inteligência de Ameaças Cibernéticas**
+  - [ ] Cyber Threat Intelligence (CTI).
+- [ ] **2.5. Indicadores de comprometimento**
+  - [ ] Indicators of Compromise (IoCs).
+- [ ] **2.6. Referencial MITRE ATT&CK**
+  - [ ] MITRE ATT&CK.
+- [ ] **2.7. Centro de Operações de Segurança**
+  - [ ] Security Operations Center (SOC).
+  - [ ] Arquitetura de SOC.
+  - [ ] Funcionamento de SOC.
+  - [ ] Processos de SOC.
+- [ ] **2.8. Soluções de segurança**
+  - [ ] SIEM.
+  - [ ] SOAR.
+  - [ ] EDR.
+  - [ ] XDR.
+  - [ ] NDR.
+- [ ] **2.9. Identificação e análise de incidentes**
+  - [ ] Identificação de incidentes cibernéticos.
+  - [ ] Classificação de incidentes cibernéticos.
+  - [ ] Investigação de incidentes cibernéticos.
+  - [ ] Análise de incidentes cibernéticos.
+- [ ] **2.10. Tratamento de incidentes**
+  - [ ] Contenção de incidentes.
+  - [ ] Erradicação de incidentes.
+  - [ ] Recuperação após incidentes.
+  - [ ] Prevenção de recorrência de incidentes.
+- [ ] **2.11. Detecção e melhoria contínua**
+  - [ ] Detecção de ameaças.
+  - [ ] Melhoria contínua dos mecanismos de defesa.
+
+### 3. Segurança de aplicações, desenvolvimento seguro e inteligência artificial
+
+- [ ] **3.1. Desenvolvimento seguro**
+  - [ ] Práticas de desenvolvimento seguro.
+  - [ ] DevSecOps.
+- [ ] **3.2. Análise estática de código**
+  - [ ] Static Application Security Testing (SAST).
+- [ ] **3.3. Vulnerabilidades em aplicações**
+  - [ ] Identificação de vulnerabilidades em aplicações.
+  - [ ] Análise de vulnerabilidades em aplicações.
+  - [ ] Correção de vulnerabilidades em aplicações.
+- [ ] **3.4. Ferramentas de análise de código**
+  - [ ] SonarQube.
+  - [ ] GitHub Enterprise.
+  - [ ] CodeQL.
+- [ ] **3.5. Segurança no ciclo de desenvolvimento**
+  - [ ] Integração de controles de segurança ao ciclo de desenvolvimento de software.
+- [ ] **3.6. Inteligência artificial e IA generativa**
+  - [ ] Riscos de segurança associados à inteligência artificial.
+  - [ ] Riscos de segurança associados à IA generativa.
+- [ ] **3.7. Proteção de dados no uso de IA**
+  - [ ] Proteção de dados institucionais no uso de soluções de inteligência artificial.
+  - [ ] Proteção de informações institucionais no uso de soluções de inteligência artificial.
+- [ ] **3.8. Ameaças a sistemas de IA**
+  - [ ] Ameaças específicas a sistemas de inteligência artificial.
+- [ ] **3.9. Governança e controles de segurança em IA**
+  - [ ] Governança de soluções de inteligência artificial.
+  - [ ] Implementação de controles de segurança para soluções de inteligência artificial.
+
+### 4. Segurança de nuvem, contêineres e ambientes de orquestração
+
+- [ ] **4.1. Ambientes de nuvem**
+  - [ ] Segurança de nuvens públicas.
+  - [ ] Segurança de nuvens privadas.
+  - [ ] Segurança de nuvens híbridas.
+  - [ ] Segurança de ambientes multicloud.
+- [ ] **4.2. Gestão de identidades e acessos em nuvem**
+  - [ ] Gestão de identidades em ambientes de nuvem.
+  - [ ] Gestão de acessos em ambientes de nuvem.
+  - [ ] Microsoft Entra ID.
+- [ ] **4.3. Configuração segura de nuvem**
+  - [ ] Configuração segura de serviços em nuvem.
+  - [ ] Configuração segura de recursos em nuvem.
+- [ ] **4.4. Proteção de cargas de trabalho e dados**
+  - [ ] Proteção de cargas de trabalho em ambientes de nuvem.
+  - [ ] Proteção de dados em ambientes de nuvem.
+- [ ] **4.5. Responsabilidades de segurança em nuvem**
+  - [ ] Responsabilidades de segurança dos provedores de serviços de nuvem.
+  - [ ] Responsabilidades de segurança dos contratantes de serviços de nuvem.
+- [ ] **4.6. Segurança de contêineres e Kubernetes**
+  - [ ] Segurança de contêineres.
+  - [ ] Segurança de Kubernetes.
+  - [ ] Red Hat OpenShift.
+- [ ] **4.7. Imagens e registros de contêineres**
+  - [ ] Segurança de imagens de contêineres.
+  - [ ] Segurança de registros de contêineres.
+- [ ] **4.8. Vulnerabilidades e segredos em contêineres**
+  - [ ] Gestão de vulnerabilidades em ambientes de contêineres.
+  - [ ] Gestão de segredos em ambientes de contêineres.
+- [ ] **4.9. Isolamento e políticas de rede**
+  - [ ] Isolamento de cargas de trabalho.
+  - [ ] Aplicação de políticas de rede.
+- [ ] **4.10. Pipelines de integração e entrega contínuas**
+  - [ ] Segurança de pipelines de integração contínua (CI).
+  - [ ] Segurança de pipelines de entrega contínua (CD).
+  - [ ] Segurança de pipelines CI/CD.
+- [ ] **4.11. Monitoramento e proteção em tempo de execução**
+  - [ ] Monitoramento de ambientes.
+  - [ ] Detecção de ameaças.
+  - [ ] Proteção em tempo de execução (runtime).
+
+### 5. Segurança de redes, identidades e sistemas operacionais
+
+- [ ] **5.1. Arquitetura e segmentação de redes**
+  - [ ] Arquitetura de redes.
+  - [ ] Segmentação de redes.
+- [ ] **5.2. Mecanismos de segurança de redes**
+  - [ ] Firewalls.
+  - [ ] Proxies web.
+  - [ ] Mecanismos de controle de acesso à rede.
+- [ ] **5.3. Monitoramento e proteção de redes**
+  - [ ] Monitoramento de tráfego.
+  - [ ] Detecção de ameaças.
+  - [ ] Proteção de ambientes críticos.
+- [ ] **5.4. Segurança de identidades e autenticação**
+  - [ ] Segurança de identidades.
+  - [ ] Segurança de credenciais.
+  - [ ] Mecanismos de autenticação.
+- [ ] **5.5. Gestão de privilégios e acessos**
+  - [ ] Gestão de privilégios.
+  - [ ] Gestão de acessos.
+- [ ] **5.6. Segurança do Active Directory**
+  - [ ] Hardening de controladores de domínio.
+  - [ ] Políticas de segurança do Active Directory.
+  - [ ] Detecção de ataques ao Active Directory.
+  - [ ] Mitigação de ataques ao Active Directory.
+- [ ] **5.7. Princípios de Zero Trust**
+  - [ ] Princípios de Zero Trust.
+  - [ ] Verificação contínua de identidades.
+  - [ ] Controle de acesso contextual.
+- [ ] **5.8. Segurança de servidores**
+  - [ ] Segurança de servidores Windows.
+  - [ ] Segurança de servidores Red Hat Enterprise Linux (RHEL).
+- [ ] **5.9. Segurança de estações de trabalho**
+  - [ ] Segurança de estações de trabalho Windows 11.
+- [ ] **5.10. Hardening de sistemas operacionais**
+  - [ ] Hardening de sistemas operacionais.
+  - [ ] Configuração segura de serviços.
+- [ ] **5.11. Gestão de atualizações e correções**
+  - [ ] Gestão de atualizações.
+  - [ ] Gestão de correções de segurança.
+- [ ] **5.12. Auditoria e controle de acessos**
+  - [ ] Auditoria de acessos e privilégios.
+  - [ ] Monitoramento de acessos e privilégios.
+  - [ ] Controle de acessos e privilégios.
+- [ ] **5.13. Proteção de endpoints**
+  - [ ] Proteção de endpoints.
+  - [ ] Proteção de credenciais.
+  - [ ] Proteção de dados.
+
+### 6. Criptografia, proteção de chaves e gestão de acessos privilegiados
+
+- [ ] **6.1. Criptografia pós-quântica**
+  - [ ] Fundamentos da criptografia pós-quântica.
+- [ ] **6.2. Computação quântica e criptografia**
+  - [ ] Impactos da computação quântica sobre os mecanismos criptográficos atuais.
+- [ ] **6.3. Algoritmos e padrões pós-quânticos**
+  - [ ] Algoritmos de criptografia pós-quântica.
+  - [ ] Padrões de criptografia pós-quântica.
+- [ ] **6.4. Migração para soluções resistentes a ataques quânticos**
+  - [ ] Avaliação de riscos da migração.
+  - [ ] Planejamento da migração.
+  - [ ] Soluções resistentes a ataques quânticos.
+- [ ] **6.5. Módulos de segurança criptográfica**
+  - [ ] Hardware Security Module (HSM).
+  - [ ] Arquitetura de HSM.
+  - [ ] Funcionamento de HSM.
+- [ ] **6.6. Gestão do ciclo de vida de chaves criptográficas**
+  - [ ] Geração de chaves criptográficas.
+  - [ ] Armazenamento de chaves criptográficas.
+  - [ ] Proteção de chaves criptográficas.
+  - [ ] Ciclo de vida de chaves criptográficas.
+- [ ] **6.7. Integração de HSMs**
+  - [ ] Integração de HSMs com aplicações.
+  - [ ] Integração de HSMs com serviços.
+- [ ] **6.8. Gestão de acessos privilegiados**
+  - [ ] Privileged Access Management (PAM).
+- [ ] **6.9. Cofres de senhas e credenciais**
+  - [ ] Cofres de senhas.
+  - [ ] Gestão de credenciais privilegiadas.
+- [ ] **6.10. Autenticação multifator e menor privilégio**
+  - [ ] Autenticação multifator (MFA).
+  - [ ] Princípio do menor privilégio.
+- [ ] **6.11. Sessões privilegiadas**
+  - [ ] Controle de sessões privilegiadas.
+  - [ ] Monitoramento de sessões privilegiadas.
+
+### 7. Arquitetura, planejamento e avaliação de controles de segurança
+
+- [ ] **7.1. Tipos de controles de segurança**
+  - [ ] Controles preventivos.
+  - [ ] Controles detectivos.
+  - [ ] Controles responsivos.
+  - [ ] Definição e integração dos controles.
+- [ ] **7.2. Arquitetura de segurança**
+  - [ ] Arquitetura de segurança cibernética.
+- [ ] **7.3. Alinhamento dos controles aos riscos**
+  - [ ] Alinhamento dos controles aos riscos institucionais.
+- [ ] **7.4. Efetividade dos controles**
+  - [ ] Avaliação da efetividade dos controles de segurança.
+- [ ] **7.5. Investimentos em segurança**
+  - [ ] Priorização de investimentos em segurança cibernética.
+- [ ] **7.6. Indicadores de segurança**
+  - [ ] Definição de indicadores de segurança.
+  - [ ] Acompanhamento de indicadores de segurança.
+- [ ] **7.7. Melhoria contínua**
+  - [ ] Planejamento de ações de melhoria.
+- [ ] **7.8. Requisitos operacionais e soluções tecnológicas**
+  - [ ] Análise de requisitos operacionais.
+  - [ ] Seleção de soluções tecnológicas.
+- [ ] **7.9. Continuidade de negócios e resiliência**
+  - [ ] Gestão da continuidade de negócios.
+  - [ ] Gestão da resiliência cibernética.
+- [ ] **7.10. Análise de impacto e objetivos de recuperação**
+  - [ ] Análise de Impacto nos Negócios (BIA).
+  - [ ] Objetivo de Tempo de Recuperação (RTO).
+  - [ ] Objetivo de Ponto de Recuperação (RPO).
+- [ ] **7.11. Planos de continuidade e recuperação**
+  - [ ] Planos de continuidade de negócios.
+  - [ ] Planos de recuperação de desastres.
+- [ ] **7.12. Backup e restauração**
+  - [ ] Estratégias de backup.
+  - [ ] Restauração de dados.
+  - [ ] Testes de recuperação de ambientes computacionais.
+
+### 8. Governança, normas e maturidade em privacidade e segurança da informação
+
+- [ ] **8.1. Programa de Privacidade e Segurança da Informação (PPSI)**
+  - [ ] Programa de Privacidade e Segurança da Informação (PPSI).
+  - [ ] Ministério da Gestão e da Inovação em Serviços Públicos (MGI).
+- [ ] **8.2. Estrutura e diretrizes do PPSI**
+  - [ ] Objetivos do PPSI.
+  - [ ] Estrutura do PPSI.
+  - [ ] Diretrizes do PPSI.
+- [ ] **8.3. Avaliação de maturidade**
+  - [ ] Instrumentos de avaliação de maturidade em privacidade.
+  - [ ] Instrumentos de avaliação de maturidade em segurança da informação.
+- [ ] **8.4. Identificação de lacunas e melhorias**
+  - [ ] Identificação de lacunas.
+  - [ ] Planejamento de melhorias.
+- [ ] **8.5. Normas e diretrizes federais**
+  - [ ] Normas federais aplicáveis à segurança da informação.
+  - [ ] Normas federais aplicáveis à segurança cibernética.
+  - [ ] Diretrizes federais aplicáveis à segurança da informação.
+  - [ ] Diretrizes federais aplicáveis à segurança cibernética.
+- [ ] **8.6. Governança de segurança da informação**
+  - [ ] Governança das iniciativas de segurança da informação.
+  - [ ] Acompanhamento das iniciativas de segurança da informação.
+- [ ] **8.7. Evolução da capacidade institucional**
+  - [ ] Avaliação da capacidade institucional de prevenção de incidentes cibernéticos.
+  - [ ] Avaliação da capacidade institucional de detecção de incidentes cibernéticos.
+  - [ ] Avaliação da capacidade institucional de resposta a incidentes cibernéticos.
+  - [ ] Avaliação da capacidade institucional de recuperação diante de incidentes cibernéticos.

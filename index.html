@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apoio edital BCB 2027</title>
+<!--
+  COMO ADICIONAR UMA PÁGINA
+  1. Salve o arquivo na pasta certa: checklists/, resumos/ ou outros/
+  2. Copie uma linha <li> do mesmo grupo e troque o caminho e o título:
+       <li><a href="resumos/meu-resumo.html">Meu resumo</a></li>
+  Contadores e busca se atualizam sozinhos.
+
+  Para criar um novo grupo, copie um bloco <div class="grupo"> inteiro.
+  Use nomes de arquivo sem espaços nem acentos; maiúsculas fazem diferença.
+-->
+<style>
+  :root{
+    color-scheme:light dark;
+    --fundo:#f6f7f5; --papel:#ffffff; --tinta:#1d252c; --suave:#5d6870; --linha:#dde1dd;
+    --check:#2e6a55; --resumo:#2d4f7c; --outro:#7a5a35;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --fundo:#14181b; --papel:#1b2024; --tinta:#e4e8e6; --suave:#9aa5ab; --linha:#2e363b;
+      --check:#7fc4a8; --resumo:#93b5e6; --outro:#d3ae82; }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--fundo);color:var(--tinta);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.25rem}
+  header{padding-top:3rem}
+  h1,h2{font-family:"Source Serif 4",Charter,Georgia,serif;font-weight:600;line-height:1.2}
+  h1{font-size:2.25rem}
+  header p{color:var(--suave);margin-top:.35rem}
+  nav{display:flex;flex-wrap:wrap;gap:1.5rem;margin:1.75rem 0 1rem}
+  nav a{color:var(--tinta);text-decoration:none;border-bottom:3px solid var(--cor);padding-bottom:.2rem}
+  nav span, h2 span{color:var(--suave);font:400 .9rem system-ui,sans-serif;margin-left:.4rem}
+  input{width:100%;padding:.75rem .9rem;font:inherit;color:inherit;background:var(--papel);border:1px solid var(--linha);border-radius:6px}
+  section{margin-top:3rem;scroll-margin-top:1rem}
+  h2{font-size:1.5rem;padding-bottom:.5rem;border-bottom:2px solid var(--cor)}
+  h3{font-size:.95rem;font-weight:600;color:var(--cor);margin:1.5rem 0 .25rem}
+  ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,26rem),1fr));column-gap:2rem}
+  li{border-bottom:1px solid var(--linha)}
+  li a{display:block;height:100%;padding:.7rem .6rem;color:inherit;text-decoration:none}
+  li a:hover{background:var(--papel);color:var(--cor);text-decoration:underline;text-underline-offset:3px}
+  a:focus-visible,input:focus-visible{outline:2px solid var(--resumo);outline-offset:2px}
+  .checklists{--cor:var(--check)} .resumos{--cor:var(--resumo)} .outros{--cor:var(--outro)}
+  #vazio{margin-top:2rem;color:var(--suave)}
+  footer{margin-top:4rem;padding-bottom:2rem;color:var(--suave);font-size:.85rem}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Central de Estudos</h1>
+  <p>Checklists, resumos e materiais para concursos.</p>
+  <nav aria-label="Seções">
+    <a class="checklists" href="#checklists">Checklists<span></span></a>
+    <a class="resumos" href="#resumos">Resumos<span></span></a>
+    <a class="outros" href="#outros">Outros<span></span></a>
+  </nav>
+  <input type="search" id="busca" placeholder="Buscar por título ou assunto" aria-label="Buscar página">
+</header>
+
+<main>
+<p id="vazio" role="status" hidden>Nenhuma página encontrada. Tente outro termo.</p>
+
+<!-- ==================== CHECKLISTS ==================== -->
+<section id="checklists" class="checklists">
+  <h2>Checklists</h2>
+  <div class="grupo">
+    <h3>Editais</h3>
+    <ul>
+      <li><a href="checklists/checklist_bacen_fgv.html">BCB: Conhecimentos Gerais</a></li>
+      <li><a href="checklists/checklist_ti_bacen.html">BCB: Conhecimentos Específicos - Área 4 - Cybersegurança</a></li>
+      <!-- <li><a href="checklists/checklist-anpd.html">ANPD: conhecimentos específicos</a></li> -->
+    </ul>
+  </div>
+</section>
+
+<!-- ====================== RESUMOS ====================== -->
+<section id="resumos" class="resumos">
+  <h2>Resumos</h2>
+
+  <div class="grupo">
+    <h3>A) Português</h3>
+    <ul>
+      <li><a href="resumos/Geral/Portugues/Caderno de Questões - CN vs AA.pdf">5. Diferenciando Adjunto Adnominal de Complemento Nominal</a></li>
+      <li><a href="resumos/Geral/Portugues/Concordância.png">5.5. Concordância</a></li>
+      <li><a href="resumos/Geral/Portugues/Regência.png">5.6. Regência</a></li>
+      <li><a href="resumos/Geral/Portugues/Crase.png">5.7. Crase</a></li>
+      <li><a href="resumos/Geral/Portugues/Colocação Pronominal.png">5.8. Colocação pronominal</a></li>
+      <li><a href="resumos/Geral/Portugues/Caderno de Questões - Colocação Pronominal.pdf">5.8. Colocação pronominal - Caderno de Questões</a></li>
+      <li><a href="resumos/Geral/Portugues/Reescrita de Frases.png">5.9. Reescrita de frases</a></li>
+    </ul>
+  </div>
+  <div class="grupo">
+    <h3>B) Inglês</h3>
+    <ul>
+      <!-- <li><a href="resumos/seguranca-redes.html">Segurança de redes: IPsec, DNSSEC, SPF, DKIM, DMARC</a></li> -->
+    </ul>
+  </div>
+  <div class="grupo">
+    <h3>C) Raciocínio Lógico-Matemático</h3>
+    <ul>
+      <li><a href="resumos/Geral/Matematica/Estatística.png">Estatística</a></li>
+      <li><a href="resumos/Geral/Matematica/Lógica.png">Lógica</a></li>
+    </ul>
+  </div>
+  <div class="grupo">
+    <h3>D) Legislação e Ética</h3>
+    <ul>
+      <li><a href="resumos/Geral/Leis/Regime Disciplinar.png">2.1 Deveres e Vedações (segundo a 8112)</a></li>
+      <li><a href="resumos/Geral/Leis/PAD.png">2.3 PAD (segundo a 8112)</a></li>
+    </ul>
+  </div>
+
+  <div class="grupo">
+    <h3>1. Gestão de Ameaças</h3>
+    <ul>
+      <!-- <li><a href="resumos/seguranca-redes.html">Segurança de redes: IPsec, DNSSEC, SPF, DKIM, DMARC</a></li> -->
+    </ul>
+  </div>
+
+  <div class="grupo">
+    <h3>2. Resposta a Incidentes</h3>
+    <ul>
+      <li><a href="resumos/TI/ETIR/Tratamento de Incidentes Cibernéticos.png">2.10. Tratamento de Incidentes</a></li>
+    </ul>
+  </div>
+
+  <div class="grupo">
+    <h3>3. Segurança de Aplicações</h3>
+    <ul>
+      <!-- <li><a href="resumos/seguranca-redes.html">Segurança de redes: IPsec, DNSSEC, SPF, DKIM, DMARC</a></li> -->
+    </ul>
+  </div>
+
+  <div class="grupo">
+    <h3>4. Segurança de Nuvem</h3>
+    <ul>
+      <!-- <li><a href="resumos/seguranca-redes.html">Segurança de redes: IPsec, DNSSEC, SPF, DKIM, DMARC</a></li> -->
+    </ul>
+  </div>
+
+  <div class="grupo">
+    <h3>5. Segurança de Redes</h3>
+    <ul>
+      <!-- <li><a href="resumos/seguranca-redes.html">Segurança de redes: IPsec, DNSSEC, SPF, DKIM, DMARC</a></li> -->
+    </ul>
+  </div>
+
+  <div class="grupo">
+    <h3>6. Criptografia</h3>
+    <ul>
+      <li><a href="resumos/TI/Crypto/Gestão de Identidades.png">6.10. Autenticação multi-fator (MFA)</a></li>
+    </ul>
+  </div>
+
+  <div class="grupo">
+    <h3>7. Arquitetura de segurança</h3>
+    <ul>
+      <!-- <li><a href="resumos/seguranca-redes.html">Segurança de redes: IPsec, DNSSEC, SPF, DKIM, DMARC</a></li> -->
+    </ul>
+  </div>
+
+  <div class="grupo">
+    <h3>8. Governança de segurança</h3>
+    <ul>
+      <!-- <li><a href="resumos/seguranca-redes.html">Segurança de redes: IPsec, DNSSEC, SPF, DKIM, DMARC</a></li> -->
+    </ul>
+  </div>
+
+</section>
+
+<!-- ======================= OUTROS ====================== -->
+<section id="outros" class="outros">
+  <h2>Outros</h2>
+  <div class="grupo">
+    <h3>Questões, jogos e simuladores</h3>
+    <ul>
+      <li><a href="outros/sistema-questoes.html">Sistema de questões (CEBRASPE e FGV)</a></li>
+      <!-- <li><a href="outros/auditor-da-fazenda.html">Jogo: Auditor da Fazenda</a></li>
+      <li><a href="outros/tesouro-em-equilibrio.html">Jogo: Tesouro em Equilíbrio</a></li>
+      <li><a href="outros/simulador-economia-estatal.html">Simulador de Economia Estatal</a></li>
+      <li><a href="outros/toefl-practice-test-1.html">TOEFL iBT: Practice Test 1</a></li> -->
+    </ul>
+  </div>
+</section>
+
+<section id="questions" class="outros">
+  <h2>Pacotes de questões</h2>
+  <div class="grupo">
+    <h3>Pacotes de questões para usar no sistema de questões</h3>
+    <ul>
+      <li><a href="questions/questoes_lei_9986_agencias_reguladoras.json">Lei 9986 - Agências Reguladoras</a></li>
+      <!-- <li><a href="outros/auditor-da-fazenda.html">Jogo: Auditor da Fazenda</a></li>
+      <li><a href="outros/tesouro-em-equilibrio.html">Jogo: Tesouro em Equilíbrio</a></li>
+      <li><a href="outros/simulador-economia-estatal.html">Simulador de Economia Estatal</a></li>
+      <li><a href="outros/toefl-practice-test-1.html">TOEFL iBT: Practice Test 1</a></li> -->
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>Para incluir uma página, edite o index.html e acrescente uma linha na lista da seção.</footer>
+</div>
+
+<script>
+  // Busca (ignora acentos e maiúsculas) e contadores automáticos
+  const limpar = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const secoes = document.querySelectorAll('section');
+
+  secoes.forEach(s => {
+    const n = s.querySelectorAll('li').length;
+    document.querySelector(`nav a[href="#${s.id}"] span`).textContent = n;
+  });
+
+  document.getElementById('busca').addEventListener('input', e => {
+    const termos = limpar(e.target.value).split(/\s+/).filter(Boolean);
+    let total = 0;
+    secoes.forEach(s => {
+      let naSecao = 0;
+      s.querySelectorAll('.grupo').forEach(g => {
+        let noGrupo = 0;
+        g.querySelectorAll('li').forEach(li => {
+          const a = li.querySelector('a');
+          const texto = limpar([s.id, g.querySelector('h3').textContent, a.textContent, a.getAttribute('href')].join(' '));
+          li.hidden = !termos.every(t => texto.includes(t));
+          if (!li.hidden) noGrupo++;
+        });
+        g.hidden = noGrupo === 0;
+        naSecao += noGrupo;
+      });
+      s.hidden = naSecao === 0;
+      total += naSecao;
+    });
+    document.getElementById('vazio').hidden = total > 0;
+  });
+</script>
+</body>
+</html>

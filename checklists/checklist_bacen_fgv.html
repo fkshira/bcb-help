@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist Banco Central (FGV)</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f0;--card:#fff;--ink:#14302b;--mute:#586b66;--line:#c9d5d0;--acc:#0f6b54;--gold:#a8791c;--done:#e3f1e9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1b19;--card:#172624;--ink:#e4eeea;--mute:#9bb0aa;--line:#2e433f;--acc:#4fc3a1;--gold:#d9ad54;--done:#1d3a30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:24px 16px 64px}
+h1,h2{font-family:Georgia,serif;line-height:1.2}
+h1{margin:0 0 8px;font-size:1.9rem}h2{margin:36px 0 4px;font-size:1.4rem}
+h3{font-size:.95rem;margin:0}
+small,.mute{color:var(--mute);font-size:.85rem}
+progress{width:100%;height:10px;accent-color:var(--acc)}
+.top{border-bottom:3px double var(--gold);padding-bottom:12px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:16px}
+nav a{display:block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;color:inherit;text-decoration:none}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-top:10px}
+summary{cursor:pointer;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+summary strong{flex:1;min-width:200px}
+summary::before{content:"▸";color:var(--gold)}
+details[open]>summary::before{content:"▾"}
+.sub{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.item{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.item>span{flex:1;min-width:220px}
+.item.ok{background:var(--done)}
+.steps{display:flex;flex-wrap:wrap;gap:4px}
+.steps label{border:1px solid var(--line);border-radius:4px;padding:3px 8px;font-size:.82rem;cursor:pointer;display:flex;gap:4px;align-items:center}
+.steps label:has(:checked){border-color:var(--acc);color:var(--acc);font-weight:600}
+input{accent-color:var(--acc);margin:0}
+button{font:inherit;font-size:.8rem;background:none;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:3px 10px;cursor:pointer}
+button:hover{background:var(--done)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;max-width:90vw}
+#toast:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<h1>Concurso Banco Central (FGV)</h1>
+<div id="total"></div>
+<small>Uma matéria conta como coberta quando as 4 etapas estão marcadas.</small>
+</header>
+<nav id="nav"></nav>
+<div id="app"></div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const DATA=[{"n": "Língua Portuguesa", "topics": [{"n": "1. Compreensão e interpretação de textos", "subs": [{"n": "", "items": ["Compreensão e interpretação de textos de gêneros variados."]}]}, {"n": "2. Tipos e gêneros textuais", "subs": [{"n": "", "items": ["Reconhecimento de tipos textuais.", "Reconhecimento de gêneros textuais."]}]}, {"n": "3. Ortografia", "subs": [{"n": "", "items": ["Domínio da ortografia oficial."]}]}, {"n": "4. Coesão textual", "subs": [{"n": "4.1. Mecanismos de coesão", "items": ["Elementos de referenciação.", "Substituição e repetição.", "Conectores.", "Elementos de sequenciação textual."]}, {"n": "4.2. Verbos", "items": ["Emprego dos tempos verbais.", "Emprego dos modos verbais."]}]}, {"n": "5. Estrutura morfossintática do período", "subs": [{"n": "5.1. Classes de palavras", "items": ["Emprego das classes de palavras."]}, {"n": "5.2. Coordenação", "items": ["Relações de coordenação entre orações.", "Relações de coordenação entre termos da oração."]}, {"n": "5.3. Subordinação", "items": ["Relações de subordinação entre orações.", "Relações de subordinação entre termos da oração."]}, {"n": "5.4. Pontuação", "items": ["Emprego dos sinais de pontuação."]}, {"n": "5.5. Concordância", "items": ["Concordância verbal.", "Concordância nominal."]}, {"n": "5.6. Regência", "items": ["Regência verbal.", "Regência nominal."]}, {"n": "5.7. Crase", "items": ["Emprego do sinal indicativo de crase."]}, {"n": "5.8. Colocação pronominal", "items": ["Colocação dos pronomes átonos."]}]}, {"n": "6. Reescrita de frases e parágrafos", "subs": [{"n": "6.1. Significação", "items": ["Significação das palavras."]}, {"n": "6.2. Substituição", "items": ["Substituição de palavras.", "Substituição de trechos de texto."]}, {"n": "6.3. Reorganização", "items": ["Reorganização da estrutura de orações.", "Reorganização da estrutura de períodos."]}, {"n": "6.4. Adequação textual", "items": ["Reescrita de textos de diferentes gêneros.", "Reescrita de textos de diferentes níveis de formalidade."]}]}]}, {"n": "Língua Inglesa", "topics": [{"n": "1. Compreensão e interpretação de textos", "subs": [{"n": "1.1. Vocabulário e gramática", "items": ["Vocabulário relevante à construção dos sentidos do texto.", "Estruturas gramaticais relevantes à construção dos sentidos do texto."]}, {"n": "1.2. Identificação de ideias", "items": ["Identificação de ideias principais.", "Identificação de ideias secundárias."]}, {"n": "1.3. Informações e inferências", "items": ["Identificação de informações explícitas.", "Identificação de informações implícitas.", "Realização de inferências."]}, {"n": "1.4. Relações textuais", "items": ["Relações entre informações apresentadas em um mesmo texto.", "Relações entre ideias apresentadas em um mesmo texto.", "Relações entre informações apresentadas em textos distintos.", "Relações entre ideias apresentadas em textos distintos."]}]}]}, {"n": "Raciocínio Lógico-Matemático", "topics": [{"n": "1. Lógica proposicional", "subs": [{"n": "", "items": ["Proposições.", "Conectivos lógicos.", "Equivalências lógicas.", "Quantificadores.", "Predicados."]}]}, {"n": "2. Conjuntos", "subs": [{"n": "", "items": ["Conjuntos e suas operações.", "Diagramas."]}]}, {"n": "3. Números e operações", "subs": [{"n": "", "items": ["Números inteiros.", "Números racionais.", "Números reais.", "Operações com números inteiros, racionais e reais.", "Porcentagem.", "Juros."]}]}, {"n": "4. Proporcionalidade", "subs": [{"n": "", "items": ["Proporcionalidade direta.", "Proporcionalidade inversa."]}]}, {"n": "5. Grandezas e medidas", "subs": [{"n": "", "items": ["Medidas de comprimento.", "Medidas de área.", "Medidas de volume.", "Medidas de massa.", "Medidas de tempo."]}]}, {"n": "6. Estruturas lógicas e relações", "subs": [{"n": "", "items": ["Estrutura lógica de relações arbitrárias entre pessoas.", "Estrutura lógica de relações arbitrárias entre lugares.", "Estrutura lógica de relações arbitrárias entre objetos.", "Estrutura lógica de relações arbitrárias entre eventos fictícios.", "Dedução de novas informações a partir das relações fornecidas.", "Avaliação das condições utilizadas para estabelecer a estrutura das relações."]}]}, {"n": "7. Funções intelectuais e raciocínio", "subs": [{"n": "", "items": ["Compreensão e análise da lógica de uma situação.", "Raciocínio verbal.", "Raciocínio matemático.", "Raciocínio sequencial.", "Orientação espacial.", "Orientação temporal.", "Formação de conceitos.", "Discriminação de elementos."]}]}, {"n": "8. Análise de dados", "subs": [{"n": "", "items": ["Compreensão de dados apresentados em gráficos.", "Compreensão de dados apresentados em tabelas."]}]}, {"n": "9. Problemas de raciocínio lógico", "subs": [{"n": "", "items": ["Problemas aritméticos.", "Problemas geométricos.", "Problemas matriciais.", "Problemas de lógica e raciocínio."]}]}, {"n": "10. Análise combinatória e probabilidade", "subs": [{"n": "", "items": ["Problemas de contagem.", "Noções de probabilidade."]}]}, {"n": "11. Geometria básica", "subs": [{"n": "", "items": ["Ângulos.", "Triângulos.", "Polígonos.", "Distâncias.", "Proporcionalidade.", "Perímetro.", "Área."]}]}, {"n": "12. Estatística", "subs": [{"n": "", "items": ["Média.", "Moda.", "Mediana.", "Desvio padrão."]}]}, {"n": "13. Plano cartesiano", "subs": [{"n": "", "items": ["Sistema de coordenadas.", "Distância entre pontos."]}]}]}, {"n": "Legislação e Ética", "topics": [{"n": "1. Princípios Éticos da Administração Pública", "subs": [{"n": "1.1. Princípios constitucionais", "items": ["Princípios constitucionais da Administração Pública."]}, {"n": "1.2. Moralidade e interesse público", "items": ["Moralidade administrativa.", "Interesse público."]}, {"n": "1.3. Probidade e integridade", "items": ["Probidade.", "Integridade."]}, {"n": "1.4. Conflito de interesses", "items": ["Conflito de interesses."]}]}, {"n": "2. Responsabilidade e Regime Funcional do Servidor Público", "subs": [{"n": "2.1. Deveres e vedações", "items": ["Deveres do servidor público.", "Vedações ao servidor público."]}, {"n": "2.2. Responsabilização", "items": ["Responsabilização administrativa.", "Responsabilização civil.", "Responsabilização penal."]}, {"n": "2.3. Processo administrativo disciplinar", "items": ["Processo administrativo disciplinar (PAD).", "Sanções disciplinares."]}]}, {"n": "3. Improbidade Administrativa", "subs": [{"n": "3.1. Atos de improbidade", "items": ["Atos de improbidade administrativa."]}, {"n": "3.2. Responsabilização", "items": ["Responsabilização por atos de improbidade."]}, {"n": "3.3. Aplicação prática", "items": ["Aplicação da legislação em situações concretas."]}]}, {"n": "4. Responsabilização de Pessoas Jurídicas por Atos Contra a Administração Pública", "subs": [{"n": "4.1. Responsabilidade", "items": ["Responsabilidade objetiva."]}, {"n": "4.2. Atos lesivos", "items": ["Atos lesivos contra a Administração Pública."]}, {"n": "4.3. Mecanismos de integridade", "items": ["Acordo de leniência.", "Programas de integridade."]}]}, {"n": "5. Legislação", "subs": [{"n": "5.1. Lei nº 8.429/1992 — Lei de Improbidade Administrativa", "items": ["Texto legal.", "Alterações legislativas."]}, {"n": "5.2. Lei nº 12.846/2013 — Lei Anticorrupção", "items": ["Texto legal.", "Alterações legislativas."]}, {"n": "5.3. Lei nº 8.112/1990 — Regime Jurídico dos Servidores Públicos Civis da União", "items": ["Texto legal.", "Alterações legislativas.", "Regime jurídico dos servidores públicos civis da União.", "Regime jurídico dos servidores das autarquias federais, inclusive as de regime especial.", "Regime jurídico dos servidores das fundações públicas federais."]}]}]}];
+const STEPS=[['Material','Achei material'],['Estudei','Estudou'],['Questões','Fiz questões'],['Revisei','Revisou']];
+const KEY='checklist-bacen-fgv-v1';
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+let timer;
+function toast(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3000)}
+
+function stats(keys){
+  const v=keys.map(k=>state[k]||[]);
+  return {n:keys.length,done:v.filter(a=>STEPS.every((_,i)=>a[i])).length,by:STEPS.map((_,i)=>v.filter(a=>a[i]).length)};
+}
+const label=s=>`${s.done} de ${s.n} cobertas · faltam ${s.n-s.done}`;
+const bySteps=s=>STEPS.map((x,i)=>`${x[0]}: ${s.by[i]}/${s.n}`).join(' | ');
+function panel(box,s){
+  box.replaceChildren(el('strong','',label(s)));
+  const p=el('progress');p.max=s.n;p.value=s.done;
+  box.append(p,el('div','mute',bySteps(s)));
+}
+
+const updaters=[];
+const all=[];
+function prompt_(body){
+  return `Crie um MD com o conteúdo do edital apresentado a seguir:\n${body}\nO MD será utilizado para fins de estudo e para propósitos consultivos. apresente os conceitos claramente, apresente-os por agrupamento semântico e acompanhe cada definição com um exemplo concreto e também discrimine um esclarecimento entre o conceito apresentado e outros conceitos similares e que podem causar confusão ou serem motivo de pegadinhas. No que for possível aponte qual a referência teórica para a definição ou ideia sendo apresentada.`;
+}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){
+    const t=el('textarea');t.value=text;document.body.append(t);t.select();
+    const ok=document.execCommand('copy');t.remove();
+    if(!ok)return toast('Não consegui copiar. Tente em outro navegador.');
+  }
+  toast('Prompt copiado. Cole na sua LLM.');
+}
+function copyButton(disc,topic,subs){
+  const b=el('button','','Copiar prompt');b.type='button';
+  b.onclick=ev=>{
+    ev.preventDefault();ev.stopPropagation();
+    const lines=[`Concurso Banco Central (FGV): ${disc}`,topic];
+    subs.forEach(s=>{
+      if(s.n)lines.push('  '+s.n);
+      s.items.forEach(i=>lines.push((s.n?'    ':'  ')+'- '+i));
+    });
+    copy(prompt_(lines.join('\n')));
+  };
+  return b;
+}
+
+DATA.forEach((d,di)=>{
+  const keys=[];
+  const link=el('a');link.href='#d'+di;$('nav').append(link);
+  const h=el('h2','',d.n);h.id='d'+di;
+  const head=el('div');$('app').append(h,head);
+  d.topics.forEach(t=>{
+    const tkeys=[];
+    const det=el('details'),sum=el('summary'),count=el('small');
+    sum.append(el('strong','',t.n),count,copyButton(d.n,t.n,t.subs));det.append(sum);
+    t.subs.forEach(s=>{
+      if(s.n){const row=el('div','sub');row.append(el('h3','',s.n),copyButton(d.n,t.n,[s]));det.append(row)}
+      s.items.forEach(name=>{
+        const k=[d.n,t.n,s.n,name].join('|');tkeys.push(k);keys.push(k);all.push(k);
+        const row=el('div','item'),steps=el('div','steps');
+        STEPS.forEach((st,i)=>{
+          const l=el('label'),c=el('input');c.type='checkbox';c.checked=!!(state[k]||[])[i];
+          c.setAttribute('aria-label',`${st[1]}: ${name}`);l.title=st[1];
+          c.onchange=()=>{
+            (state[k]=state[k]||[0,0,0,0])[i]=c.checked?1:0;
+            try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('Atenção: este navegador não salvou o progresso.')}
+            update();
+          };
+          l.append(c,st[0]);steps.append(l);
+        });
+        updaters.push(()=>row.classList.toggle('ok',STEPS.every((_,i)=>(state[k]||[])[i])));
+        row.append(el('span','',name),steps);det.append(row);
+      });
+    });
+    updaters.push(()=>{const s=stats(tkeys);count.textContent=`${s.done}/${s.n}, faltam ${s.n-s.done}`});
+    $('app').append(det);
+  });
+  updaters.push(()=>{const s=stats(keys);panel(head,s);link.replaceChildren(el('strong','',d.n),el('div','mute',label(s)))});
+});
+function update(){updaters.forEach(f=>f());panel($('total'),stats(all))}
+update();
+</script>
+</body>
+</html>

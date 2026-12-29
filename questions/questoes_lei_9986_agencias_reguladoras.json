@@ -1,0 +1,240 @@
+[
+  {
+    "id": "CEBRASPE-001",
+    "tipo": "CEBRASPE",
+    "gabarito": "Errado",
+    "enunciado": "A estrutura máxima de uma agência reguladora pode ser formada por até cinco integrantes, todos com mandato de cinco anos, sendo facultada a coincidência integral dos mandatos quando isso facilitar a renovação simultânea do colegiado.",
+    "justificativa": "O órgão máximo é o Conselho Diretor ou a Diretoria Colegiada, composto por até quatro Conselheiros ou Diretores e um Presidente, Diretor-Presidente ou Diretor-Geral. Os mandatos são de cinco anos, mas devem ser não coincidentes, de modo que, sempre que possível, haja término de um mandato e nova indicação a cada ano. A pegadinha está em combinar corretamente o limite de composição e a duração do mandato com uma consequência oposta à regra de escalonamento: a coincidência integral não é facultada; é justamente o que a disciplina procura evitar."
+  },
+  {
+    "id": "CEBRASPE-002",
+    "tipo": "CEBRASPE",
+    "gabarito": "Certo",
+    "enunciado": "Se uma vaga no colegiado permanecer sem provimento durante o ano em que ocorrer a vacância, o mandato correspondente será reduzido, de modo a contribuir para a manutenção da não coincidência dos mandatos.",
+    "justificativa": "O § 2º do art. 4º determina a redução da duração dos mandatos que não forem providos no mesmo ano em que ocorrer a vacância, com a finalidade de viabilizar a regra de não coincidência. A pegadinha possível é interpretar a redução como sanção ao indicado ou como alteração geral da duração ordinária: trata-se de mecanismo específico de ajuste do mandato vago, enquanto a regra geral é de cinco anos."
+  },
+  {
+    "id": "CEBRASPE-003",
+    "tipo": "CEBRASPE",
+    "gabarito": "Errado",
+    "enunciado": "A indicação para Presidente, Diretor-Presidente, Diretor-Geral, Diretor ou Conselheiro exige, cumulativamente, dez anos de experiência em função de direção superior e formação acadêmica compatível, não sendo admitidas vias alternativas de comprovação da experiência profissional.",
+    "justificativa": "A formação acadêmica compatível é exigida cumulativamente, mas a experiência profissional pode ser demonstrada por uma entre três vias: dez anos no setor público ou privado, no campo da agência ou área conexa, em função de direção superior; quatro anos em um dos cargos ou atividades qualificados nas alíneas do inciso I, inclusive chefia superior empresarial, cargo público equivalente a DAS-4 ou superior, docência ou pesquisa; ou dez anos como profissional liberal no campo da agência ou área conexa. A pegadinha é transformar em requisito cumulativo apenas uma das alternativas de experiência, apagando a estrutura alternativa das alíneas."
+  },
+  {
+    "id": "CEBRASPE-004",
+    "tipo": "CEBRASPE",
+    "gabarito": "Certo",
+    "enunciado": "Para fins de qualificação de indicado ao colegiado, o exercício por quatro anos de cargo de docente ou pesquisador no campo de atividade da agência, ou em área conexa, pode satisfazer uma das vias de experiência profissional previstas na lei, desde que também haja formação acadêmica compatível com o cargo.",
+    "justificativa": "A alínea b do inciso I do art. 5º admite quatro anos em cargo de docente ou pesquisador no campo de atividade da agência ou em área conexa como uma das hipóteses de experiência profissional. Essa via integra o requisito alternativo de experiência e deve ser combinada com a formação acadêmica compatível, exigida cumulativamente pelo inciso II. A distinção central é entre as vias alternativas de experiência e o requisito acadêmico adicional."
+  },
+  {
+    "id": "CEBRASPE-005",
+    "tipo": "CEBRASPE",
+    "gabarito": "Errado",
+    "enunciado": "Aprovado pelo Senado e nomeado para completar mandato iniciado por antecessor, o sucessor exercerá novo mandato integral de cinco anos, sendo vedada a recondução em qualquer circunstância.",
+    "justificativa": "Na vacância ocorrida no curso do mandato, o sucessor investido na forma do art. 5º completa o prazo remanescente. A lei admite recondução se esse prazo remanescente for igual ou inferior a dois anos. A vedação geral à recondução, constante do art. 6º, ressalva expressamente essa hipótese. A pegadinha é confundir a duração ordinária de cinco anos com a sucessão durante mandato em curso e ignorar a exceção expressa."
+  },
+  {
+    "id": "CEBRASPE-006",
+    "tipo": "CEBRASPE",
+    "gabarito": "Certo",
+    "enunciado": "O prazo do mandato de membro do colegiado começa a fluir imediatamente após o término do mandato anterior, ainda que a indicação, a aprovação pelo Senado ou a posse do novo membro ocorram em data posterior.",
+    "justificativa": "O § 8º do art. 5º fixa expressamente o início da fluência do mandato imediatamente após o término do mandato anterior, independentemente das datas de indicação, aprovação ou posse. A pegadinha é supor que o termo inicial necessariamente coincide com a posse efetiva; a lei desvincula o início jurídico do prazo desses eventos."
+  },
+  {
+    "id": "CEBRASPE-007",
+    "tipo": "CEBRASPE",
+    "gabarito": "Errado",
+    "enunciado": "O impedimento pós-mandato dos dirigentes limita-se aos seis meses posteriores à exoneração ou ao término do mandato, sem incluir férias não gozadas, e não alcança quem tenha deixado o cargo por exoneração a pedido.",
+    "justificativa": "O impedimento dura seis meses contados da exoneração ou do término do mandato e inclui eventuais períodos de férias não gozadas. Também se aplica ao ex-dirigente exonerado a pedido, desde que já tenha cumprido pelo menos seis meses do mandato. Durante o período, há vinculação à agência e remuneração compensatória equivalente à do cargo e respectivos benefícios. A pegadinha reúne duas exclusões inexistentes: férias não gozadas e exoneração a pedido não afastam automaticamente o impedimento."
+  },
+  {
+    "id": "CEBRASPE-008",
+    "tipo": "CEBRASPE",
+    "gabarito": "Certo",
+    "enunciado": "A violação, por ex-dirigente, do impedimento de atuar ou prestar serviços no setor regulado durante o período legal de seis meses caracteriza, nos termos da lei, prática de crime de advocacia administrativa, sem prejuízo de sanções administrativas e civis cabíveis.",
+    "justificativa": "O § 4º do art. 8º prevê que o ex-dirigente que violar o impedimento incorre na prática de crime de advocacia administrativa, sem prejuízo das demais sanções administrativas e civis cabíveis. A pegadinha possível é tratar a remuneração compensatória como simples faculdade ou imaginar que ela substitui a proibição: a lei associa a vinculação remunerada ao cumprimento do impedimento."
+  },
+  {
+    "id": "CEBRASPE-009",
+    "tipo": "CEBRASPE",
+    "gabarito": "Errado",
+    "enunciado": "A vedação de indicação de pessoa com participação direta ou indireta em empresa sujeita à regulação da agência alcança apenas quem detenha participação societária majoritária, não abrangendo participações minoritárias ou situações em que a empresa tenha matéria submetida à apreciação da agência.",
+    "justificativa": "O art. 8º-A, IV, veda a indicação de pessoa que tenha participação direta ou indireta em empresa ou entidade que atue no setor regulado pela agência em que atuaria, ou que tenha matéria ou ato submetido à apreciação dessa agência. O dispositivo não restringe a vedação à participação majoritária. A pegadinha consiste em inserir um limiar de controle societário que o texto não estabelece e excluir indevidamente a hipótese autônoma de matéria ou ato submetido à agência."
+  },
+  {
+    "id": "CEBRASPE-010",
+    "tipo": "CEBRASPE",
+    "gabarito": "Certo",
+    "enunciado": "A vedação de indicação de Ministro de Estado, Secretário de Estado, Secretário Municipal, dirigente estatutário de partido político e titular de mandato no Poder Legislativo alcança essas pessoas ainda que estejam licenciadas dos respectivos cargos, estendendo-se também aos parentes consanguíneos ou afins até o terceiro grau.",
+    "justificativa": "O inciso I do art. 8º-A expressamente alcança as pessoas nele enumeradas ainda que licenciadas dos cargos. O parágrafo único estende essa vedação aos parentes consanguíneos ou afins até o terceiro grau das pessoas mencionadas no inciso I. A pegadinha é supor que o licenciamento elimina a incompatibilidade ou ampliar a extensão familiar para todos os demais incisos: o parágrafo único remete especificamente ao inciso I."
+  },
+  {
+    "id": "CEBRASPE-011",
+    "tipo": "CEBRASPE",
+    "gabarito": "Errado",
+    "enunciado": "Durante o exercício do mandato, o dirigente pode exercer atividade profissional diversa e participar da administração de sociedade empresária, desde que não preste serviços diretamente à agência reguladora e não haja conflito de interesses concretamente demonstrado.",
+    "justificativa": "O art. 8º-B veda o exercício de qualquer outra atividade profissional, ressalvado o magistério com compatibilidade de horários, e também proíbe participação em sociedade ou empresa nas posições enumeradas, como controlador, diretor, administrador, gerente, membro de conselho, preposto ou mandatário. Há ainda vedação a parecer sobre matéria de especialização, consultoria empresarial, atividade sindical e político-partidária, além de situações de conflito de interesses. A pegadinha é reduzir proibições funcionais expressas a uma avaliação casuística de prestação de serviços à agência ou de conflito efetivo."
+  },
+  {
+    "id": "CEBRASPE-012",
+    "tipo": "CEBRASPE",
+    "gabarito": "Certo",
+    "enunciado": "A perda do mandato de membro do colegiado está legalmente limitada às hipóteses de renúncia, condenação judicial transitada em julgado ou condenação em processo administrativo disciplinar, e infringência das vedações previstas no art. 8º-B.",
+    "justificativa": "O art. 9º utiliza a expressão 'somente' e enumera essas três hipóteses de perda do mandato. A condenação judicial deve ter transitado em julgado, enquanto a condenação em processo administrativo disciplinar é prevista separadamente. A pegadinha é confundir impedimentos à indicação ou deveres durante o mandato com causas autônomas de perda não previstas no rol do art. 9º."
+  },
+  {
+    "id": "CEBRASPE-013",
+    "tipo": "CEBRASPE",
+    "gabarito": "Errado",
+    "enunciado": "A lista de substituição é composta por três servidores escolhidos livremente pelo Conselho Diretor, sem participação do Presidente da República, e cada servidor pode permanecer nela por até dois anos, sendo reconduzido imediatamente se necessário.",
+    "justificativa": "A lista é formada por três servidores da agência ocupantes de cargos de Superintendente, Gerente-Geral ou equivalente hierárquico. O colegiado indica três nomes para cada vaga, mas a escolha e designação cabem ao Presidente da República, observada a ordem de precedência do ato. Cada servidor permanece no máximo dois anos contínuos e somente pode ser reconduzido após dois anos. A pegadinha troca a competência de indicação pela de escolha/designação e elimina o intervalo obrigatório para recondução."
+  },
+  {
+    "id": "CEBRASPE-014",
+    "tipo": "CEBRASPE",
+    "gabarito": "Certo",
+    "enunciado": "Se não houver a designação presidencial da lista de substituição até 31 de janeiro do ano subsequente à indicação, exercerá interinamente o cargo vago o Superintendente ou titular de cargo equivalente com maior tempo de exercício na função; além disso, o mesmo substituto não poderá exercer interinamente o cargo por mais de 180 dias contínuos.",
+    "justificativa": "O § 3º do art. 10 prevê a solução interina pela maior antiguidade no exercício da função quando faltar a designação até 31 de janeiro do ano seguinte à indicação. O § 7º limita a 180 dias contínuos o exercício interino pelo mesmo substituto, impondo a convocação de outro na ordem da lista se a vacância ou o impedimento persistir. A pegadinha é confundir o limite de dois anos de permanência na lista com o limite, distinto, de 180 dias de exercício interino contínuo."
+  },
+  {
+    "id": "FGV-001",
+    "tipo": "FGV",
+    "gabarito": "B",
+    "enunciado": "Uma agência reguladora precisa preencher uma vaga de Diretor cujo antecessor deixou o cargo antes do término do mandato. O indicado atende aos requisitos de reputação, conhecimento, experiência e formação, é aprovado pelo Senado e nomeado. Considerando a disciplina legal da sucessão, assinale a afirmativa correta.",
+    "alternativas": {
+      "A": "O indicado inicia obrigatoriamente novo mandato de cinco anos, contado da posse, pois a vacância extingue o mandato anterior.",
+      "B": "O indicado completa o prazo remanescente do mandato, admitida recondução se esse prazo for igual ou inferior a dois anos.",
+      "C": "O indicado completa o prazo remanescente, mas a recondução é absolutamente vedada, sem exceção.",
+      "D": "O indicado pode ser nomeado diretamente pelo Presidente da República, dispensada a aprovação do Senado por se tratar de sucessão.",
+      "E": "O prazo remanescente começa a ser contado apenas após a aprovação do Senado, ainda que o mandato anterior já tenha terminado."
+    },
+    "justificativa": "A alternativa B reproduz a regra do § 7º do art. 5º: a vacância no curso do mandato é suprida por sucessor investido na forma do caput, que completa o prazo remanescente; admite-se recondução quando esse prazo for igual ou inferior a dois anos. A alternativa C ignora a exceção expressa à vedação geral de recondução. A alternativa A confunde sucessão com investidura para mandato novo e integral, enquanto D e E desconsideram, respectivamente, o procedimento de investidura e o termo inicial legal do mandato."
+  },
+  {
+    "id": "FGV-002",
+    "tipo": "FGV",
+    "gabarito": "D",
+    "enunciado": "Uma candidata à diretoria de agência reguladora não possui dez anos de experiência em função de direção superior. Entretanto, exerceu por quatro anos cargo de pesquisadora na área de atuação da agência e possui formação acadêmica compatível com o posto. À luz dos requisitos legais descritos, a conclusão adequada é:",
+    "alternativas": {
+      "A": "A candidata não atende aos requisitos, pois a experiência mínima de dez anos em direção superior é sempre indispensável.",
+      "B": "A candidata somente poderia ser indicada se comprovasse dez anos de atividade como profissional liberal.",
+      "C": "A experiência como pesquisadora é relevante apenas se acumulada com quatro anos em cargo equivalente a DAS-4.",
+      "D": "A candidata pode satisfazer o requisito de experiência por uma das vias alternativas, desde que a atividade de pesquisa se enquadre no campo da agência ou em área conexa, mantida a exigência cumulativa de formação compatível.",
+      "E": "A formação acadêmica compatível substitui integralmente qualquer requisito de experiência profissional."
+    },
+    "justificativa": "A alternativa D está correta porque quatro anos como docente ou pesquisador no campo de atividade da agência ou em área conexa constituem uma das hipóteses alternativas da alínea b do inciso I do art. 5º. A formação acadêmica compatível permanece cumulativamente exigida pelo inciso II. A pegadinha é ler as três vias de experiência como requisitos cumulativos ou, no extremo oposto, imaginar que a formação substitui a experiência."
+  },
+  {
+    "id": "FGV-003",
+    "tipo": "FGV",
+    "gabarito": "A",
+    "enunciado": "Após deixar a diretoria de uma agência reguladora, um ex-dirigente recebe proposta para prestar consultoria a empresa que atua no setor regulado. Ele havia sido exonerado a pedido, depois de cumprir oito meses de mandato, e ainda possui férias não gozadas. A solução compatível com a Lei nº 9.986/2000 é:",
+    "alternativas": {
+      "A": "O impedimento de seis meses aplica-se, inclui as férias não gozadas e assegura remuneração compensatória durante o período.",
+      "B": "O impedimento não se aplica, pois a exoneração ocorreu a pedido, ainda que cumpridos mais de seis meses de mandato.",
+      "C": "O impedimento aplica-se por seis meses, mas as férias não gozadas são necessariamente excluídas da contagem.",
+      "D": "O ex-dirigente pode prestar consultoria desde que não tenha participado de decisão específica relativa à empresa.",
+      "E": "A vedação alcança apenas vínculo empregatício, não a prestação de serviços de consultoria."
+    },
+    "justificativa": "A alternativa A reúne as regras dos §§ 1º a 3º do art. 8º: o período é de seis meses, inclui férias não gozadas e alcança o ex-dirigente exonerado a pedido que tenha cumprido pelo menos seis meses do mandato. Durante o impedimento, permanece vinculado à agência e recebe remuneração compensatória equivalente à do cargo e benefícios. A pegadinha é restringir a vedação a emprego formal ou tratar a exoneração a pedido como exclusão automática."
+  },
+  {
+    "id": "FGV-004",
+    "tipo": "FGV",
+    "gabarito": "E",
+    "enunciado": "Ao examinar uma indicação para o Conselho Diretor, a unidade de integridade identifica que a pessoa indicada participa indiretamente de empresa que atua no setor regulado pela agência. A participação é minoritária e a pessoa não exerce função de gestão na empresa. Considerando apenas a hipótese descrita no art. 8º-A, IV, assinale a conclusão correta.",
+    "alternativas": {
+      "A": "A indicação é permitida, pois a vedação depende de participação majoritária ou poder de controle.",
+      "B": "A indicação é permitida se a empresa não tiver contrato administrativo com a agência.",
+      "C": "A indicação é vedada somente se a pessoa tiver participação direta, pois a participação indireta não foi abrangida.",
+      "D": "A indicação é permitida quando a pessoa não ocupa cargo de administrador, gerente ou diretor da empresa.",
+      "E": "A indicação é vedada, pois a norma alcança participação direta ou indireta em empresa ou entidade atuante no setor regulado, sem estabelecer requisito de participação majoritária."
+    },
+    "justificativa": "A alternativa E está correta. O inciso IV do art. 8º-A alcança participação direta ou indireta em empresa ou entidade que atue no setor sujeito à regulação da agência, sem exigir controle societário, participação majoritária ou função de gestão. A pegadinha consiste em importar critérios de controle ou administração que não aparecem na hipótese legal."
+  },
+  {
+    "id": "FGV-005",
+    "tipo": "FGV",
+    "gabarito": "C",
+    "enunciado": "Durante o mandato, um Diretor pretende manter atividade docente em instituição de ensino, desde que reorganize seus horários para não haver incompatibilidade com as atribuições da agência. Também pretende emitir parecer remunerado sobre matéria de sua especialização para uma empresa privada. Segundo as vedações legais, assinale a afirmativa correta.",
+    "alternativas": {
+      "A": "As duas atividades são permitidas se realizadas fora do expediente da agência.",
+      "B": "A docência é proibida, mas o parecer é permitido quando elaborado em caráter técnico e sem representação judicial.",
+      "C": "O magistério é ressalvado quando houver compatibilidade de horários, mas é vedado emitir parecer sobre matéria de sua especialização, ainda que em tese.",
+      "D": "A docência e o parecer são permitidos se não houver conflito de interesses concretamente demonstrado.",
+      "E": "O parecer é permitido se não houver remuneração, e o magistério depende de autorização do Senado Federal."
+    },
+    "justificativa": "A alternativa C distingue corretamente a exceção do inciso II do art. 8º-B — exercício do magistério com compatibilidade de horários — da vedação autônoma do inciso IV, que proíbe emitir parecer sobre matéria de sua especialização, ainda que em tese, ou atuar como consultor de qualquer tipo de empresa. A pegadinha é supor que a realização fora do expediente ou a ausência de remuneração afasta proibições que a lei formula de modo próprio."
+  },
+  {
+    "id": "FGV-006",
+    "tipo": "FGV",
+    "gabarito": "A",
+    "enunciado": "Uma agência está com duas vagas simultâneas no colegiado. Há lista de substituição regularmente designada, com ordem de precedência. A administração precisa definir como convocar os substitutos. De acordo com o art. 10, a solução é:",
+    "alternativas": {
+      "A": "Convocar os substitutos segundo a ordem de precedência da lista, observado o sistema de rodízio.",
+      "B": "Convocar primeiro o servidor com maior tempo de serviço público federal, independentemente da ordem da lista.",
+      "C": "Permitir que o Presidente da agência escolha livremente o mesmo substituto para ambas as vagas.",
+      "D": "Convocar os nomes indicados pelo colegiado, sem considerar a designação presidencial ou a ordem de precedência.",
+      "E": "Suspender as substituições até que as duas vagas sejam providas por titulares aprovados pelo Senado."
+    },
+    "justificativa": "A alternativa A corresponde ao § 6º do art. 10: na vacância de mais de um cargo, os substitutos são chamados na ordem de precedência da lista, observado o sistema de rodízio. A pegadinha é substituir esse critério específico por antiguidade geral, escolha discricionária ou paralisação da agência."
+  },
+  {
+    "id": "FGV-007",
+    "tipo": "FGV",
+    "gabarito": "D",
+    "enunciado": "O Conselho Diretor indicou três nomes para cada vaga da lista de substituição. A designação presidencial, contudo, não ocorreu até 31 de janeiro do ano subsequente à indicação. Há, na agência, Superintendentes e titulares de cargos equivalentes com diferentes tempos de exercício na função. Quem deverá exercer interinamente o cargo vago, conforme a regra legal?",
+    "alternativas": {
+      "A": "O servidor mais antigo no serviço público, ainda que não seja Superintendente nem titular de cargo equivalente.",
+      "B": "O primeiro nome indicado pelo Conselho Diretor, independentemente do tempo de exercício na função.",
+      "C": "O servidor escolhido pelo Presidente da agência, com base em critérios de conveniência.",
+      "D": "O Superintendente ou titular de cargo equivalente hierárquico com maior tempo de exercício na função.",
+      "E": "O dirigente da unidade de gestão de pessoas, até que o Presidente da República formalize a lista."
+    },
+    "justificativa": "A alternativa D reproduz o § 3º do art. 10. Ausente a designação até 31 de janeiro do ano subsequente à indicação, assume interinamente o Superintendente ou titular de cargo equivalente com maior tempo de exercício na função. A pegadinha é confundir tempo na função com tempo total de serviço público ou atribuir a escolha ao Presidente da agência."
+  },
+  {
+    "id": "FGV-008",
+    "tipo": "FGV",
+    "gabarito": "B",
+    "enunciado": "Uma agência reguladora pretende requisitar servidores de outros órgãos públicos. Em determinado caso, a requisição implica redução da remuneração percebida pelo servidor na origem. A unidade de pessoal questiona se a agência pode complementar essa remuneração. Considerando o art. 16, assinale a afirmativa correta.",
+    "alternativas": {
+      "A": "A complementação é obrigatória durante todo o período da requisição, sem limite temporal ou financeiro.",
+      "B": "Durante os primeiros 24 meses subsequentes à instalação da agência, pode haver complementação até o limite da remuneração do cargo efetivo ou emprego permanente ocupado na origem, quando a requisição implicar redução remuneratória.",
+      "C": "A complementação é permitida por 24 meses contados da posse do servidor requisitado, ainda que a agência tenha sido instalada há muitos anos.",
+      "D": "A complementação pode superar a remuneração do cargo ou emprego de origem, desde que haja disponibilidade orçamentária.",
+      "E": "A regra alcança apenas servidores estatutários, excluindo empregados públicos requisitados."
+    },
+    "justificativa": "A alternativa B corresponde ao § 1º do art. 16: nos primeiros 24 meses subsequentes à instalação da agência, ela poderá complementar a remuneração do servidor ou empregado público requisitado até o limite da remuneração do cargo efetivo ou emprego permanente de origem, quando houver redução. O § 2º estabelece regra de contagem própria para agências já criadas, a partir da publicação da lei. A pegadinha é deslocar o termo inicial para a data da requisição ou transformar a faculdade em obrigação ilimitada."
+  },
+  {
+    "id": "FGV-009",
+    "tipo": "FGV",
+    "gabarito": "E",
+    "enunciado": "Uma agência avalia a criação de quadro de pessoal específico para absorver servidores federais regidos pela Lei nº 8.112/1990 e quadro em extinção para empregados de empresa pública federal liquidada, submetidos ao regime celetista. À luz do art. 19, assinale a afirmativa correta.",
+    "alternativas": {
+      "A": "Ambos os quadros são permanentes e suas vagas devem ser repostas sempre que ocorrer vacância.",
+      "B": "O quadro em extinção destina-se exclusivamente a servidores estatutários, enquanto o quadro específico absorve empregados celetistas.",
+      "C": "O ingresso no quadro específico ocorre por concurso público próprio, e a absorção de celetistas caracteriza rescisão contratual.",
+      "D": "A soma dos cargos e empregos desses quadros pode exceder o número de empregos fixado para o quadro efetivo, desde que haja autorização da agência.",
+      "E": "Os quadros têm caráter temporário, e suas vagas se extinguem à medida que ocorrem vacâncias; o ingresso no quadro específico dá-se por redistribuição, e a absorção do pessoal celetista não caracteriza rescisão contratual."
+    },
+    "justificativa": "A alternativa E reúne as regras dos §§ 2º, 5º e 6º do art. 19. Os quadros são temporários e as vagas neles alocadas extinguem-se com as vacâncias; o ingresso no quadro específico ocorre por redistribuição; e a absorção de pessoal celetista no quadro em extinção não caracteriza rescisão contratual. A pegadinha está em inverter os públicos destinatários dos quadros ou atribuir-lhes caráter permanente."
+  },
+  {
+    "id": "FGV-010",
+    "tipo": "FGV",
+    "gabarito": "C",
+    "enunciado": "Uma agência reguladora pretende contratar serviços de engenharia e, paralelamente, adquirir equipamentos de informática. A área de compras propõe utilizar as modalidades de consulta e pregão em ambos os casos, com fundamento no art. 37 da Lei nº 9.986/2000. Assinale a conclusão correta segundo o dispositivo.",
+    "alternativas": {
+      "A": "A proposta é integralmente válida, pois consulta e pregão podem ser utilizados para qualquer aquisição ou contratação da agência.",
+      "B": "A proposta é integralmente inválida, pois a lei não admite consulta nem pregão para agências reguladoras.",
+      "C": "Consulta e pregão podem ser utilizados para aquisição de bens e contratação de serviços, mas a regra não se aplica a obras e serviços de engenharia, cujos procedimentos devem observar as normas gerais de licitação e contratação da Administração Pública.",
+      "D": "Consulta pode ser utilizada para obras, mas pregão é vedado para aquisição de bens de informática.",
+      "E": "A escolha entre consulta e pregão depende exclusivamente de regulamento interno, inclusive para afastar as normas gerais aplicáveis à engenharia."
+    },
+    "justificativa": "A alternativa C expressa a distinção feita pelo art. 37 e seu parágrafo único: a aquisição de bens e a contratação de serviços podem ocorrer nas modalidades de consulta e pregão, nos termos de regulamento próprio e observadas as disposições legais indicadas; essa autorização não alcança obras e serviços de engenharia, que devem observar as normas gerais de licitação e contratação da Administração Pública. A pegadinha é estender a autorização especial a todas as contratações ou supor que regulamento interno pode afastar a ressalva legal."
+  }
+]

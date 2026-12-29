@@ -1,0 +1,197 @@
+# Concurso Banco Central — FGV
+## Checklist de conteúdos programáticos
+
+### 1. Língua Portuguesa
+
+- [ ] **1. Compreensão e interpretação de textos**
+  - [ ] Compreensão e interpretação de textos de gêneros variados.
+- [ ] **2. Tipos e gêneros textuais**
+  - [ ] Reconhecimento de tipos textuais.
+  - [ ] Reconhecimento de gêneros textuais.
+- [ ] **3. Ortografia**
+  - [ ] Domínio da ortografia oficial.
+- [ ] **4. Coesão textual**
+  - [ ] **4.1. Mecanismos de coesão**
+    - [ ] Elementos de referenciação.
+    - [ ] Substituição e repetição.
+    - [ ] Conectores.
+    - [ ] Elementos de sequenciação textual.
+  - [ ] **4.2. Verbos**
+    - [ ] Emprego dos tempos verbais.
+    - [ ] Emprego dos modos verbais.
+- [ ] **5. Estrutura morfossintática do período**
+  - [ ] **5.1. Classes de palavras**
+    - [ ] Emprego das classes de palavras.
+  - [ ] **5.2. Coordenação**
+    - [ ] Relações de coordenação entre orações.
+    - [ ] Relações de coordenação entre termos da oração.
+  - [ ] **5.3. Subordinação**
+    - [ ] Relações de subordinação entre orações.
+    - [ ] Relações de subordinação entre termos da oração.
+  - [ ] **5.4. Pontuação**
+    - [ ] Emprego dos sinais de pontuação.
+  - [ ] **5.5. Concordância**
+    - [ ] Concordância verbal.
+    - [ ] Concordância nominal.
+  - [ ] **5.6. Regência**
+    - [ ] Regência verbal.
+    - [ ] Regência nominal.
+  - [ ] **5.7. Crase**
+    - [ ] Emprego do sinal indicativo de crase.
+  - [ ] **5.8. Colocação pronominal**
+    - [ ] Colocação dos pronomes átonos.
+- [ ] **6. Reescrita de frases e parágrafos**
+  - [ ] **6.1. Significação**
+    - [ ] Significação das palavras.
+  - [ ] **6.2. Substituição**
+    - [ ] Substituição de palavras.
+    - [ ] Substituição de trechos de texto.
+  - [ ] **6.3. Reorganização**
+    - [ ] Reorganização da estrutura de orações.
+    - [ ] Reorganização da estrutura de períodos.
+  - [ ] **6.4. Adequação textual**
+    - [ ] Reescrita de textos de diferentes gêneros.
+    - [ ] Reescrita de textos de diferentes níveis de formalidade.
+
+### 2. Língua Inglesa
+
+- [ ] **1. Compreensão e interpretação de textos**
+  - [ ] **1.1. Vocabulário e gramática**
+    - [ ] Vocabulário relevante à construção dos sentidos do texto.
+    - [ ] Estruturas gramaticais relevantes à construção dos sentidos do texto.
+  - [ ] **1.2. Identificação de ideias**
+    - [ ] Identificação de ideias principais.
+    - [ ] Identificação de ideias secundárias.
+  - [ ] **1.3. Informações e inferências**
+    - [ ] Identificação de informações explícitas.
+    - [ ] Identificação de informações implícitas.
+    - [ ] Realização de inferências.
+  - [ ] **1.4. Relações textuais**
+    - [ ] Relações entre informações apresentadas em um mesmo texto.
+    - [ ] Relações entre ideias apresentadas em um mesmo texto.
+    - [ ] Relações entre informações apresentadas em textos distintos.
+    - [ ] Relações entre ideias apresentadas em textos distintos.
+
+### 3. Raciocínio Lógico-Matemático
+
+- [ ] **1. Lógica proposicional**
+  - [ ] Proposições.
+  - [ ] Conectivos lógicos.
+  - [ ] Equivalências lógicas.
+  - [ ] Quantificadores.
+  - [ ] Predicados.
+- [ ] **2. Conjuntos**
+  - [ ] Conjuntos e suas operações.
+  - [ ] Diagramas.
+- [ ] **3. Números e operações**
+  - [ ] Números inteiros.
+  - [ ] Números racionais.
+  - [ ] Números reais.
+  - [ ] Operações com números inteiros, racionais e reais.
+  - [ ] Porcentagem.
+  - [ ] Juros.
+- [ ] **4. Proporcionalidade**
+  - [ ] Proporcionalidade direta.
+  - [ ] Proporcionalidade inversa.
+- [ ] **5. Grandezas e medidas**
+  - [ ] Medidas de comprimento.
+  - [ ] Medidas de área.
+  - [ ] Medidas de volume.
+  - [ ] Medidas de massa.
+  - [ ] Medidas de tempo.
+- [ ] **6. Estruturas lógicas e relações**
+  - [ ] Estrutura lógica de relações arbitrárias entre pessoas.
+  - [ ] Estrutura lógica de relações arbitrárias entre lugares.
+  - [ ] Estrutura lógica de relações arbitrárias entre objetos.
+  - [ ] Estrutura lógica de relações arbitrárias entre eventos fictícios.
+  - [ ] Dedução de novas informações a partir das relações fornecidas.
+  - [ ] Avaliação das condições utilizadas para estabelecer a estrutura das relações.
+- [ ] **7. Funções intelectuais e raciocínio**
+  - [ ] Compreensão e análise da lógica de uma situação.
+  - [ ] Raciocínio verbal.
+  - [ ] Raciocínio matemático.
+  - [ ] Raciocínio sequencial.
+  - [ ] Orientação espacial.
+  - [ ] Orientação temporal.
+  - [ ] Formação de conceitos.
+  - [ ] Discriminação de elementos.
+- [ ] **8. Análise de dados**
+  - [ ] Compreensão de dados apresentados em gráficos.
+  - [ ] Compreensão de dados apresentados em tabelas.
+- [ ] **9. Problemas de raciocínio lógico**
+  - [ ] Problemas aritméticos.
+  - [ ] Problemas geométricos.
+  - [ ] Problemas matriciais.
+  - [ ] Problemas de lógica e raciocínio.
+- [ ] **10. Análise combinatória e probabilidade**
+  - [ ] Problemas de contagem.
+  - [ ] Noções de probabilidade.
+- [ ] **11. Geometria básica**
+  - [ ] Ângulos.
+  - [ ] Triângulos.
+  - [ ] Polígonos.
+  - [ ] Distâncias.
+  - [ ] Proporcionalidade.
+  - [ ] Perímetro.
+  - [ ] Área.
+- [ ] **12. Estatística**
+  - [ ] Média.
+  - [ ] Moda.
+  - [ ] Mediana.
+  - [ ] Desvio padrão.
+- [ ] **13. Plano cartesiano**
+  - [ ] Sistema de coordenadas.
+  - [ ] Distância entre pontos.
+
+### 4. Legislação e Ética
+
+- [ ] **1. Princípios Éticos da Administração Pública**
+  - [ ] **1.1. Princípios constitucionais**
+    - [ ] Princípios constitucionais da Administração Pública.
+  - [ ] **1.2. Moralidade e interesse público**
+    - [ ] Moralidade administrativa.
+    - [ ] Interesse público.
+  - [ ] **1.3. Probidade e integridade**
+    - [ ] Probidade.
+    - [ ] Integridade.
+  - [ ] **1.4. Conflito de interesses**
+    - [ ] Conflito de interesses.
+- [ ] **2. Responsabilidade e Regime Funcional do Servidor Público**
+  - [ ] **2.1. Deveres e vedações**
+    - [ ] Deveres do servidor público.
+    - [ ] Vedações ao servidor público.
+  - [ ] **2.2. Responsabilização**
+    - [ ] Responsabilização administrativa.
+    - [ ] Responsabilização civil.
+    - [ ] Responsabilização penal.
+  - [ ] **2.3. Processo administrativo disciplinar**
+    - [ ] Processo administrativo disciplinar (PAD).
+    - [ ] Sanções disciplinares.
+- [ ] **3. Improbidade Administrativa**
+  - [ ] **3.1. Atos de improbidade**
+    - [ ] Atos de improbidade administrativa.
+  - [ ] **3.2. Responsabilização**
+    - [ ] Responsabilização por atos de improbidade.
+  - [ ] **3.3. Aplicação prática**
+    - [ ] Aplicação da legislação em situações concretas.
+- [ ] **4. Responsabilização de Pessoas Jurídicas por Atos Contra a Administração Pública**
+  - [ ] **4.1. Responsabilidade**
+    - [ ] Responsabilidade objetiva.
+  - [ ] **4.2. Atos lesivos**
+    - [ ] Atos lesivos contra a Administração Pública.
+  - [ ] **4.3. Mecanismos de integridade**
+    - [ ] Acordo de leniência.
+    - [ ] Programas de integridade.
+- [ ] **5. Legislação**
+  - [ ] **5.1. Lei nº 8.429/1992 — Lei de Improbidade Administrativa**
+    - [ ] Texto legal.
+    - [ ] Alterações legislativas.
+  - [ ] **5.2. Lei nº 12.846/2013 — Lei Anticorrupção**
+    - [ ] Texto legal.
+    - [ ] Alterações legislativas.
+  - [ ] **5.3. Lei nº 8.112/1990 — Regime Jurídico dos Servidores Públicos Civis da União**
+    - [ ] Texto legal.
+    - [ ] Alterações legislativas.
+    - [ ] Regime jurídico dos servidores públicos civis da União.
+    - [ ] Regime jurídico dos servidores das autarquias federais, inclusive as de regime especial.
+    - [ ] Regime jurídico dos servidores das fundações públicas federais.
