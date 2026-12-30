@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guia de defesa cibernética</title>
+<meta name="claude:search" content="Guia de estudo interativo em português sobre defesa cibernética, inteligência de ameaças (CTI), indicadores de comprometimento e MITRE ATT&amp;CK. Traz diagramas, destaques, busca, modo revisão e marcação de tópicos estudados.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#f5f7f9;--card:#fff;--ink:#152033;--mute:#566276;--line:#d8dee8;--acc:#0b6e75;--soft:#e8f1f2;--mark:#ffe27a;--red:#b8322a;--blue:#1f5cb5;--pur:#6b3fae;--amb:#955d00;--ok:#1d7a46;
+--fd:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,monospace}
+/* layout: índice fixo à esquerda, coluna de leitura à direita; no celular o índice vira gaveta */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f141d;--card:#171e2a;--ink:#e6ebf3;--mute:#9da9bc;--line:#2c3647;--acc:#4fc0c6;--soft:#17303a;--mark:#6b5600;--red:#ff8379;--blue:#7eaeff;--pur:#bc98f5;--amb:#eab558;--ok:#63cf91}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f141d;--card:#171e2a;--ink:#e6ebf3;--mute:#9da9bc;--line:#2c3647;--acc:#4fc0c6;--soft:#17303a;--mark:#6b5600;--red:#ff8379;--blue:#7eaeff;--pur:#bc98f5;--amb:#eab558;--ok:#63cf91}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--fb);overflow-wrap:break-word}
+a{color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,h4{font-family:var(--fd);line-height:1.2;text-wrap:balance}
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:8px 16px}
+.top b{font-family:var(--fd);white-space:nowrap}.top input{flex:1;min-width:0;max-width:420px;margin-left:auto}
+input[type=search]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 14px var(--fb);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--acc)}button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--card)}
+#bar{position:absolute;left:0;bottom:-1px;height:3px;background:var(--acc);width:0}
+#res{position:absolute;right:16px;top:100%;width:min(520px,calc(100% - 32px));max-height:65vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px #0004}
+#res button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:400}
+#res small{color:var(--acc);display:block;font-weight:600}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px;max-width:1240px;margin:0 auto;padding:0 16px}
+nav{position:sticky;top:53px;height:calc(100vh - 53px);overflow:auto;padding:16px 0;font-size:14px}
+nav a{display:block;padding:4px 8px;text-decoration:none;color:var(--mute);border-left:3px solid transparent}
+nav a.l1{font-weight:600;color:var(--ink)}nav a.on{border-color:var(--acc);background:var(--soft);color:var(--ink)}
+nav .l2wrap{display:none;padding-left:10px}nav .open .l2wrap{display:block}
+nav a.done::after{content:" ✓";color:var(--ok)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+main{min-width:0;padding-bottom:80px}#menu{display:none}
+@media(max-width:880px){.wrap{grid-template-columns:minmax(0,1fr)}nav{display:none;position:fixed;top:53px;left:0;right:0;bottom:0;height:auto;background:var(--bg);z-index:15;padding:16px}body.menu nav{display:block}#menu{display:block}.top b{display:none}}
+header.cover{padding:28px 0 8px}header.cover h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px}
+header.cover p{color:var(--mute);max-width:65ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px}.legend span{border-left:4px solid var(--c);padding-left:6px}
+section.part{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c,var(--acc));border-radius:10px;padding:8px clamp(14px,3.5vw,36px) 24px;margin-top:28px}
+section.part>h2{font-size:clamp(23px,3.4vw,30px)}
+h3{font-size:21px;margin:36px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h4{font-size:18px;margin:26px 0 8px;color:var(--acc)}h5{font-size:16px;margin:18px 0 6px}
+main p,main li{max-width:72ch}
+mark{background:linear-gradient(transparent 52%,var(--mark) 52%);color:inherit;padding:0 1px}
+body.nomark mark{background:none}
+body.rev .ex{display:none}
+.box{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--card));padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;max-width:76ch}
+.def{--c:var(--acc)}.ex{--c:var(--mute)}.warn{--c:var(--amb)}.trap{--c:var(--red)}.fix{--c:var(--pur)}
+.fix{font-size:14.5px}.box strong:first-child{color:var(--c)}
+.refs{font-size:13.5px;color:var(--mute);border-top:1px dashed var(--line);padding-top:10px}
+.tw{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-family:var(--fd);font-size:15px}
+@media(max-width:600px){table,tbody,tr,td{display:block;width:100%}thead{display:none}tr{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;padding:4px 0}td{border:0;padding:4px 12px}td::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:var(--acc)}}
+.hide td:nth-child(2) .v{filter:blur(6px);user-select:none}.hide td:nth-child(2){cursor:pointer}.hide td.show .v{filter:none}
+figure{margin:22px 0;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+figcaption{font:600 17px var(--fd);margin-bottom:12px}figure .hint{font-size:13.5px;color:var(--mute);margin:8px 0 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.node{flex:1 1 130px;background:var(--card);border:2px solid var(--c,var(--line));border-radius:8px;padding:10px;font-size:14px;line-height:1.4;text-decoration:none;color:var(--ink)}
+.node b{display:block;font-family:var(--fd);font-size:16px}.arr{align-self:center;color:var(--mute);font-weight:700}
+@media(max-width:600px){.flow{flex-direction:column}.flow .node{flex:none}.arr{transform:rotate(90deg)}}
+.teams{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+.teams .white,.teams .purple{grid-column:1/-1;justify-self:center;width:min(100%,460px)}
+@media(max-width:600px){.teams{grid-template-columns:1fr}.teams .arr{transform:none}}
+.switches{display:grid;gap:8px;margin-bottom:12px}.switches label{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+.switches label:has(:checked){border-color:var(--acc);background:var(--soft)}input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--acc)}
+.out{border:2px solid var(--c,var(--line));border-radius:8px;padding:12px;background:var(--card)}.out b{display:block;font:700 18px var(--fd);color:var(--c)}
+.levels{display:grid;gap:6px}.levels .node{border-width:0 0 0 6px;flex:none}.levels .node:nth-child(2){margin-left:5%}.levels .node:nth-child(3){margin-left:10%}.levels .node:nth-child(4){margin-left:15%}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pyr{display:grid;gap:4px;justify-items:center}.pyr button{color:var(--card);border:0;padding:10px 4px;background:color-mix(in srgb,var(--red) var(--m),var(--acc));font-size:14px}
+.pyr button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.cycle{display:block;width:100%;max-width:520px;margin:auto}.cycle g{cursor:pointer}.cycle rect{fill:var(--card);stroke:var(--acc);stroke-width:2}.cycle g.on rect{fill:var(--acc)}.cycle text{fill:var(--ink);font:600 13px var(--fb);text-anchor:middle}.cycle g.on text{fill:var(--card)}.cycle .ring{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:5 5}.cycle .mid{font-size:14px;fill:var(--mute)}
+.tactics{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:14px 0}
+.tac{background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:8px;padding:10px;font-size:14px;line-height:1.45}.tac code{font:12px var(--fm);color:var(--mute)}.tac b{display:block;font:700 16px var(--fd)}
+.studied{display:flex;gap:8px;align-items:center;margin-top:28px;font-weight:600;cursor:pointer}
+.flash{animation:fl 2.2s}@keyframes fl{0%,60%{background:var(--mark)}}
+</style></head><body>
+<div class="top"><button id="menu">Sumário</button><b>Defesa cibernética</b><input type="search" id="q" placeholder="Buscar no material" aria-label="Buscar no material"><div id="res" hidden></div><div id="bar"></div></div>
+<div class="wrap"><nav aria-label="Sumário"><div class="tools"><button id="bm" aria-pressed="true">Grifos</button><button id="br" aria-pressed="false">Modo revisão</button></div><p id="count" style="color:var(--mute);margin:0 8px 8px"></p><div class="grp"><a class="l1" href="#p1">1. Equipes de segurança</a><div class="l2wrap"><a href="#p1-1">1.1. Visão geral: Red Team, Blue Team e Purple Team</a></div></div><div class="grp"><a class="l1" href="#p2">2. Simulação e validação de segurança</a><div class="l2wrap"><a href="#p2-1">2.1. Simulação controlada de ataques</a><a href="#p2-2">2.2. Modalidades de exercícios: distinções úteis</a><a href="#p2-3">2.3. Validação de controles de segurança</a><a href="#p2-4">2.4. Métricas e resultados de exercícios</a></div></div><div class="grp"><a class="l1" href="#p3">3. Comportamento de atacantes</a><div class="l2wrap"><a href="#p3-1">3.1. O que são TTPs?</a><a href="#p3-2">3.2. Exemplo integrado: distinguindo Tática, Técnica e Procedimento</a><a href="#p3-3">3.3. TTPs versus ferramentas, malware e indicadores</a><a href="#p3-4">3.4. Por que estudar TTPs?</a></div></div><div class="grp"><a class="l1" href="#p4">4. Inteligência de Ameaças Cibernéticas</a><div class="l2wrap"><a href="#p4-1">4.1. Conceito de CTI</a><a href="#p4-2">4.2. Dados, informação e inteligência: não são sinônimos</a><a href="#p4-3">4.3. Ciclo de inteligência</a><a href="#p4-4">4.4. Fontes de inteligência</a><a href="#p4-5">4.5. Níveis ou tipos de CTI</a><a href="#p4-6">4.6. CTI versus feed de ameaças</a><a href="#p4-7">4.7. CTI versus gestão de vulnerabilidades</a><a href="#p4-8">4.8. Qualidade da inteligência</a></div></div><div class="grp"><a class="l1" href="#p5">5. Indicadores de Comprometimento</a><div class="l2wrap"><a href="#p5-1">5.1. Conceito</a><a href="#p5-2">5.2. Exemplos de IoCs</a><a href="#p5-3">5.3. IoC, IoA, evento, alerta e incidente</a><a href="#p5-4">5.4. IoC versus vulnerabilidade</a><a href="#p5-5">5.5. IoCs atômicos e contextuais</a><a href="#p5-6">5.6. Pirâmide da Dor (Pyramid of Pain)</a><a href="#p5-7">5.7. Uso de IoCs na defesa e na resposta a incidentes</a></div></div><div class="grp"><a class="l1" href="#p6">6. Referencial MITRE ATT&amp;CK</a><div class="l2wrap"><a href="#p6-1">6.1. O que é o MITRE ATT&amp;CK?</a><a href="#p6-2">6.2. ATT&amp;CK é uma base de conhecimento, não uma ferramenta de segurança</a><a href="#p6-3">6.3. Componentes fundamentais do ATT&amp;CK</a><a href="#p6-4">6.4. Matrizes do MITRE ATT&amp;CK</a><a href="#p6-5">6.5. Como ler uma matriz ATT&amp;CK</a><a href="#p6-6">6.6. ATT&amp;CK como apoio à defesa</a><a href="#p6-7">6.7. ATT&amp;CK não é a Cyber Kill Chain</a><a href="#p6-8">6.8. ATT&amp;CK não é o NIST Cybersecurity Framework</a><a href="#p6-9">6.9. Limitações e cuidados no uso do ATT&amp;CK</a></div></div><div class="grp"><a class="l1" href="#p7">7. Integração dos conceitos</a><div class="l2wrap"></div></div><div class="grp"><a class="l1" href="#p8">8. Quadro comparativo geral</a><div class="l2wrap"></div></div><div class="grp"><a class="l1" href="#p9">9. Pontos de atenção para provas</a><div class="l2wrap"></div></div><div class="grp"><a class="l1" href="#p10">10. Referências teóricas e fontes para consulta</a><div class="l2wrap"><a href="#p10-1">10.1. NIST — National Institute of Standards and Technology</a><a href="#p10-2">10.2. MITRE</a><a href="#p10-3">10.3. FIRST — Forum of Incident Response and Security Teams</a><a href="#p10-4">10.4. CISA e outras referências</a><a href="#p10-5">Nota final sobre o uso deste material</a></div></div></nav>
+<main><header class="cover"><h1>Defesa cibernética, inteligência de ameaças e resposta a incidentes</h1>
+<p>Material de estudo do item 2 do edital: equipes de segurança, simulação e validação, comportamento de atacantes, CTI, IoCs e MITRE ATT&amp;CK. O <em>Modo revisão</em> esconde os exemplos em destaque.</p>
+<div class="legend"><span style="--c:var(--acc)">Definição</span><span style="--c:var(--mute)">Exemplo</span><span style="--c:var(--amb)">Atenção</span><span style="--c:var(--red)">Pegadinha</span><span style="--c:var(--pur)">Nota de revisão</span></div></header>
+<div class="intro">
+
+
+<h2 id="como-compreender-este-conteúdo">Como compreender este conteúdo</h2>
+<p>Os tópicos do edital não são assuntos isolados. Eles formam um <mark>ciclo de aprimoramento da defesa</mark>:</p>
+<ol type="1">
+<li><strong>Equipes de segurança</strong> organizam as funções ofensivas autorizadas, defensivas e colaborativas.</li>
+<li><strong>Simulações controladas</strong> permitem testar pessoas, processos e tecnologias sem depender de um ataque real.</li>
+<li>A observação dos exercícios e de incidentes reais ajuda a compreender o <strong>comportamento dos atacantes</strong>, descrito por táticas, técnicas e procedimentos (TTPs).</li>
+<li>A <strong>inteligência de ameaças cibernéticas (CTI)</strong> transforma dados e observações em conhecimento útil para decisões.</li>
+<li>Os <strong>indicadores de comprometimento (IoCs)</strong> oferecem evidências técnicas observáveis que podem apoiar a detecção e a investigação.</li>
+<li>O <strong>MITRE ATT&amp;CK</strong> fornece uma linguagem estruturada para descrever comportamentos adversários e relacioná-los a oportunidades de detecção e defesa.</li>
+</ol>
+<p>Uma organização madura combina essas capacidades. Não basta conhecer um endereço IP malicioso: é preciso avaliar seu contexto, entender a atividade a que está associado, verificar se há evidências internas e decidir como responder.</p><figure><figcaption>Mapa do material: um ciclo de aprimoramento da defesa</figcaption><div class="flow"><a class="node" href="#p1"><b>1. Equipes</b>quem ataca, defende e integra</a><span class="arr">→</span><a class="node" href="#p2"><b>2. Simulação</b>testar sem ataque real</a><span class="arr">→</span><a class="node" href="#p3"><b>3. TTPs</b>como o atacante age</a><span class="arr">→</span><a class="node" href="#p4"><b>4. CTI</b>conhecimento para decidir</a><span class="arr">→</span><a class="node" href="#p5"><b>5. IoCs</b>evidências observáveis</a><span class="arr">→</span><a class="node" href="#p6"><b>6. ATT&amp;CK</b>linguagem comum</a></div><p class="hint">Os aprendizados voltam ao início (↻). Toque em um bloco para ir ao tópico.</p></figure>
+</div><section class="part" id="p1" style="--c:var(--pur)"><h2>1. Equipes de segurança</h2>
+<h3 id="p1-1">1.1. Visão geral: Red Team, Blue Team e Purple Team</h3><figure><figcaption>Como as equipes se relacionam</figcaption><div class="teams"><div class="node white"><b>White Team</b>coordena, define regras e pode interromper</div><div class="node" style="--c:var(--red)"><b style="color:var(--red)">Red Team</b>emula o adversário</div><span class="arr">→</span><div class="node"><b>Organização</b>pessoas, processos, tecnologia</div><span class="arr">←</span><div class="node" style="--c:var(--blue)"><b style="color:var(--blue)">Blue Team</b>previne, detecta, responde</div><div class="node purple" style="--c:var(--pur)"><b style="color:var(--pur)">Purple Team</b>Red + Blue analisam juntos → ajustam → retestam</div></div></figure>
+<p>Em exercícios de segurança, é comum organizar os participantes em equipes com perspectivas diferentes. A distinção fundamental é a <mark>função desempenhada</mark>, não necessariamente o departamento, cargo ou vínculo empregatício de cada participante.</p>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Equipe</th>
+<th>Perspectiva</th>
+<th>Objetivo principal</th>
+<th>Pergunta orientadora</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Equipe"><span class="v"><strong>Red Team</strong></span></td>
+<td data-label="Perspectiva"><span class="v">Ofensiva, simulando um adversário</span></td>
+<td data-label="Objetivo principal"><span class="v">Avaliar a capacidade de comprometer objetivos definidos e revelar fragilidades</span></td>
+<td data-label="Pergunta orientadora"><span class="v">“Como um adversário poderia alcançar seu objetivo?”</span></td>
+</tr>
+<tr>
+<td data-label="Equipe"><span class="v"><strong>Blue Team</strong></span></td>
+<td data-label="Perspectiva"><span class="v">Defensiva</span></td>
+<td data-label="Objetivo principal"><span class="v">Prevenir, detectar, analisar, conter e responder a atividades maliciosas</span></td>
+<td data-label="Pergunta orientadora"><span class="v">“Conseguimos perceber e interromper a atividade?”</span></td>
+</tr>
+<tr>
+<td data-label="Equipe"><span class="v"><strong>Purple Team</strong></span></td>
+<td data-label="Perspectiva"><span class="v">Colaborativa e integradora</span></td>
+<td data-label="Objetivo principal"><span class="v">Fazer com que os aprendizados ofensivos se convertam em melhorias defensivas</span></td>
+<td data-label="Pergunta orientadora"><span class="v">“O que aprendemos e como melhoramos a defesa?”</span></td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="red-team">1.1.1. Red Team</h4>
+<p class="box def"><strong>Definição:</strong> equipe autorizada a emular o comportamento, as capacidades e os objetivos de um adversário, de maneira controlada, para avaliar a segurança de uma organização, sistema ou processo.</p>
+<p>O Red Team adota uma perspectiva ofensiva. Seu trabalho não é simplesmente procurar vulnerabilidades isoladas: em exercícios mais abrangentes, procura avaliar se seria possível atingir objetivos relevantes para a organização, considerando pessoas, processos, tecnologias e mecanismos de defesa.</p>
+<p class="box ex"><strong>Exemplo concreto:</strong> uma instituição contrata uma equipe para avaliar se um adversário conseguiria obter acesso indevido a informações de determinado sistema. Dentro de regras previamente aprovadas, a equipe simula comportamentos adversários e documenta os caminhos de ataque que poderiam comprometer o objetivo.</p>
+<p><strong>Atividades típicas:</strong></p>
+<ul>
+<li>Simular comportamentos de adversários relevantes para a organização.</li>
+<li>Identificar caminhos de ataque e fragilidades exploráveis dentro do escopo autorizado.</li>
+<li>Avaliar a eficácia das barreiras preventivas e dos mecanismos de detecção.</li>
+<li>Observar se a equipe defensiva identifica, investiga e responde à atividade simulada.</li>
+<li>Produzir evidências, conclusões e recomendações de melhoria.</li>
+</ul>
+<p class="box warn"><strong>Ponto de atenção:</strong> o Red Team não deve ser confundido com um grupo de invasores reais. <mark>A autorização, o escopo, as regras de engajamento</mark> e os mecanismos de segurança são elementos constitutivos do exercício. A finalidade é avaliar e melhorar a segurança, não causar dano.</p>
+<h5 id="red-team-não-é-sinônimo-de-teste-de-intrusão-pentest">Red Team não é sinônimo de teste de intrusão (pentest)</h5>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Red Team</th>
+<th>Pentest (teste de intrusão)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Red Team"><span class="v">Geralmente avalia objetivos e a capacidade de defesa em um cenário mais amplo.</span></td>
+<td data-label="Pentest (teste de intrusão)"><span class="v">Geralmente procura identificar e demonstrar vulnerabilidades em ativos ou aplicações delimitados.</span></td>
+</tr>
+<tr>
+<td data-label="Red Team"><span class="v">Pode avaliar pessoas, processos, tecnologia e capacidade de detecção e resposta.</span></td>
+<td data-label="Pentest (teste de intrusão)"><span class="v">Costuma ter foco técnico mais delimitado, embora o escopo possa incluir engenharia social ou outros vetores.</span></td>
+</tr>
+<tr>
+<td data-label="Red Team"><span class="v">Pode procurar manter a simulação suficientemente realista para avaliar a resposta operacional, conforme as regras do exercício.</span></td>
+<td data-label="Pentest (teste de intrusão)"><span class="v">Em geral, busca identificar falhas e demonstrar seu impacto de forma controlada.</span></td>
+</tr>
+<tr>
+<td data-label="Red Team"><span class="v">O sucesso pode ser medido pelo alcance de um objetivo de missão e pela capacidade de detecção e resposta.</span></td>
+<td data-label="Pentest (teste de intrusão)"><span class="v">O resultado costuma ser expresso em vulnerabilidades, evidências, severidade e recomendações.</span></td>
+</tr>
+</tbody>
+</table></div>
+<p class="box ex"><strong>Exemplo da diferença:</strong> um pentest pode verificar se uma aplicação apresenta uma falha de controle de acesso. Um exercício Red Team pode avaliar se, partindo de um cenário adversário autorizado, seria possível alcançar um objetivo organizacional e se as defesas perceberiam a atividade.</p>
+<p>A distinção é de finalidade e abrangência, não uma fronteira absoluta: um exercício Red Team pode incorporar técnicas de pentest, e um pentest pode ser bastante abrangente.</p>
+<h4 id="blue-team">1.1.2. Blue Team</h4>
+<p class="box def"><strong>Definição:</strong> equipe responsável por defender os ativos, sistemas, redes, dados e operações da organização contra ameaças cibernéticas. Atua na prevenção, monitoramento, detecção, análise, contenção, erradicação e recuperação, conforme suas atribuições.</p>
+<p>O Blue Team representa a perspectiva defensiva. Sua atuação é contínua: não se limita ao momento em que ocorre um exercício ou incidente.</p>
+<p class="box ex"><strong>Exemplo concreto:</strong> durante uma atividade simulada, o Blue Team identifica uma sequência incomum de autenticações, investiga os registros, verifica se há comprometimento e executa os procedimentos de contenção previstos no exercício.</p>
+<p><strong>Atividades típicas:</strong></p>
+<ul>
+<li>Monitorar eventos e registros de segurança.</li>
+<li>Investigar alertas e atividades suspeitas.</li>
+<li>Administrar ou operar controles defensivos, conforme a estrutura organizacional.</li>
+<li>Detectar comportamentos associados a ameaças.</li>
+<li>Conter incidentes e apoiar a recuperação.</li>
+<li>Aprimorar regras de detecção, procedimentos e configurações de segurança.</li>
+</ul>
+<h5 id="blue-team-não-é-sinônimo-de-soc">Blue Team não é sinônimo de SOC</h5>
+<p><strong>SOC (Security Operations Center ou Centro de Operações de Segurança)</strong> é uma estrutura organizacional e operacional dedicada, em geral, ao monitoramento, à análise e à coordenação de atividades de segurança.</p>
+<p>O <strong>Blue Team</strong> é a função ou perspectiva defensiva mais ampla. Um SOC pode ser um componente importante do Blue Team, mas não necessariamente representa todas as suas atividades.</p>
+<p class="box ex"><strong>Exemplo:</strong> o SOC monitora alertas e investiga eventos; outras equipes defensivas podem cuidar de arquitetura de segurança, gestão de vulnerabilidades, resposta a incidentes, hardening e engenharia de detecção.</p>
+<p class="box trap"><strong>Pegadinha:</strong> nem todo profissional do Blue Team trabalha em um SOC, e nem toda atividade defensiva se resume ao monitoramento de alertas.</p>
+<h4 id="purple-team">1.1.3. Purple Team</h4>
+<p class="box def"><strong>Definição:</strong> abordagem colaborativa que integra as perspectivas do Red Team e do Blue Team para transformar os resultados de simulações e testes em melhorias concretas de defesa.</p>
+<p>O Purple Team não precisa ser uma equipe permanente e independente. Em muitas organizações, representa uma função colaborativa, uma metodologia de trabalho ou uma dinâmica de exercício.</p>
+<p class="box ex"><strong>Exemplo concreto:</strong> o Red Team simula uma técnica de acesso inicial autorizada. O Blue Team verifica se os controles geram telemetria suficiente e se as regras de detecção identificam a atividade. Em conjunto, os participantes analisam a lacuna, ajustam a detecção e repetem o teste para verificar a melhoria.</p>
+<p><strong>Atividades típicas:</strong></p>
+<ul>
+<li>Compartilhar o conhecimento obtido nos exercícios.</li>
+<li>Relacionar comportamentos simulados a registros e sinais disponíveis.</li>
+<li>Identificar lacunas de visibilidade e detecção.</li>
+<li>Desenvolver ou aperfeiçoar regras e procedimentos defensivos.</li>
+<li>Reexecutar testes para verificar se a melhoria funcionou.</li>
+<li>Registrar aprendizados e disseminá-los às equipes pertinentes.</li>
+</ul>
+<h5 id="purple-team-não-é-apenas-red-team-blue-team">Purple Team não é apenas “Red Team + Blue Team”</h5>
+<p>A presença simultânea de profissionais ofensivos e defensivos não torna automaticamente um exercício Purple Team. O elemento distintivo é a <strong><mark>colaboração intencional para aprimorar a defesa</mark></strong>, com troca de informações, análise conjunta e validação das melhorias.</p>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Situação</th>
+<th>Caracterização mais adequada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Situação"><span class="v">Uma equipe simula ataques sem compartilhar os detalhes até o encerramento; outra tenta detectar a atividade.</span></td>
+<td data-label="Caracterização mais adequada"><span class="v">Exercício Red Team/Blue Team.</span></td>
+</tr>
+<tr>
+<td data-label="Situação"><span class="v">As equipes analisam juntas cada comportamento simulado, verificam a detecção e ajustam os controles.</span></td>
+<td data-label="Caracterização mais adequada"><span class="v">Abordagem Purple Team.</span></td>
+</tr>
+<tr>
+<td data-label="Situação"><span class="v">Uma equipe apenas executa varreduras de vulnerabilidades e entrega um relatório.</span></td>
+<td data-label="Caracterização mais adequada"><span class="v">Avaliação técnica; não é necessariamente Red Team ou Purple Team.</span></td>
+</tr>
+</tbody>
+</table></div><figure><figcaption>Teste a combinação: que exercício é este?</figcaption><div class="switches"><label><input checked="" id="cl0" type="checkbox"/> <span>Há simulação <b>autorizada</b> de um adversário</span></label><label><input checked="" id="cl1" type="checkbox"/> <span>Uma equipe defensiva tenta detectar e responder</span></label><label><input id="cl2" type="checkbox"/> <span>As equipes analisam juntas, ajustam controles e retestam</span></label></div><div aria-live="polite" class="out" id="cl-out"></div><p class="hint">Marque e desmarque as condições.</p></figure>
+<h4 id="white-team-conceito-complementar">1.1.4. White Team: conceito complementar</h4>
+<p>Embora não esteja expressamente no edital, é útil conhecer o termo. Em certos exercícios, o <strong>White Team</strong> coordena e supervisiona a atividade, administra as regras de engajamento, resolve conflitos e preserva a segurança e a integridade do exercício.</p>
+<p class="box ex"><strong>Exemplo:</strong> uma equipe coordenadora define quais sistemas podem ser testados, quais ações são proibidas, como interromper o exercício em caso de risco e como registrar ocorrências.</p>
+<p class="box warn"><strong>Atenção:</strong> as nomenclaturas variam entre organizações e metodologias. O White Team não substitui as funções de Red, Blue ou Purple Team.</p>
+<h4 id="quadro-de-revisão-das-equipes">1.1.5. Quadro de revisão das equipes</h4>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Termo</th>
+<th>Ideia-chave</th>
+<th>Não confundir com</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Termo"><span class="v">Red Team</span></td>
+<td data-label="Ideia-chave"><span class="v">Emula adversário para avaliar a segurança.</span></td>
+<td data-label="Não confundir com"><span class="v">Atacante criminoso; pentest necessariamente.</span></td>
+</tr>
+<tr>
+<td data-label="Termo"><span class="v">Blue Team</span></td>
+<td data-label="Ideia-chave"><span class="v">Defende e responde a ameaças.</span></td>
+<td data-label="Não confundir com"><span class="v">Apenas SOC ou apenas monitoramento.</span></td>
+</tr>
+<tr>
+<td data-label="Termo"><span class="v">Purple Team</span></td>
+<td data-label="Ideia-chave"><span class="v">Integra ataque simulado e defesa para melhorar controles.</span></td>
+<td data-label="Não confundir com"><span class="v">Simples coexistência de Red e Blue.</span></td>
+</tr>
+<tr>
+<td data-label="Termo"><span class="v">White Team</span></td>
+<td data-label="Ideia-chave"><span class="v">Coordena e supervisiona o exercício, quando adotado.</span></td>
+<td data-label="Não confundir com"><span class="v">Equipe ofensiva ou defensiva.</span></td>
+</tr>
+</tbody>
+</table></div>
+<p class="refs"><strong>Referências teóricas:</strong> NIST CSRC Glossary, verbete <em>Red Team/Blue Team Approach</em> (com referência ao NISTIR 7622); NIST CSRC Glossary, verbete <em>Red Team Exercise</em>; publicação do CMS/CCIC sobre Purple Team Engagements.</p>
+
+<label class="studied"><input type="checkbox" id="st1" value="p1"> Marcar este tópico como estudado</label></section><section class="part" id="p2" style="--c:var(--amb)"><h2>2. Simulação e validação de segurança</h2>
+<h3 id="p2-1">2.1. Simulação controlada de ataques</h3>
+<p class="box def"><strong>Definição:</strong> reprodução autorizada e delimitada de comportamentos ou cenários de ataque, com a finalidade de avaliar a segurança, testar a capacidade de detecção e resposta, identificar lacunas e produzir melhorias.</p>
+<p>A simulação pode variar em realismo e abrangência. Pode representar um comportamento específico, uma sequência de ações adversárias ou um cenário mais amplo de comprometimento.</p>
+<p class="box ex"><strong>Exemplo concreto:</strong> uma organização combina com a equipe de segurança a execução de uma simulação de tentativa de acesso indevido. O exercício verifica se os registros são gerados, se o sistema de monitoramento produz alertas e se os responsáveis seguem o procedimento de investigação.</p>
+<h4 id="elementos-essenciais-de-uma-simulação-segura">Elementos essenciais de uma simulação segura</h4>
+<ol type="1">
+<li><strong>Autorização:</strong> aprovação formal por quem tem competência para permitir o exercício.</li>
+<li><strong>Escopo:</strong> definição dos sistemas, redes, aplicações, pessoas e ambientes abrangidos.</li>
+<li><strong>Objetivos:</strong> esclarecimento do que se pretende avaliar.</li>
+<li><strong>Regras de engajamento:</strong> definição do que pode e do que não pode ser feito.</li>
+<li><strong>Limites de impacto:</strong> medidas para evitar indisponibilidade, perda de dados ou prejuízos a terceiros.</li>
+<li><strong>Coordenação:</strong> identificação de responsáveis, canais de comunicação e critérios de interrupção.</li>
+<li><strong>Registro:</strong> documentação das ações, evidências, resultados e limitações.</li>
+<li><strong>Aprendizado:</strong> transformação dos resultados em medidas corretivas e preventivas.</li>
+</ol>
+<p class="box warn"><strong>Ponto de atenção:</strong> uma atividade tecnicamente semelhante a um ataque pode ser legítima ou ilícita conforme autorização, escopo e circunstâncias. <mark>O caráter controlado e autorizado é decisivo</mark>.</p><figure><figcaption>Porta lógica E: a simulação é legítima?</figcaption><div class="switches"><label><input checked="" id="lg0" type="checkbox"/> <span>Autorização formal de quem tem competência</span></label><label><input checked="" id="lg1" type="checkbox"/> <span><b>E</b> a ação está dentro do escopo</span></label><label><input checked="" id="lg2" type="checkbox"/> <span><b>E</b> respeita as regras de engajamento</span></label></div><div aria-live="polite" class="out" id="lg-out"></div><p class="hint">Basta uma condição falhar. Também são essenciais: objetivos, limites de impacto, coordenação, registro e aprendizado.</p></figure>
+<h3 id="p2-2">2.2. Modalidades de exercícios: distinções úteis</h3>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Modalidade</th>
+<th>Característica</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Modalidade"><span class="v"><strong>Tabletop exercise (exercício de mesa)</strong></span></td>
+<td data-label="Característica"><span class="v">Discussão orientada de um cenário hipotético; não exige execução técnica do ataque.</span></td>
+<td data-label="Exemplo"><span class="v">Equipes discutem como reagiriam a uma suspeita de vazamento de dados.</span></td>
+</tr>
+<tr>
+<td data-label="Modalidade"><span class="v"><strong>Teste técnico de segurança</strong></span></td>
+<td data-label="Característica"><span class="v">Verifica aspectos específicos de um sistema ou controle.</span></td>
+<td data-label="Exemplo"><span class="v">Testar se uma configuração impede determinado acesso não autorizado.</span></td>
+</tr>
+<tr>
+<td data-label="Modalidade"><span class="v"><strong>Pentest</strong></span></td>
+<td data-label="Característica"><span class="v">Procura identificar e demonstrar vulnerabilidades dentro de um escopo.</span></td>
+<td data-label="Exemplo"><span class="v">Avaliar a resistência de uma aplicação a falhas de segurança.</span></td>
+</tr>
+<tr>
+<td data-label="Modalidade"><span class="v"><strong>Red Team exercise</strong></span></td>
+<td data-label="Característica"><span class="v">Simula um adversário e avalia a capacidade organizacional de resistir, detectar e responder.</span></td>
+<td data-label="Exemplo"><span class="v">Simular uma campanha adversária autorizada para avaliar a proteção de um objetivo.</span></td>
+</tr>
+<tr>
+<td data-label="Modalidade"><span class="v"><strong>Purple Team exercise</strong></span></td>
+<td data-label="Característica"><span class="v">Usa a simulação em colaboração direta com os defensores para melhorar a detecção e a resposta.</span></td>
+<td data-label="Exemplo"><span class="v">Executar uma técnica simulada, analisar a telemetria em conjunto e aperfeiçoar a regra de detecção.</span></td>
+</tr>
+<tr>
+<td data-label="Modalidade"><span class="v"><strong>Exercício de resposta a incidentes</strong></span></td>
+<td data-label="Característica"><span class="v">Testa papéis, comunicações, decisões e procedimentos de resposta.</span></td>
+<td data-label="Exemplo"><span class="v">Simular a comunicação e a coordenação diante de um incidente de ransomware.</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>As modalidades podem se sobrepor. Um exercício pode combinar discussão de mesa, testes técnicos e simulação adversária.</p>
+<h4 id="simulação-não-é-necessariamente-ataque-real">Simulação não é necessariamente ataque real</h4>
+<ul>
+<li><strong>Ataque real:</strong> atividade maliciosa efetivamente conduzida por um agente, sem autorização legítima da organização atingida.</li>
+<li><strong>Simulação:</strong> atividade autorizada, realizada para testar capacidades ou controles, dentro de limites previamente definidos.</li>
+<li><strong>Teste em laboratório:</strong> atividade realizada em ambiente isolado ou preparado para experimentação; pode ser uma simulação, mas não representa necessariamente o ambiente operacional real.</li>
+</ul>
+<p class="box ex"><strong>Exemplo:</strong> executar um cenário de malware em uma máquina virtual isolada é diferente de testar a capacidade de uma organização de detectar uma atividade semelhante em seu ambiente de produção. Ambos podem ser úteis, mas avaliam condições distintas.</p>
+<h3 id="p2-3">2.3. Validação de controles de segurança</h3>
+<p class="box def"><strong>Definição:</strong> processo de verificar, por meio de evidências e testes apropriados, se os controles de segurança existem, estão corretamente implementados e funcionam como esperado diante dos riscos que deveriam tratar.</p>
+<p>Um controle é uma medida administrativa, técnica ou física destinada a modificar o risco: pode prevenir, detectar, responder, corrigir ou recuperar.</p>
+<p class="box ex"><strong>Exemplo concreto:</strong> a organização possui uma regra que deveria alertar sobre determinado comportamento suspeito. Para validá-la, realiza um teste autorizado, confirma se a telemetria foi coletada, se a regra disparou e se o alerta chegou ao responsável correto.</p>
+<figure><figcaption>Diagnóstico de uma regra de alerta: onde a cadeia quebrou?</figcaption><div class="switches"><label><input checked="" id="ch0" type="checkbox"/> <span>A telemetria foi coletada</span></label><label><input checked="" id="ch1" type="checkbox"/> <span>A regra disparou</span></label><label><input id="ch2" type="checkbox"/> <span>O alerta chegou ao responsável correto</span></label></div><div aria-live="polite" class="out" id="ch-out"></div></figure><h4 id="o-que-pode-ser-validado">O que pode ser validado?</h4>
+<ul>
+<li><strong>Controles preventivos:</strong> reduzem a probabilidade de uma ação indevida. Exemplo: controle de acesso que impede usuários sem autorização de consultar dados.</li>
+<li><strong>Controles detectivos:</strong> identificam eventos ou comportamentos suspeitos. Exemplo: monitoramento que gera alerta diante de atividade anômala.</li>
+<li><strong>Controles corretivos:</strong> corrigem uma falha ou reduzem seus efeitos. Exemplo: correção de uma configuração insegura.</li>
+<li><strong>Controles de resposta:</strong> orientam ou executam ações diante de um evento. Exemplo: procedimento de isolamento de um ativo comprometido.</li>
+<li><strong>Controles de recuperação:</strong> permitem restaurar serviços e dados. Exemplo: restauração testada de cópias de segurança.</li>
+</ul>
+<h4 id="validação-não-é-mera-existência-documental">Validação não é mera existência documental</h4>
+<p>Um procedimento escrito ou uma ferramenta contratada <mark>não demonstram, por si só, que o controle funciona</mark>.</p>
+<p>A avaliação deve considerar, conforme o objetivo:</p>
+<ol type="1">
+<li><strong>Desenho:</strong> o controle foi concebido de maneira adequada ao risco?</li>
+<li><strong>Implementação:</strong> foi efetivamente implantado?</li>
+<li><strong>Operação:</strong> funciona de modo consistente?</li>
+<li><strong>Efetividade:</strong> produz o resultado esperado em condições relevantes?</li>
+</ol>
+<p class="box ex"><strong>Exemplo:</strong> uma organização possui uma política que determina o uso de autenticação multifator. A existência da política não comprova que o mecanismo está habilitado em todas as contas relevantes, nem que os mecanismos de recuperação de conta são seguros.</p><figure><figcaption>Existir não basta: os quatro níveis da validação</figcaption><div class="flow"><div class="node"><b>Desenho</b>é adequado ao risco?</div><span class="arr">→</span><div class="node"><b>Implementação</b>foi implantado?</div><span class="arr">→</span><div class="node"><b>Operação</b>funciona de modo consistente?</div><span class="arr">→</span><div class="node" style="--c:var(--acc)"><b>Efetividade</b>produz o resultado esperado?</div></div></figure>
+<h4 id="validação-de-controles-versus-auditoria-de-conformidade">Validação de controles versus auditoria de conformidade</h4>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Validação de controles</th>
+<th>Auditoria de conformidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Validação de controles"><span class="v">Verifica se um controle funciona e alcança o resultado esperado.</span></td>
+<td data-label="Auditoria de conformidade"><span class="v">Verifica se requisitos, normas, políticas ou critérios de auditoria são atendidos.</span></td>
+</tr>
+<tr>
+<td data-label="Validação de controles"><span class="v">Pode envolver testes técnicos e simulações.</span></td>
+<td data-label="Auditoria de conformidade"><span class="v">Pode envolver análise documental, entrevistas, amostragem e testes.</span></td>
+</tr>
+<tr>
+<td data-label="Validação de controles"><span class="v">Pergunta: “O controle é eficaz?”</span></td>
+<td data-label="Auditoria de conformidade"><span class="v">Pergunta: “O requisito aplicável está sendo cumprido?”</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>As duas atividades podem se complementar. Um controle pode estar formalmente documentado e ainda falhar na prática; também pode funcionar tecnicamente, mas não atender integralmente a determinado requisito normativo.</p>
+<h4 id="validação-de-controles-versus-gestão-de-vulnerabilidades">Validação de controles versus gestão de vulnerabilidades</h4>
+<ul>
+<li><strong>Gestão de vulnerabilidades:</strong> identifica, avalia, prioriza e acompanha fragilidades.</li>
+<li><strong>Validação de controles:</strong> verifica se as medidas de proteção e detecção produzem o efeito esperado.</li>
+<li><strong>Teste de intrusão:</strong> procura identificar e demonstrar vulnerabilidades exploráveis dentro de um escopo.</li>
+</ul>
+<p class="box ex"><strong>Exemplo:</strong> um scanner identifica uma vulnerabilidade; a equipe prioriza sua correção; posteriormente, um teste verifica se a vulnerabilidade foi eliminada e se os controles adicionais reduzem o risco residual.</p>
+<h3 id="p2-4">2.4. Métricas e resultados de exercícios</h3>
+<p>Uma simulação deve produzir evidências que permitam avaliar o resultado, e não apenas uma narrativa de que “o teste ocorreu”.</p>
+<p>Métricas possíveis:</p>
+<ul>
+<li><strong>Cobertura:</strong> quais sistemas, técnicas, controles ou cenários foram efetivamente avaliados?</li>
+<li><strong>Detecção:</strong> a atividade simulada foi identificada?</li>
+<li><strong>Tempo de detecção (MTTD):</strong> quanto tempo decorreu até a identificação, conforme a definição operacional adotada?</li>
+<li><strong>Tempo de resposta (MTTR):</strong> quanto tempo foi necessário para responder ou restaurar, conforme a métrica utilizada?</li>
+<li><strong>Taxa de falsos positivos:</strong> quantas atividades legítimas foram incorretamente classificadas como suspeitos?</li>
+<li><strong>Taxa de falsos negativos:</strong> quantas atividades relevantes deixaram de ser detectadas?</li>
+<li><strong>Tempo de contenção:</strong> quanto tempo foi necessário para limitar a propagação ou o impacto?</li>
+<li><strong>Ações corretivas concluídas:</strong> quais lacunas foram corrigidas e retestadas?</li>
+</ul><div class="box fix"><strong>Nota de revisão (acrescentada):</strong> o original dizia “alertas legítimos”. Falso positivo é uma atividade <em>legítima</em> apontada como suspeita.</div>
+<p class="box warn"><strong>Atenção:</strong> siglas como MTTR podem ter significados operacionais diferentes, como <em>mean time to respond</em>, <em>recover</em> ou <em>repair</em>. Em avaliações e relatórios, <mark>a métrica deve ser definida explicitamente</mark>.</p>
+<p class="refs"><strong>Referências teóricas:</strong> NIST SP 800-115, <em>Technical Guide to Information Security Testing and Assessment</em>; NIST SP 800-53, controles de avaliação e monitoramento; NIST SP 800-61 Rev. 3, recomendações de resposta a incidentes integradas à gestão de riscos.</p>
+
+<label class="studied"><input type="checkbox" id="st2" value="p2"> Marcar este tópico como estudado</label></section><section class="part" id="p3" style="--c:var(--red)"><h2>3. Comportamento de atacantes: táticas, técnicas e procedimentos (TTPs)</h2>
+<h3 id="p3-1">3.1. O que são TTPs?</h3>
+<p><strong>TTPs</strong> é a sigla de <em>Tactics, Techniques and Procedures</em> — táticas, técnicas e procedimentos. O termo descreve o comportamento de um agente de ameaça, desde seus objetivos mais amplos até a maneira específica pela qual executa uma ação.</p>
+<p>O NIST SP 800-61 Rev. 3, ao reproduzir definição baseada no SP 800-150, descreve a relação hierárquica: <mark>a tática é a descrição de nível mais alto</mark>; as técnicas detalham o comportamento no contexto da tática; e os procedimentos são descrições ainda mais específicas.</p>
+<p>A lógica pode ser resumida assim:</p>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Nível</th>
+<th>Pergunta</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Nível"><span class="v"><strong>Tática</strong></span></td>
+<td data-label="Pergunta"><span class="v">Por quê?</span></td>
+<td data-label="Significado"><span class="v">Objetivo operacional ou finalidade que o adversário busca alcançar.</span></td>
+</tr>
+<tr>
+<td data-label="Nível"><span class="v"><strong>Técnica</strong></span></td>
+<td data-label="Pergunta"><span class="v">Como?</span></td>
+<td data-label="Significado"><span class="v">Modo geral de realizar uma ação para alcançar a finalidade.</span></td>
+</tr>
+<tr>
+<td data-label="Nível"><span class="v"><strong>Procedimento</strong></span></td>
+<td data-label="Pergunta"><span class="v">Como exatamente?</span></td>
+<td data-label="Significado"><span class="v">Implementação concreta da técnica em uma operação específica.</span></td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="tática-tactic">3.1.1. Tática (Tactic)</h4>
+<p class="box def"><strong>Definição:</strong> objetivo tático que orienta uma ação do adversário. Representa a finalidade que ele pretende alcançar em determinado momento da operação.</p>
+<p class="box ex"><strong>Exemplo:</strong> obter credenciais de usuários para ampliar o acesso a sistemas.</p>
+<p>Nesse exemplo, o objetivo de obter credenciais corresponde à tática de <strong>Credential Access (Acesso a Credenciais)</strong> no MITRE ATT&amp;CK.</p>
+<p class="box warn"><strong>Atenção:</strong> a tática não é necessariamente uma etapa cronológica rígida. As táticas representam objetivos que podem ocorrer em diferentes ordens, repetir-se ou coexistir em uma operação.</p>
+<h4 id="técnica-technique">3.1.2. Técnica (Technique)</h4>
+<p class="box def"><strong>Definição:</strong> maneira geral pela qual o adversário procura alcançar um objetivo tático.</p>
+<p class="box ex"><strong>Exemplo:</strong> um adversário utiliza uma técnica de phishing para obter credenciais. O phishing descreve um método geral; o objetivo de obter credenciais está relacionado à tática de acesso a credenciais.</p><div class="box fix"><strong>Nota de revisão (acrescentada):</strong> no ATT&amp;CK, <em>Phishing</em> (T1566) está na tática <strong>Initial Access</strong>, e <em>Phishing for Information</em> (T1598), usado também para colher credenciais, está em <strong>Reconnaissance</strong>. Nenhum dos dois é listado em <em>Credential Access</em>. Em prova sobre ATT&amp;CK, não associe phishing a essa tática, apesar deste exemplo e da tabela da seção 3.3. <a href="https://attack.mitre.org/techniques/T1566/">T1566</a> · <a href="https://attack.mitre.org/techniques/T1598/">T1598</a></div>
+<p>Uma mesma técnica pode estar associada a diferentes objetivos ou contextos, conforme a taxonomia utilizada.</p>
+<p class="box warn"><strong>Atenção:</strong> técnica <mark>não é sinônimo</mark> de ferramenta. Uma técnica descreve um comportamento; uma ferramenta é um recurso que pode ser utilizado para realizá-lo.</p>
+<h4 id="subtécnica-sub-technique">3.1.3. Subtécnica (Sub-technique)</h4>
+<p class="box def"><strong>Definição:</strong> descrição mais específica de uma técnica, detalhando uma variante ou forma particular de execução.</p>
+<p class="box ex"><strong>Exemplo:</strong> em vez de registrar apenas uma categoria ampla de phishing, a taxonomia pode distinguir uma modalidade mais específica, como phishing por meio de um link.</p>
+<p class="box warn"><strong>Atenção:</strong> subtécnicas são uma forma de granularidade da classificação do MITRE ATT&amp;CK. Não se deve presumir que toda técnica tenha subtécnicas.</p>
+<h4 id="procedimento-procedure">3.1.4. Procedimento (Procedure)</h4>
+<p class="box def"><strong>Definição:</strong> implementação concreta, observada ou documentada, de uma técnica ou subtécnica por determinado agente ou em determinada operação.</p>
+<p class="box ex"><strong>Exemplo:</strong> um relatório de incidente descreve que um grupo utilizou uma mensagem de e-mail com determinada temática, uma infraestrutura específica e uma sequência particular de ações para executar uma técnica de phishing.</p>
+<p>O procedimento é mais específico que a técnica: descreve como aquela técnica foi efetivamente empregada naquele caso.</p>
+<p class="box warn"><strong>Atenção:</strong> o procedimento não é simplesmente uma instrução defensiva ou um procedimento operacional padrão. No contexto de TTPs, refere-se à forma concreta pela qual o adversário executa seu comportamento.</p>
+<h3 id="p3-2">3.2. Exemplo integrado: distinguindo Tática, Técnica e Procedimento</h3>
+<p>Considere um cenário hipotético:</p>
+<ul>
+<li><strong>Tática:</strong> acesso inicial — o adversário pretende obter uma primeira entrada no ambiente.</li>
+<li><strong>Técnica:</strong> phishing — utiliza uma mensagem enganosa como meio de obter acesso.</li>
+<li><strong>Procedimento:</strong> em uma campanha específica, envia mensagens com identidade visual semelhante à de um fornecedor, direcionadas a um grupo de funcionários, e utiliza uma infraestrutura previamente preparada.</li>
+</ul>
+<p>A técnica descreve o método geral. O procedimento descreve a execução particular. A tática explica a finalidade.</p>
+<p class="box ex">Outro exemplo:</p>
+<ul>
+<li><strong>Tática:</strong> persistência — manter acesso ao ambiente.</li>
+<li><strong>Técnica:</strong> utilizar um mecanismo de inicialização automática.</li>
+<li><strong>Procedimento:</strong> um agente específico emprega determinada implementação desse mecanismo em um sistema comprometido.</li>
+</ul><figure><figcaption>Do “por quê” ao “como exatamente”</figcaption><div class="tabs"><button aria-pressed="true" id="t0">Cenário: acesso inicial</button><button aria-pressed="false" id="t1">Cenário: persistência</button></div><div class="levels"><div class="node" style="--c:var(--red)"><b>Tática: por quê?</b><span id="tt0">Initial Access (TA0001): obter a primeira entrada no ambiente.</span></div><div class="node" style="--c:var(--amb)"><b>Técnica: como?</b><span id="tt1">Phishing (T1566): usar uma mensagem enganosa.</span></div><div class="node" style="--c:var(--pur)"><b>Subtécnica: qual variante?</b><span id="tt2">Spearphishing Link (T1566.002).</span></div><div class="node" style="--c:var(--blue)"><b>Procedimento: como exatamente?</b><span id="tt3">E-mail com identidade visual de um fornecedor, enviado a um grupo de funcionários, com infraestrutura preparada.</span></div></div><p class="hint">Os identificadores e a linha de subtécnica foram acrescentados ao exemplo do material.</p></figure>
+<h3 id="p3-3">3.3. TTPs versus ferramentas, malware e indicadores</h3>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Conceito</th>
+<th>O que descreve</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Conceito"><span class="v">Tática</span></td>
+<td data-label="O que descreve"><span class="v">Objetivo do adversário.</span></td>
+<td data-label="Exemplo"><span class="v">Obter acesso a credenciais.</span></td>
+</tr>
+<tr>
+<td data-label="Conceito"><span class="v">Técnica</span></td>
+<td data-label="O que descreve"><span class="v">Modo geral de alcançar o objetivo.</span></td>
+<td data-label="Exemplo"><span class="v">Phishing.</span></td>
+</tr>
+<tr>
+<td data-label="Conceito"><span class="v">Procedimento</span></td>
+<td data-label="O que descreve"><span class="v">Implementação específica da técnica.</span></td>
+<td data-label="Exemplo"><span class="v">Forma concreta de conduzir uma campanha de phishing.</span></td>
+</tr>
+<tr>
+<td data-label="Conceito"><span class="v">Ferramenta</span></td>
+<td data-label="O que descreve"><span class="v">Recurso utilizado para executar uma ação.</span></td>
+<td data-label="Exemplo"><span class="v">Um programa de administração remota abusado pelo adversário.</span></td>
+</tr>
+<tr>
+<td data-label="Conceito"><span class="v">Malware</span></td>
+<td data-label="O que descreve"><span class="v">Software malicioso.</span></td>
+<td data-label="Exemplo"><span class="v">Programa desenvolvido para roubar informações.</span></td>
+</tr>
+<tr>
+<td data-label="Conceito"><span class="v">IoC</span></td>
+<td data-label="O que descreve"><span class="v">Artefato observável que pode indicar atividade maliciosa ou comprometimento.</span></td>
+<td data-label="Exemplo"><span class="v">Hash de arquivo malicioso conhecido.</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Uma mesma ferramenta pode ser utilizada em técnicas diferentes. Uma mesma técnica pode ser realizada com ferramentas diferentes. Um IoC pode estar associado a uma ferramenta ou campanha, mas <mark>não descreve, sozinho, todo o comportamento adversário</mark>.</p>
+<h3 id="p3-4">3.4. Por que estudar TTPs?</h3>
+<p>O estudo de TTPs permite:</p>
+<ul>
+<li>Compreender como os adversários operam, e não apenas quais artefatos deixam.</li>
+<li>Elaborar hipóteses de detecção baseadas em comportamento.</li>
+<li>Relacionar incidentes aparentemente distintos.</li>
+<li>Priorizar melhorias defensivas conforme as ameaças relevantes.</li>
+<li>Planejar exercícios de Red Team e Purple Team.</li>
+<li>Compartilhar informações sobre ameaças usando uma linguagem comum.</li>
+</ul>
+<h4 id="ttps-versus-iocs-uma-distinção-especialmente-importante">TTPs versus IoCs: uma distinção especialmente importante</h4>
+<p><strong>IoCs são evidências observáveis e relativamente específicas; <mark>TTPs descrevem padrões de comportamento</mark>.</strong></p>
+<p>Um endereço IP pode mudar rapidamente. Uma técnica de engenharia social, uma estratégia de persistência ou um padrão de movimentação lateral pode continuar sendo utilizado mesmo quando a infraestrutura e as ferramentas mudam.</p>
+<p>Isso não significa que TTPs sejam imutáveis ou que IoCs sejam inúteis. Os dois tipos de informação se complementam.</p>
+<p class="refs"><strong>Referências teóricas:</strong> NIST SP 800-150; NIST SP 800-61 Rev. 3; MITRE ATT&amp;CK, seção <em>Get Started</em> e FAQ.</p>
+
+<label class="studied"><input type="checkbox" id="st3" value="p3"> Marcar este tópico como estudado</label></section><section class="part" id="p4" style="--c:var(--acc)"><h2>4. Inteligência de Ameaças Cibernéticas (Cyber Threat Intelligence — CTI)</h2>
+<h3 id="p4-1">4.1. Conceito de CTI</h3>
+<p class="box def"><strong>Definição:</strong> Cyber Threat Intelligence (CTI), ou inteligência de ameaças cibernéticas, é o processo sistemático de coletar, processar, analisar e disseminar informações sobre ameaças cibernéticas, com o objetivo de <mark>apoiar decisões e ações de segurança</mark>.</p>
+<p>A CTI procura transformar dados dispersos em conhecimento contextualizado e útil. Seu valor não está apenas na quantidade de informações reunidas, mas na capacidade de responder a perguntas relevantes para a organização.</p>
+<p>Exemplos de perguntas:</p>
+<ul>
+<li>Quais ameaças são relevantes para nosso setor?</li>
+<li>Quais agentes ou campanhas podem ter interesse em nossos ativos?</li>
+<li>Quais vulnerabilidades estão sendo exploradas?</li>
+<li>Quais comportamentos devem ser monitorados?</li>
+<li>Que medidas podem reduzir a exposição ou melhorar a resposta?</li>
+</ul>
+<p class="box ex"><strong>Exemplo concreto:</strong> uma organização recebe informações de que determinado grupo está direcionando campanhas a instituições de seu setor. A equipe analisa os alvos, as técnicas utilizadas e os indicadores divulgados; verifica sua própria exposição; prioriza medidas preventivas e ajusta a monitoração.</p>
+<h3 id="p4-2">4.2. Dados, informação e inteligência: não são sinônimos</h3>
+<p>A transformação de dados em inteligência é uma distinção essencial.</p>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Nível</th>
+<th>Característica</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Nível"><span class="v"><strong>Dado</strong></span></td>
+<td data-label="Característica"><span class="v">Registro isolado, ainda sem interpretação suficiente.</span></td>
+<td data-label="Exemplo"><span class="v">Um endereço IP observado em um registro de conexão.</span></td>
+</tr>
+<tr>
+<td data-label="Nível"><span class="v"><strong>Informação</strong></span></td>
+<td data-label="Característica"><span class="v">Dado organizado e contextualizado.</span></td>
+<td data-label="Exemplo"><span class="v">O endereço IP aparece em uma lista de infraestrutura associada a atividade maliciosa.</span></td>
+</tr>
+<tr>
+<td data-label="Nível"><span class="v"><strong>Inteligência</strong></span></td>
+<td data-label="Característica"><span class="v">Informação analisada em relação a uma necessidade decisória, com avaliação de relevância e implicações.</span></td>
+<td data-label="Exemplo"><span class="v">A análise conclui que a infraestrutura pode representar risco para determinado serviço da organização e recomenda uma ação proporcional.</span></td>
+</tr>
+</tbody>
+</table></div>
+<p class="box trap"><strong>Pegadinha:</strong> uma lista de IoCs ou um feed de ameaças <mark>não constitui, automaticamente, CTI de qualidade</mark>. É necessário contexto, análise, avaliação e utilidade para o destinatário.</p><figure><figcaption>Do dado à decisão</figcaption><div class="flow"><div class="node"><b>Dado</b>um IP em um registro de conexão</div><span class="arr">→</span><div class="node" style="--c:var(--amb)"><b>Informação</b>o IP consta em lista de infraestrutura maliciosa (+ contexto)</div><span class="arr">→</span><div class="node" style="--c:var(--acc)"><b>Inteligência</b>há risco para um serviço nosso; recomenda-se ação proporcional (+ análise)</div><span class="arr">→</span><div class="node" style="--c:var(--ok)"><b>Decisão</b>o responsável age e dá feedback</div></div></figure>
+<h3 id="p4-3">4.3. Ciclo de inteligência</h3>
+<p>O ciclo de inteligência é um modelo didático para organizar a produção e o uso da CTI. As etapas variam entre metodologias, mas geralmente incluem:</p>
+<ol type="1">
+<li><strong>Planejamento e direcionamento:</strong> definir as necessidades de inteligência, as perguntas prioritárias e os destinatários.</li>
+<li><strong>Coleta:</strong> reunir dados de fontes internas e externas.</li>
+<li><strong>Processamento:</strong> organizar, normalizar, correlacionar e preparar os dados para análise.</li>
+<li><strong>Análise:</strong> avaliar credibilidade, contexto, relevância, padrões e possíveis implicações.</li>
+<li><strong>Disseminação:</strong> entregar o produto de inteligência aos responsáveis por decisões e ações.</li>
+<li><strong>Feedback:</strong> verificar se o produto foi útil e ajustar as necessidades futuras.</li>
+</ol>
+<p class="box ex"><strong>Exemplo:</strong> a área de segurança identifica que precisa compreender ameaças dirigidas a serviços em nuvem. Define essa necessidade, coleta relatórios e registros internos, organiza os dados, avalia as técnicas observadas, produz recomendações para a arquitetura e recebe retorno sobre sua utilidade.</p>
+<p class="box warn"><strong>Atenção:</strong> o ciclo não deve ser entendido como uma sequência rígida que ocorre uma única vez. O feedback pode gerar novas perguntas e reiniciar o processo.</p><figure><figcaption>Ciclo de inteligência</figcaption><svg class="cycle" viewbox="0 0 520 400"><ellipse class="ring" cx="260" cy="200" rx="170" ry="160"></ellipse><text class="mid" x="260" y="196">o feedback</text><text class="mid" x="260" y="216">reinicia o ciclo ↻</text><g aria-label="Planejamento" class="on" data-i="0" role="button" tabindex="0"><rect height="40" rx="8" width="136" x="192" y="20"></rect><text x="260" y="45">1. Planejamento</text></g><g aria-label="Coleta" data-i="1" role="button" tabindex="0"><rect height="40" rx="8" width="136" x="339" y="100"></rect><text x="407" y="125">2. Coleta</text></g><g aria-label="Processamento" data-i="2" role="button" tabindex="0"><rect height="40" rx="8" width="136" x="339" y="260"></rect><text x="407" y="285">3. Processamento</text></g><g aria-label="Análise" data-i="3" role="button" tabindex="0"><rect height="40" rx="8" width="136" x="192" y="340"></rect><text x="260" y="365">4. Análise</text></g><g aria-label="Disseminação" data-i="4" role="button" tabindex="0"><rect height="40" rx="8" width="136" x="45" y="260"></rect><text x="113" y="285">5. Disseminação</text></g><g aria-label="Feedback" data-i="5" role="button" tabindex="0"><rect height="40" rx="8" width="136" x="45" y="100"></rect><text x="113" y="125">6. Feedback</text></g></svg><div class="out" id="cyc-out" style="--c:var(--acc)"><b>1. Planejamento e direcionamento</b>Definir necessidades de inteligência, perguntas prioritárias e destinatários.</div><p class="hint">Toque em uma etapa.</p></figure>
+<h3 id="p4-4">4.4. Fontes de inteligência</h3>
+<p>A CTI pode utilizar fontes variadas:</p>
+<ul>
+<li><strong>Fontes internas:</strong> registros de segurança, alertas, investigações, incidentes anteriores e telemetria da organização.</li>
+<li><strong>Fontes governamentais:</strong> alertas, relatórios e recomendações de órgãos públicos.</li>
+<li><strong>Fontes abertas (OSINT):</strong> informações publicamente disponíveis, desde que avaliadas criticamente.</li>
+<li><strong>Compartilhamento entre organizações:</strong> informações fornecidas por parceiros, comunidades de segurança e grupos de compartilhamento.</li>
+<li><strong>Fontes comerciais:</strong> relatórios e serviços especializados de inteligência.</li>
+<li><strong>Pesquisa técnica:</strong> análise de malware, vulnerabilidades, infraestrutura e comportamento adversário.</li>
+</ul>
+<p class="box warn"><strong>Ponto de atenção:</strong> <mark>fonte pública não significa fonte confiável</mark>. A origem, a atualidade, a integridade, a metodologia e a possibilidade de confirmação precisam ser avaliadas.</p>
+<h3 id="p4-5">4.5. Níveis ou tipos de CTI</h3>
+<p>Uma classificação comum distingue inteligência estratégica, operacional, tática e técnica. A nomenclatura e os limites variam conforme a metodologia; não se deve tratar essa divisão como uma taxonomia universal e imutável.</p>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Foco</th>
+<th>Destinatário típico</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Tipo"><span class="v"><strong>Estratégica</strong></span></td>
+<td data-label="Foco"><span class="v">Tendências, riscos, motivações, setores visados e impactos para o negócio.</span></td>
+<td data-label="Destinatário típico"><span class="v">Alta administração e responsáveis por estratégia e risco.</span></td>
+<td data-label="Exemplo"><span class="v">Avaliação de que o setor da organização passou a ser alvo de campanhas de espionagem.</span></td>
+</tr>
+<tr>
+<td data-label="Tipo"><span class="v"><strong>Operacional</strong></span></td>
+<td data-label="Foco"><span class="v">Campanhas, agentes, objetivos e contexto de operações específicas.</span></td>
+<td data-label="Destinatário típico"><span class="v">Gestores de segurança, resposta a incidentes e equipes de planejamento.</span></td>
+<td data-label="Exemplo"><span class="v">Análise de uma campanha que vem atingindo organizações semelhantes.</span></td>
+</tr>
+<tr>
+<td data-label="Tipo"><span class="v"><strong>Tática</strong></span></td>
+<td data-label="Foco"><span class="v">TTPs e formas de atuação dos adversários.</span></td>
+<td data-label="Destinatário típico"><span class="v">Red Team, Blue Team, engenharia de detecção e arquitetura de segurança.</span></td>
+<td data-label="Exemplo"><span class="v">Identificação de técnicas recorrentes de persistência e movimentação lateral.</span></td>
+</tr>
+<tr>
+<td data-label="Tipo"><span class="v"><strong>Técnica</strong></span></td>
+<td data-label="Foco"><span class="v">Indicadores e artefatos técnicos observáveis.</span></td>
+<td data-label="Destinatário típico"><span class="v">SOC, ferramentas de detecção, resposta e análise técnica.</span></td>
+<td data-label="Exemplo"><span class="v">Domínios, endereços IP e hashes associados a atividade maliciosa.</span></td>
+</tr>
+</tbody>
+</table></div>
+<p class="box warn"><strong>Atenção:</strong> em algumas referências, “tática” é empregada em sentido mais amplo ou a inteligência técnica é tratada como uma categoria separada. O importante é reconhecer a finalidade e o nível de detalhe do produto.</p>
+<h3 id="p4-6">4.6. CTI versus feed de ameaças</h3>
+<p>Um <em>threat intelligence feed</em> é um fluxo de dados ou informações sobre ameaças, muitas vezes automatizado.</p>
+<p><strong>CTI é mais ampla:</strong> pode utilizar feeds como insumos, mas inclui planejamento, análise, contextualização, disseminação e feedback.</p>
+<p class="box ex"><strong>Exemplo:</strong> um feed informa que determinado domínio está associado a atividade maliciosa. A CTI avalia a confiabilidade e a atualidade dessa informação, identifica se a organização utiliza serviços relacionados, verifica a exposição e recomenda uma resposta.</p>
+<h3 id="p4-7">4.7. CTI versus gestão de vulnerabilidades</h3>
+<ul>
+<li><strong>CTI:</strong> procura compreender ameaças, agentes, campanhas, capacidades e comportamentos.</li>
+<li><strong>Gestão de vulnerabilidades:</strong> procura identificar, avaliar, priorizar e tratar fragilidades nos ativos.</li>
+<li><strong>Gestão de riscos:</strong> considera ameaças, vulnerabilidades, impactos, probabilidade e controles para orientar decisões.</li>
+</ul>
+<p>As áreas se complementam. Uma informação de CTI de que uma vulnerabilidade está sendo explorada ativamente pode elevar a prioridade de correção, mas não substitui a avaliação de exposição e risco da organização.</p>
+<h3 id="p4-8">4.8. Qualidade da inteligência</h3>
+<p>Uma informação de inteligência deve ser avaliada, entre outros aspectos, quanto a:</p>
+<ul>
+<li><strong>Relevância:</strong> relaciona-se com os ativos, objetivos e riscos do destinatário?</li>
+<li><strong>Atualidade:</strong> ainda é válida ou pode estar obsoleta?</li>
+<li><strong>Confiabilidade da fonte:</strong> a origem possui histórico e método confiáveis?</li>
+<li><strong>Credibilidade da informação:</strong> há evidências e confirmação independente?</li>
+<li><strong>Contexto:</strong> há informações suficientes para interpretar o dado?</li>
+<li><strong>Acionabilidade:</strong> permite orientar uma decisão ou medida concreta?</li>
+</ul>
+<p class="box trap"><strong>Pegadinha:</strong> <mark>volume de dados não equivale a qualidade</mark> de inteligência. Uma grande quantidade de indicadores desatualizados pode produzir ruído e falsos positivos.</p>
+<p class="refs"><strong>Referências teóricas:</strong> FIRST CTI SIG, <em>What Is Cyber Threat Intelligence?</em> e currículo de introdução à CTI; NIST SP 800-150, <em>Guide to Cyber Threat Information Sharing</em>; CISA, <em>Federal Government Cybersecurity Incident and Vulnerability Response Playbooks</em>.</p>
+
+<label class="studied"><input type="checkbox" id="st4" value="p4"> Marcar este tópico como estudado</label></section><section class="part" id="p5" style="--c:var(--blue)"><h2>5. Indicadores de Comprometimento (Indicators of Compromise — IoCs)</h2>
+<h3 id="p5-1">5.1. Conceito</h3>
+<p class="box def"><strong>Definição:</strong> indicadores de comprometimento são artefatos técnicos ou observáveis que sugerem que um ataque é iminente, está em andamento ou que um comprometimento pode já ter ocorrido.</p>
+<p>Essa definição é apresentada pelo glossário do NIST, com base no NIST SP 800-150 e em definição adaptada para o SP 800-61 Rev. 3.</p>
+<p>Um IoC é um sinal que pode apoiar a identificação de atividade maliciosa. <mark>Não é, isoladamente, uma prova infalível</mark> de comprometimento.</p>
+<p class="box ex"><strong>Exemplo concreto:</strong> a equipe identifica em seus registros uma conexão com um domínio previamente associado a uma infraestrutura de comando e controle. Essa observação é um indicador que justifica investigação, correlação com outros eventos e avaliação do contexto.</p>
+<h3 id="p5-2">5.2. Exemplos de IoCs</h3>
+<p>Os IoCs podem ser encontrados em diferentes camadas:</p>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Categoria</th>
+<th>Exemplos</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Categoria"><span class="v"><strong>Rede</strong></span></td>
+<td data-label="Exemplos"><span class="v">Endereço IP, domínio, URL, padrão de tráfego.</span></td>
+<td data-label="Observação"><span class="v">Um IP ou domínio pode mudar de finalidade ou ser compartilhado por serviços legítimos.</span></td>
+</tr>
+<tr>
+<td data-label="Categoria"><span class="v"><strong>Arquivo</strong></span></td>
+<td data-label="Exemplos"><span class="v">Hash de arquivo, nome ou caminho de arquivo suspeito.</span></td>
+<td data-label="Observação"><span class="v">Um hash identifica uma versão específica do conteúdo; mudanças no arquivo alteram o hash.</span></td>
+</tr>
+<tr>
+<td data-label="Categoria"><span class="v"><strong>Sistema/host</strong></span></td>
+<td data-label="Exemplos"><span class="v">Chave de registro, arquivo criado, alteração suspeita de configuração.</span></td>
+<td data-label="Observação"><span class="v">Deve ser analisado conforme o sistema e o contexto.</span></td>
+</tr>
+<tr>
+<td data-label="Categoria"><span class="v"><strong>E-mail</strong></span></td>
+<td data-label="Exemplos"><span class="v">Remetente, domínio, URL ou anexo associado a campanha maliciosa.</span></td>
+<td data-label="Observação"><span class="v">Um único atributo pode ser falsificado ou reutilizado.</span></td>
+</tr>
+<tr>
+<td data-label="Categoria"><span class="v"><strong>Identidade/autenticação</strong></span></td>
+<td data-label="Exemplos"><span class="v">Padrão de autenticação suspeito, origem incomum ou uso indevido de conta.</span></td>
+<td data-label="Observação"><span class="v">É necessário considerar comportamento normal, contexto e evidências adicionais.</span></td>
+</tr>
+</tbody>
+</table></div>
+<p class="box warn"><strong>Atenção:</strong> nem todo evento incomum é IoC confiável, e nem todo IoC prova que houve comprometimento. Indicadores precisam ser contextualizados e investigados.</p>
+<h3 id="p5-3">5.3. IoC, IoA, evento, alerta e incidente</h3><figure><figcaption>Do evento ao incidente</figcaption><div class="flow"><div class="node"><b>Evento</b>algo observável ocorreu</div><span class="arr">→</span><div class="node" style="--c:var(--amb)"><b>Alerta</b>uma ferramenta notificou uma condição</div><span class="arr">→</span><div class="node" style="--c:var(--pur)"><b>Investigação</b>IoC e IoA, contexto e correlação</div><span class="arr">→</span><div class="node" style="--c:var(--red)"><b>Incidente</b>compromete ou ameaça a segurança, segundo os critérios aplicáveis</div></div><p class="hint">Não é uma escada automática: nem todo evento gera alerta, e nem todo alerta ou IoC confirma um incidente.</p></figure>
+<p>Esses termos são próximos, mas não equivalentes.</p>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Termo</th>
+<th>Significado</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Termo"><span class="v"><strong>Evento de segurança</strong></span></td>
+<td data-label="Significado"><span class="v">Ocorrência observável relevante para a segurança.</span></td>
+<td data-label="Exemplo"><span class="v">Uma autenticação foi registrada.</span></td>
+</tr>
+<tr>
+<td data-label="Termo"><span class="v"><strong>Alerta</strong></span></td>
+<td data-label="Significado"><span class="v">Notificação gerada por uma ferramenta ou processo diante de uma condição identificada.</span></td>
+<td data-label="Exemplo"><span class="v">O SIEM gera alerta após várias tentativas de autenticação malsucedidas.</span></td>
+</tr>
+<tr>
+<td data-label="Termo"><span class="v"><strong>IoC</strong></span></td>
+<td data-label="Significado"><span class="v">Artefato ou observável que sugere ataque ou comprometimento.</span></td>
+<td data-label="Exemplo"><span class="v">Um hash conhecido de malware é encontrado em um endpoint.</span></td>
+</tr>
+<tr>
+<td data-label="Termo"><span class="v"><strong>IoA (Indicator of Attack)</strong></span></td>
+<td data-label="Significado"><span class="v">Sinal ou padrão de comportamento indicativo de uma tentativa ou atividade de ataque. O uso do termo varia entre fornecedores e metodologias.</span></td>
+<td data-label="Exemplo"><span class="v">Uma sequência de ações que sugere tentativa de comprometimento de uma conta.</span></td>
+</tr>
+<tr>
+<td data-label="Termo"><span class="v"><strong>Incidente de segurança</strong></span></td>
+<td data-label="Significado"><span class="v">Ocorrência que compromete ou ameaça comprometer a segurança, conforme a definição e os critérios aplicáveis.</span></td>
+<td data-label="Exemplo"><span class="v">Acesso não autorizado confirmado a informações protegidas.</span></td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="ioc-versus-ioa">IoC versus IoA</h4>
+<p>Uma distinção didática bastante utilizada:</p>
+<ul>
+<li><strong>IoC:</strong> tende a apontar para um artefato observável associado a comprometimento ou atividade maliciosa.</li>
+<li><strong>IoA:</strong> tende a apontar para um comportamento ou sequência de ações que sugere um ataque em curso.</li>
+</ul>
+<p class="box ex"><strong>Exemplo:</strong> um domínio conhecido por hospedar infraestrutura maliciosa é um IoC. Uma sequência anômala de ações de autenticação e acesso a recursos pode funcionar como um indicador comportamental de ataque.</p>
+<p class="box warn"><strong>Atenção:</strong> não existe uniformidade terminológica absoluta para IoA no mercado. Algumas soluções usam o termo de maneira própria. Em prova, priorize a definição expressamente apresentada pelo enunciado ou pela referência indicada.</p>
+<h3 id="p5-4">5.4. IoC versus vulnerabilidade</h3>
+<ul>
+<li><strong>Vulnerabilidade:</strong> fraqueza que pode ser explorada ou acionada, causando impacto à segurança.</li>
+<li><strong>IoC:</strong> evidência ou observável que pode indicar atividade maliciosa ou comprometimento.</li>
+</ul>
+<p class="box ex"><strong>Exemplo:</strong> uma aplicação sem correção pode apresentar uma vulnerabilidade. A identificação de um arquivo malicioso instalado após a exploração pode constituir um IoC.</p>
+<p><mark>Uma vulnerabilidade não é, por si só, evidência</mark> de que alguém a explorou. Da mesma forma, a ausência de IoCs conhecidos <mark>não demonstra que o sistema está livre de comprometimento</mark>.</p>
+<h3 id="p5-5">5.5. IoCs atômicos e contextuais</h3>
+<p>É comum encontrar indicadores muito específicos, chamados informalmente de atômicos, como um hash ou endereço IP. Eles podem ser úteis para buscas e bloqueios, mas frequentemente precisam de contexto.</p>
+<p>O contexto pode incluir:</p>
+<ul>
+<li>Quando o indicador foi observado.</li>
+<li>Em qual campanha ou incidente apareceu.</li>
+<li>Qual é a fonte e a confiabilidade da associação.</li>
+<li>Qual é o período de validade conhecido.</li>
+<li>Quais TTPs ou ferramentas estão relacionados.</li>
+<li>Qual é a confiança atribuída à associação.</li>
+</ul>
+<p class="box ex"><strong>Exemplo:</strong> bloquear um endereço IP sem avaliar se ele pertence a uma infraestrutura compartilhada pode interromper um serviço legítimo. A análise contextual reduz esse risco.</p>
+<h3 id="p5-6">5.6. Pirâmide da Dor (Pyramid of Pain)</h3>
+<p>A <strong>Pyramid of Pain</strong>, proposta por David Bianco, é um modelo conceitual que compara o esforço que um adversário precisa realizar para alterar diferentes tipos de indicadores e comportamentos após serem detectados.</p>
+<p>Em linhas gerais, os níveis mais baixos representam elementos mais fáceis de modificar; os mais altos representam comportamentos e características mais custosos de alterar.</p>
+<p>Uma apresentação comum, da base ao topo:</p>
+<ol type="1">
+<li><strong>Valores de hash:</strong> geralmente fáceis de alterar, por exemplo, recompilando ou modificando um arquivo.</li>
+<li><strong>Endereços IP:</strong> podem ser substituídos por outra infraestrutura.</li>
+<li><strong>Nomes de domínio:</strong> podem ser trocados, embora isso possa envolver custos e preparação.</li>
+<li><strong>Artefatos de rede/host:</strong> padrões e vestígios técnicos que podem exigir alterações mais trabalhosas.</li>
+<li><strong>Ferramentas:</strong> mudar ferramentas pode exigir adaptação operacional e técnica.</li>
+<li><strong>TTPs:</strong> mudar o comportamento e os métodos de operação tende a ser mais custoso.</li>
+</ol>
+<p class="box warn"><strong>Ideia central:</strong> <mark>quanto mais a defesa consegue identificar</mark> e interromper padrões de comportamento relevantes, maior pode ser o custo de adaptação do adversário.</p>
+<p class="box ex"><strong>Exemplo:</strong> bloquear um hash conhecido pode impedir a execução de uma versão específica de um arquivo. Detectar um padrão de comportamento adversário pode continuar útil mesmo se o agente trocar o arquivo ou a infraestrutura.</p>
+<p class="box warn"><strong>Ponto de atenção:</strong> a pirâmide é um modelo didático, não uma lei matemática. O custo de mudança depende do contexto, do adversário e da operação. Também não significa que IoCs atômicos devam ser abandonados: eles continuam sendo úteis para detecção, investigação e compartilhamento.</p><figure><figcaption>Pirâmide da Dor: custo para o adversário mudar</figcaption><div class="pyr"><button aria-pressed="true" data-t="Muito difícil: Mudar comportamento e métodos de operação tende a ser o mais custoso." style="width:38%;--m:100%">TTPs</button><button aria-pressed="false" data-t="Desafiador: Trocar de ferramenta exige adaptação operacional e técnica." style="width:50%;--m:80%">Ferramentas</button><button aria-pressed="false" data-t="Incômodo: Padrões e vestígios podem exigir alterações trabalhosas." style="width:63%;--m:60%">Artefatos de rede/host</button><button aria-pressed="false" data-t="Simples: Podem ser trocados, com algum custo e preparação." style="width:75%;--m:40%">Nomes de domínio</button><button aria-pressed="false" data-t="Fácil: Basta usar outra infraestrutura." style="width:88%;--m:20%">Endereços IP</button><button aria-pressed="false" data-t="Trivial: Modificar ou recompilar o arquivo já altera o hash." style="width:100%;--m:0%">Valores de hash</button></div><div class="out" id="py-out" style="--c:var(--red);margin-top:10px"><b>TTPs</b>Muito difícil: Mudar comportamento e métodos de operação tende a ser o mais custoso.</div><p class="hint">Topo = mais custoso. Os graus de dificuldade seguem os rótulos do modelo de David Bianco, traduzidos.</p></figure>
+<h3 id="p5-7">5.7. Uso de IoCs na defesa e na resposta a incidentes</h3>
+<p>Os indicadores podem ser utilizados para:</p>
+<ul>
+<li>Pesquisar evidências em registros e sistemas.</li>
+<li>Criar ou ajustar regras de detecção.</li>
+<li>Apoiar a priorização de investigações.</li>
+<li>Bloquear comunicações maliciosas, quando apropriado.</li>
+<li>Identificar outros ativos potencialmente afetados.</li>
+<li>Correlacionar incidentes e campanhas.</li>
+<li>Compartilhar informações com outras organizações.</li>
+</ul>
+<h4 id="cuidados-na-utilização">Cuidados na utilização</h4>
+<ol type="1">
+<li><strong>Validade temporal:</strong> um indicador pode deixar de ser relevante.</li>
+<li><strong>Falsos positivos:</strong> um artefato pode ter uso legítimo em outro contexto.</li>
+<li><strong>Falsos negativos:</strong> uma ameaça pode não utilizar indicadores já conhecidos.</li>
+<li><strong>Contextualização:</strong> a correspondência com um IoC exige investigação.</li>
+<li><strong>Automação prudente:</strong> bloquear automaticamente todo indicador recebido pode causar indisponibilidade ou efeitos colaterais.</li>
+<li><strong>Correlação:</strong> combinar IoCs com TTPs, registros e outras evidências aumenta a qualidade da análise.</li>
+</ol>
+<p class="refs"><strong>Referências teóricas:</strong> NIST CSRC Glossary, <em>Indicator of Compromise</em>; NIST SP 800-150; NIST SP 800-53 Rev. 5, controle SI-4(24) (<em>Indicator of Compromise</em>); RFC 9424, <em>Indicators of Compromise (IoCs) and Their Role in Attack Defence</em>.</p><figure><figcaption>Árvore de decisão: apareceu um IoC, e agora?</figcaption><div class="switches"><label><input checked="" id="tr0" type="checkbox"/> <span>Houve correspondência com um IoC conhecido</span></label><label><input checked="" id="tr1" type="checkbox"/> <span>O indicador é atual e a fonte é confiável</span></label><label><input id="tr2" type="checkbox"/> <span>Outras evidências internas se correlacionam</span></label><label><input id="tr3" type="checkbox"/> <span>O artefato é de infraestrutura compartilhada</span></label></div><div aria-live="polite" class="out" id="tr-out"></div><p class="hint">Esquema didático baseado nos cuidados das seções 5.5 e 5.7.</p></figure>
+
+<label class="studied"><input type="checkbox" id="st5" value="p5"> Marcar este tópico como estudado</label></section><section class="part" id="p6" style="--c:var(--acc)"><h2>6. Referencial MITRE ATT&amp;CK</h2>
+<h3 id="p6-1">6.1. O que é o MITRE ATT&amp;CK?</h3>
+<p class="box def"><strong>Definição:</strong> o MITRE ATT&amp;CK é uma base de conhecimento e uma taxonomia de comportamentos adversários, construída a partir de observações do mundo real, que organiza táticas, técnicas e subtécnicas utilizadas por agentes de ameaça em diferentes ambientes tecnológicos.</p>
+<p>ATT&amp;CK é a sigla de <strong>Adversarial Tactics, Techniques, and Common Knowledge</strong>.</p>
+<p>Seu propósito é oferecer uma linguagem comum para descrever o comportamento adversário e apoiar atividades como:</p>
+<ul>
+<li>Inteligência de ameaças.</li>
+<li>Análise de incidentes.</li>
+<li>Engenharia e avaliação de detecção.</li>
+<li>Planejamento de exercícios Red Team e Purple Team.</li>
+<li>Avaliação de cobertura defensiva.</li>
+<li>Modelagem de ameaças e aprimoramento de controles.</li>
+</ul>
+<p class="box ex"><strong>Exemplo concreto:</strong> após investigar um incidente, uma equipe identifica comportamentos relacionados a acesso inicial, execução e persistência. Ela utiliza o ATT&amp;CK para classificar as técnicas observadas, comunicar os achados e identificar oportunidades de melhorar a detecção.</p>
+<h3 id="p6-2">6.2. ATT&amp;CK é uma base de conhecimento, não uma ferramenta de segurança</h3>
+<p>O MITRE ATT&amp;CK não é:</p>
+<ul>
+<li>Um antivírus.</li>
+<li>Um SIEM.</li>
+<li>Um EDR.</li>
+<li>Um scanner de vulnerabilidades.</li>
+<li>Um produto que bloqueia automaticamente ataques.</li>
+<li>Uma metodologia completa de resposta a incidentes.</li>
+<li>Uma sequência obrigatória que todo ataque deve seguir.</li>
+</ul>
+<p>É uma <strong><mark>base de conhecimento estruturada</mark></strong>, que pode ser utilizada por profissionais e ferramentas para organizar, analisar e comunicar comportamentos adversários.</p>
+<p class="box trap"><strong>Pegadinha:</strong> dizer que uma organização “implementou o MITRE ATT&amp;CK” pode ser uma simplificação. Em geral, ela utiliza o referencial para mapear comportamentos, avaliar cobertura, orientar testes e desenvolver capacidades defensivas.</p>
+<h3 id="p6-3">6.3. Componentes fundamentais do ATT&amp;CK</h3>
+<h4 id="táticas">Táticas</h4>
+<p>Representam o <strong>porquê</strong> de uma ação: o objetivo tático do adversário.</p>
+<p>Exemplo: <em>Credential Access</em> — obter credenciais.</p>
+<h4 id="técnicas">Técnicas</h4>
+<p>Representam o <strong>como</strong>: a maneira geral pela qual o adversário procura alcançar um objetivo.</p>
+<p>Exemplo: <em>Phishing</em> — utilizar mensagens enganosas para atingir determinado objetivo.</p>
+<h4 id="subtécnicas">Subtécnicas</h4>
+<p>Representam uma descrição mais específica de uma técnica.</p>
+<p>Exemplo: uma modalidade particular de phishing pode ser descrita em nível mais granular, quando prevista na taxonomia.</p>
+<h4 id="procedimentos">Procedimentos</h4>
+<p>Representam a implementação concreta de técnicas ou subtécnicas em atividades atribuídas ou observadas.</p>
+<p>Exemplo: um relatório descreve como um grupo utilizou determinada campanha, infraestrutura e sequência de ações para executar uma técnica.</p>
+<p class="box warn"><strong>Resumo:</strong> <mark>tática = objetivo; técnica = método geral</mark>; subtécnica = método mais específico; procedimento = execução concreta observada.</p><figure><figcaption>Anatomia do ATT&amp;CK</figcaption><div class="flow"><div class="node"><b>Matriz</b>Enterprise, Mobile ou ICS</div><span class="arr">→</span><div class="node" style="--c:var(--red)"><b>Tática</b>o porquê</div><span class="arr">→</span><div class="node" style="--c:var(--amb)"><b>Técnica</b>o como</div><span class="arr">→</span><div class="node" style="--c:var(--pur)"><b>Subtécnica</b>o como, mais específico (quando houver)</div><span class="arr">→</span><div class="node" style="--c:var(--blue)"><b>Procedimento</b>a execução observada</div></div></figure>
+<h3 id="p6-4">6.4. Matrizes do MITRE ATT&amp;CK</h3>
+<p>As matrizes organizam as táticas e as técnicas aplicáveis a diferentes domínios tecnológicos.</p>
+<p>Entre os domínios conhecidos estão:</p>
+<ul>
+<li><strong>Enterprise:</strong> ambientes corporativos, sistemas operacionais, infraestrutura de rede, nuvem, identidade, contêineres e outros contextos empresariais.</li>
+<li><strong>Mobile:</strong> comportamentos adversários relacionados a dispositivos móveis.</li>
+<li><strong>ICS (Industrial Control Systems):</strong> ambientes de sistemas de controle industrial.</li>
+</ul>
+<p>A matriz Enterprise é especialmente conhecida e organiza o comportamento adversário em diferentes objetivos táticos.</p>
+<h4 id="táticas-enterprise-visão-geral">Táticas Enterprise: visão geral</h4>
+<p>A lista e a nomenclatura devem ser consultadas na versão vigente do ATT&amp;CK. Na estrutura atual da matriz Enterprise, encontram-se, entre outras, as seguintes táticas:</p>
+<div class="tactics"><div class="tac"><code>TA0043</code><b><strong>Reconnaissance</strong> (Reconhecimento)</b>Coletar informações para planejar operações futuras.</div><div class="tac"><code>TA0042</code><b><strong>Resource Development</strong> (Desenvolvimento de recursos)</b>Preparar recursos que serão utilizados na operação.</div><div class="tac"><code>TA0001</code><b><strong>Initial Access</strong> (Acesso inicial)</b>Obter uma primeira entrada no ambiente.</div><div class="tac"><code>TA0002</code><b><strong>Execution</strong> (Execução)</b>Executar código ou comandos.</div><div class="tac"><code>TA0003</code><b><strong>Persistence</strong> (Persistência)</b>Manter presença ou acesso no ambiente.</div><div class="tac"><code>TA0004</code><b><strong>Privilege Escalation</strong> (Escalonamento de privilégios)</b>Obter permissões superiores.</div><div class="tac"><code>TA0005</code><b><strong>Stealth</strong> (Furtividade)</b>Ocultar ou dissimular atividades.</div><div class="tac"><code>TA0112</code><b><strong>Defense Impairment</strong> (Comprometimento das defesas)</b>Enfraquecer ou prejudicar mecanismos defensivos.</div><div class="tac"><code>TA0006</code><b><strong>Credential Access</strong> (Acesso a credenciais)</b>Obter credenciais de contas ou sistemas.</div><div class="tac"><code>TA0007</code><b><strong>Discovery</strong> (Descoberta)</b>Conhecer o ambiente, seus recursos e suas características.</div><div class="tac"><code>TA0008</code><b><strong>Lateral Movement</strong> (Movimentação lateral)</b>Deslocar-se entre sistemas ou recursos do ambiente.</div><div class="tac"><code>TA0009</code><b><strong>Collection</strong> (Coleta)</b>Reunir informações de interesse.</div><div class="tac"><code>TA0011</code><b><strong>Command and Control</strong> (Comando e controle)</b>Comunicar-se com sistemas comprometidos para controlá-los.</div><div class="tac"><code>TA0010</code><b><strong>Exfiltration</strong> (Exfiltração)</b>Retirar dados do ambiente.</div><div class="tac"><code>TA0040</code><b><strong>Impact</strong> (Impacto)</b>Manipular, interromper ou destruir sistemas e dados.</div></div>
+<p class="box warn"><strong>Atenção:</strong> <mark>não interprete a tabela como uma cadeia cronológica</mark> obrigatória. Uma operação pode não apresentar todas as táticas; pode apresentar algumas em ordem diferente, repeti-las ou executar atividades em paralelo.</p>
+<h3 id="p6-5">6.5. Como ler uma matriz ATT&amp;CK</h3>
+<p>A matriz apresenta as táticas como agrupamentos de objetivos. Dentro de cada agrupamento aparecem técnicas e, quando aplicável, subtécnicas.</p>
+<p>Uma forma de leitura:</p>
+<ol type="1">
+<li>Identifique o objetivo do adversário (tática).</li>
+<li>Verifique quais técnicas podem alcançar esse objetivo.</li>
+<li>Consulte as subtécnicas para obter maior especificidade.</li>
+<li>Examine os procedimentos e exemplos documentados, quando disponíveis.</li>
+<li>Avalie quais oportunidades de prevenção, detecção e resposta se aplicam ao ambiente analisado.</li>
+</ol>
+<p class="box ex"><strong>Exemplo didático:</strong> se uma investigação indica que um adversário buscou manter acesso ao ambiente, a equipe pode consultar a tática <em>Persistence</em>, identificar técnicas pertinentes e verificar se os registros e controles existentes permitem detectar comportamentos correspondentes.</p>
+<h3 id="p6-6">6.6. ATT&amp;CK como apoio à defesa</h3>
+<p>O ATT&amp;CK pode ser utilizado de diversas maneiras:</p>
+<h4 id="a-mapeamento-de-incidentes">a) Mapeamento de incidentes</h4>
+<p>A equipe relaciona comportamentos observados em um incidente às técnicas e táticas do ATT&amp;CK.</p>
+<p class="box ex"><strong>Exemplo:</strong> um relatório de incidente identifica ações de acesso inicial, descoberta e movimentação lateral. O mapeamento permite descrever o comportamento de forma padronizada.</p>
+<h4 id="b-engenharia-de-detecção">b) Engenharia de detecção</h4>
+<p>A equipe usa o conhecimento sobre técnicas adversárias para formular hipóteses de detecção e verificar quais dados são necessários.</p>
+<p class="box ex"><strong>Exemplo:</strong> para detectar uma técnica, a equipe identifica quais registros de autenticação, processos ou conexões seriam necessários e avalia se esses dados estão disponíveis.</p>
+<h4 id="c-avaliação-de-cobertura-defensiva">c) Avaliação de cobertura defensiva</h4>
+<p>A organização compara as técnicas relevantes para seu cenário de ameaça com as capacidades de prevenção e detecção existentes.</p>
+<p class="box ex"><strong>Exemplo:</strong> o mapeamento mostra que há controles para algumas técnicas, mas pouca visibilidade sobre outras. A equipe prioriza a coleta de telemetria e o desenvolvimento de detecções.</p>
+<p class="box warn"><strong>Atenção:</strong> uma técnica marcada como “coberta” em uma planilha não significa que a organização esteja protegida contra todas as suas variantes. <mark>É necessário testar a efetividade real</mark>.</p>
+<h4 id="d-planejamento-de-exercícios">d) Planejamento de exercícios</h4>
+<p>Red Team e Purple Team podem selecionar técnicas relevantes para testar se os controles e as equipes conseguem preveni-las, detectá-las ou responder a elas.</p>
+<p class="box ex"><strong>Exemplo:</strong> um exercício escolhe comportamentos associados a uma campanha que ameaça o setor da organização e verifica se os mecanismos defensivos identificam as atividades simuladas.</p>
+<h4 id="e-inteligência-de-ameaças">e) Inteligência de ameaças</h4>
+<p>A CTI pode utilizar o ATT&amp;CK para estruturar relatórios de campanhas e grupos, relacionando comportamentos observados a uma taxonomia comum.</p>
+<p class="box ex"><strong>Exemplo:</strong> um relatório associa uma campanha a determinadas técnicas e descreve quais delas merecem atenção na organização.</p>
+<h3 id="p6-7">6.7. ATT&amp;CK não é a Cyber Kill Chain</h3>
+<p>Os dois modelos ajudam a compreender ataques, mas possuem estruturas e finalidades diferentes.</p>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>MITRE ATT&amp;CK</th>
+<th>Cyber Kill Chain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="MITRE ATT&amp;CK"><span class="v">Base de conhecimento e taxonomia de comportamentos adversários.</span></td>
+<td data-label="Cyber Kill Chain"><span class="v">Modelo de fases de uma cadeia de ataque, desenvolvido pela Lockheed Martin.</span></td>
+</tr>
+<tr>
+<td data-label="MITRE ATT&amp;CK"><span class="v">Organiza táticas, técnicas e subtécnicas por objetivos e comportamentos.</span></td>
+<td data-label="Cyber Kill Chain"><span class="v">Organiza uma intrusão em fases, como reconhecimento, armamento, entrega, exploração, instalação, comando e controle e ações sobre objetivos.</span></td>
+</tr>
+<tr>
+<td data-label="MITRE ATT&amp;CK"><span class="v">Permite mapear comportamentos em diferentes contextos e domínios tecnológicos.</span></td>
+<td data-label="Cyber Kill Chain"><span class="v">Ajuda a compreender uma progressão típica de ataque e oportunidades de interrupção.</span></td>
+</tr>
+<tr>
+<td data-label="MITRE ATT&amp;CK"><span class="v">Não exige uma sequência única de execução.</span></td>
+<td data-label="Cyber Kill Chain"><span class="v">Apresenta uma sequência conceitual de fases, embora operações reais possam não seguir perfeitamente o modelo.</span></td>
+</tr>
+</tbody>
+</table></div>
+<p class="box trap"><strong>Pegadinha:</strong> ATT&amp;CK não é simplesmente uma versão mais detalhada da Cyber Kill Chain. Os modelos têm estruturas e propósitos distintos e podem ser complementares.</p>
+<h3 id="p6-8">6.8. ATT&amp;CK não é o NIST Cybersecurity Framework</h3>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>MITRE ATT&amp;CK</th>
+<th>NIST Cybersecurity Framework (CSF)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="MITRE ATT&amp;CK"><span class="v">Organiza comportamentos de adversários.</span></td>
+<td data-label="NIST Cybersecurity Framework (CSF)"><span class="v">Organiza resultados e capacidades de gestão de riscos de cibersegurança.</span></td>
+</tr>
+<tr>
+<td data-label="MITRE ATT&amp;CK"><span class="v">Foco em táticas e técnicas adversárias.</span></td>
+<td data-label="NIST Cybersecurity Framework (CSF)"><span class="v">Foco em resultados organizacionais de segurança.</span></td>
+</tr>
+<tr>
+<td data-label="MITRE ATT&amp;CK"><span class="v">Apoia análise de ameaças, testes e engenharia de detecção.</span></td>
+<td data-label="NIST Cybersecurity Framework (CSF)"><span class="v">Apoia governança, identificação, proteção, detecção, resposta e recuperação.</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>O NIST CSF 2.0 possui seis funções: <strong><mark>Govern, Identify, Protect, Detect, Respond e Recover</mark></strong>. O ATT&amp;CK pode ajudar especialmente a detalhar comportamentos relevantes para detecção e resposta, mas <mark>não substitui o CSF</mark>.</p>
+<h3 id="p6-9">6.9. Limitações e cuidados no uso do ATT&amp;CK</h3>
+<ul>
+<li><strong>Não é exaustivo:</strong> nem todo comportamento adversário conhecido está necessariamente documentado.</li>
+<li><strong>Não é uma previsão:</strong> a presença de uma técnica na base não significa que determinado agente a utilizará.</li>
+<li><strong>Não é uma classificação de risco pronta:</strong> a relevância depende do contexto da organização.</li>
+<li><strong>Não garante detecção:</strong> mapear uma técnica não significa que exista capacidade efetiva para identificá-la.</li>
+<li><strong>Não substitui investigação:</strong> a correspondência com uma técnica não prova, por si só, a autoria ou a ocorrência de um ataque.</li>
+<li><strong>É atualizado:</strong> técnicas, descrições e estrutura podem mudar; deve-se consultar a versão vigente.</li>
+</ul>
+<p class="box warn"><strong>Nota de atualização importante:</strong> o ATT&amp;CK evolui periodicamente. Na versão 18, publicada em outubro de 2025, o MITRE descontinuou o modelo antigo de <em>Data Sources</em> como parte da estrutura principal, mantendo a página antiga para consulta histórica. Portanto, materiais que tratem <em>Data Sources</em> como componente atual e invariável podem estar desatualizados. Consulte a documentação oficial da versão vigente antes de utilizar esse recurso.</p><div class="box fix"><strong>Nota de revisão (acrescentada):</strong> em outubro de 2026 saiu a <strong>versão 20</strong> do ATT&amp;CK. Desde a versão 19 (abril de 2026), <em>Defense Evasion</em> foi dividida em <em>Stealth</em> e <em>Defense Impairment</em>, como a tabela da seção 6.4 já reflete: são 15 táticas Enterprise. <a href="https://attack.mitre.org/resources/updates/">Notas de versão</a></div>
+<p class="refs"><strong>Referências teóricas:</strong> MITRE ATT&amp;CK — <em>Get Started</em>, <em>Enterprise Tactics</em>, FAQ e notas de versão; MITRE, <em>ATT&amp;CK</em>; NIST SP 800-61 Rev. 3.</p>
+
+<label class="studied"><input type="checkbox" id="st6" value="p6"> Marcar este tópico como estudado</label></section><section class="part" id="p7" style="--c:var(--acc)"><h2>7. Integração dos conceitos: exemplo de ponta a ponta</h2><figure><figcaption>O ciclo de ponta a ponta</figcaption><div class="flow"><a class="node" href="#p4" style="--c:var(--acc)"><b>1. CTI</b>o que merece atenção</a><span class="arr">→</span><a class="node" href="#p6" style="--c:var(--acc)"><b>2. ATT&amp;CK</b>descrever o comportamento</a><span class="arr">→</span><a class="node" href="#p2"><b>3. Planejar</b>objetivo, escopo, regras</a><span class="arr">→</span><a class="node" href="#p1" style="--c:var(--red)"><b>4. Executar</b>Red simula, Blue defende</a><span class="arr">→</span><a class="node" href="#p5" style="--c:var(--blue)"><b>5. Evidências</b>IoCs, alertas, lacunas</a><span class="arr">→</span><a class="node" href="#p1" style="--c:var(--pur)"><b>6. Purple</b>ajustar e retestar</a><span class="arr">→</span><a class="node" href="#p4" style="--c:var(--acc)"><b>7. Atualizar CTI</b>feedback ↻ volta ao passo 1</a></div></figure>
+<p>Considere uma organização que deseja avaliar sua capacidade de lidar com uma ameaça direcionada ao seu setor.</p>
+<h4 id="etapa-1-inteligência-de-ameaças">Etapa 1 — Inteligência de ameaças</h4>
+<p>A equipe de CTI coleta relatórios, alertas e informações sobre campanhas que atingem organizações semelhantes. Analisa os agentes, objetivos, TTPs e indicadores divulgados.</p>
+<p><strong>Conceitos envolvidos:</strong> CTI, fontes, análise, inteligência operacional e tática.</p>
+<h4 id="etapa-2-mapeamento-de-comportamento">Etapa 2 — Mapeamento de comportamento</h4>
+<p>Os comportamentos descritos são relacionados às táticas e técnicas correspondentes no MITRE ATT&amp;CK.</p>
+<p><strong>Conceitos envolvidos:</strong> táticas, técnicas, subtécnicas, procedimentos e matriz ATT&amp;CK.</p>
+<h4 id="etapa-3-planejamento-do-exercício">Etapa 3 — Planejamento do exercício</h4>
+<p>A organização define um objetivo, seleciona comportamentos relevantes e estabelece autorização, escopo, regras de engajamento e critérios de interrupção.</p>
+<p><strong>Conceitos envolvidos:</strong> Red Team, simulação controlada, regras de engajamento e gestão de riscos.</p>
+<h4 id="etapa-4-execução-e-defesa">Etapa 4 — Execução e defesa</h4>
+<p>O Red Team realiza a simulação autorizada. O Blue Team monitora os sistemas, investiga sinais e responde de acordo com os procedimentos estabelecidos.</p>
+<p><strong>Conceitos envolvidos:</strong> Red Team, Blue Team, detecção, resposta e telemetria.</p>
+<h4 id="etapa-5-análise-de-evidências">Etapa 5 — Análise de evidências</h4>
+<p>As equipes verificam quais eventos foram registrados, quais IoCs apareceram, quais comportamentos foram detectados e quais atividades passaram despercebidas.</p>
+<p><strong>Conceitos envolvidos:</strong> IoCs, eventos, alertas, TTPs, falsos positivos e falsos negativos.</p>
+<h4 id="etapa-6-colaboração-e-melhoria">Etapa 6 — Colaboração e melhoria</h4>
+<p>Em uma abordagem Purple Team, as equipes analisam conjuntamente as lacunas, ajustam controles e regras de detecção e repetem os testes para verificar a efetividade das melhorias.</p>
+<p><strong>Conceitos envolvidos:</strong> Purple Team e validação de controles.</p>
+<h4 id="etapa-7-atualização-da-inteligência">Etapa 7 — Atualização da inteligência</h4>
+<p>Os resultados são documentados e incorporados ao conhecimento da organização. A equipe de CTI atualiza suas avaliações e compartilha os aprendizados com os destinatários pertinentes.</p>
+<p><strong>Conceitos envolvidos:</strong> ciclo de inteligência, feedback, compartilhamento e melhoria contínua.</p>
+<p class="box warn"><strong>Conclusão do exemplo:</strong> CTI orienta o que merece atenção; ATT&amp;CK ajuda a descrever o comportamento; Red Team simula; Blue Team defende; IoCs e telemetria fornecem evidências; Purple Team transforma os resultados em melhorias.</p>
+
+<label class="studied"><input type="checkbox" id="st7" value="p7"> Marcar este tópico como estudado</label></section><section class="part" id="p8" style="--c:var(--acc)"><h2>8. Quadro comparativo geral — conceitos que podem ser confundidos</h2>
+<p><button aria-pressed="false" id="quiz">Treinar: esconder as diferenças</button> Com o modo ligado, tente responder e toque na célula para conferir.</p><div class="tw"><table id="quiz-t">
+
+<thead>
+<tr>
+<th>Conceitos</th>
+<th>Diferença essencial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Conceitos"><span class="v">Red Team × Pentest</span></td>
+<td data-label="Diferença essencial"><span class="v">O Red Team costuma avaliar objetivos e capacidade organizacional de defesa; o pentest tende a avaliar vulnerabilidades em escopo técnico definido.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">Blue Team × SOC</span></td>
+<td data-label="Diferença essencial"><span class="v">Blue Team é a função defensiva ampla; SOC é uma estrutura operacional que pode integrar essa função.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">Purple Team × Red + Blue</span></td>
+<td data-label="Diferença essencial"><span class="v">Purple Team pressupõe colaboração e aprendizado conjunto para melhorar a defesa.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">Simulação × Ataque real</span></td>
+<td data-label="Diferença essencial"><span class="v">Simulação é autorizada e delimitada; ataque real é atividade efetiva de um agente, sem autorização legítima do alvo.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">Simulação × Tabletop</span></td>
+<td data-label="Diferença essencial"><span class="v">Simulação pode incluir execução técnica; tabletop é discussão orientada de um cenário.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">Validação × Auditoria</span></td>
+<td data-label="Diferença essencial"><span class="v">Validação verifica funcionamento e efetividade; auditoria verifica critérios, requisitos e conformidade, podendo também testar controles.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">Tática × Técnica</span></td>
+<td data-label="Diferença essencial"><span class="v">Tática = por quê; técnica = como.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">Técnica × Procedimento</span></td>
+<td data-label="Diferença essencial"><span class="v">Técnica é o método geral; procedimento é sua implementação concreta.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">Técnica × Ferramenta</span></td>
+<td data-label="Diferença essencial"><span class="v">Técnica é comportamento; ferramenta é recurso utilizado.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">CTI × Feed</span></td>
+<td data-label="Diferença essencial"><span class="v">CTI envolve processo analítico; feed é uma fonte ou fluxo de dados/informações.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">Dado × Inteligência</span></td>
+<td data-label="Diferença essencial"><span class="v">Dado é registro; inteligência é informação analisada para apoiar decisões.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">CTI × Gestão de vulnerabilidades</span></td>
+<td data-label="Diferença essencial"><span class="v">CTI estuda ameaças; gestão de vulnerabilidades identifica e trata fragilidades.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">IoC × IoA</span></td>
+<td data-label="Diferença essencial"><span class="v">IoC é artefato/observável associado a comprometimento; IoA é sinal comportamental de ataque, com terminologia variável.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">IoC × Vulnerabilidade</span></td>
+<td data-label="Diferença essencial"><span class="v">IoC pode indicar atividade maliciosa; vulnerabilidade é uma fraqueza que pode ser explorada.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">IoC × Incidente</span></td>
+<td data-label="Diferença essencial"><span class="v">IoC é evidência ou sinal; incidente é a ocorrência que compromete ou ameaça comprometer a segurança.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">ATT&amp;CK × Cyber Kill Chain</span></td>
+<td data-label="Diferença essencial"><span class="v">ATT&amp;CK organiza comportamentos por táticas e técnicas; Kill Chain organiza fases de uma cadeia de ataque.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">ATT&amp;CK × NIST CSF</span></td>
+<td data-label="Diferença essencial"><span class="v">ATT&amp;CK descreve comportamento adversário; CSF organiza resultados de gestão de riscos cibernéticos.</span></td>
+</tr>
+<tr>
+<td data-label="Conceitos"><span class="v">ATT&amp;CK × ferramenta</span></td>
+<td data-label="Diferença essencial"><span class="v">ATT&amp;CK é uma base de conhecimento; ferramentas podem utilizá-la, mas não são o próprio ATT&amp;CK.</span></td>
+</tr>
+</tbody>
+</table></div>
+
+<label class="studied"><input type="checkbox" id="st8" value="p8"> Marcar este tópico como estudado</label></section><section class="part" id="p9" style="--c:var(--red)"><h2>9. Pontos de atenção para provas</h2>
+<ol type="1">
+<li><strong><mark>Red Team não é sinônimo de criminoso</mark>:</strong> é uma equipe autorizada que emula adversários.</li>
+<li><strong>Blue Team não se limita ao SOC:</strong> defesa inclui prevenção, arquitetura, monitoramento, resposta e recuperação.</li>
+<li><strong>Purple Team é uma abordagem colaborativa:</strong> a finalidade é converter os resultados ofensivos em melhorias defensivas.</li>
+<li><strong>Simulação exige autorização e limites:</strong> o fato de uma atividade ser chamada de “teste” não torna legítima uma ação fora do escopo autorizado.</li>
+<li><strong><mark>Validação não é mera documentação</mark>:</strong> um controle pode existir formalmente e não funcionar na prática.</li>
+<li><strong>Tática, técnica e procedimento possuem níveis diferentes:</strong> objetivo, método geral e implementação concreta.</li>
+<li><strong>TTPs descrevem comportamento adversário:</strong> não são sinônimos de ferramentas ou IoCs.</li>
+<li><strong>CTI não é uma coleção de indicadores:</strong> é um processo de produção de inteligência para apoiar decisões.</li>
+<li><strong>Feed não equivale a inteligência:</strong> dados automatizados precisam ser avaliados e contextualizados.</li>
+<li><strong><mark>IoC não é prova automática</mark>:</strong> um indicador precisa ser investigado e correlacionado.</li>
+<li><strong>IoC não é vulnerabilidade:</strong> um é evidência/observável; a outra é uma fraqueza.</li>
+<li><strong>IoA costuma ser mais comportamental:</strong> mas a terminologia pode variar entre produtos e referências.</li>
+<li><strong>A ausência de IoCs conhecidos não comprova ausência de ataque:</strong> indicadores podem ser desconhecidos, alterados ou não observados.</li>
+<li><strong>A Pirâmide da Dor relaciona-se ao custo de adaptação do adversário:</strong> não é uma escala de gravidade do incidente.</li>
+<li><strong>ATT&amp;CK não é uma sequência obrigatória:</strong> as táticas não precisam ocorrer em ordem fixa.</li>
+<li><strong>ATT&amp;CK não é uma ferramenta de bloqueio:</strong> é uma base de conhecimento para análise, comunicação e apoio à defesa.</li>
+<li><strong>ATT&amp;CK não substitui outros referenciais:</strong> pode ser combinado com CSF, NIST SP 800-61 e modelos de cadeia de ataque.</li>
+<li><strong>A versão importa:</strong> classificações e componentes do ATT&amp;CK são atualizados; cuidado com materiais antigos.</li>
+</ol>
+
+<label class="studied"><input type="checkbox" id="st9" value="p9"> Marcar este tópico como estudado</label></section><section class="part" id="p10" style="--c:var(--acc)"><h2>10. Referências teóricas e fontes para consulta</h2>
+<p>As fontes abaixo sustentam as definições, classificações e ideias utilizadas neste material. Documentos do NIST e RFCs oferecem referências técnicas; o MITRE ATT&amp;CK é a fonte primária de sua própria taxonomia; FIRST e CISA complementam os conceitos de CTI e defesa.</p>
+<h3 id="p10-1">10.1. NIST — National Institute of Standards and Technology</h3>
+<ol type="1">
+<li><strong>NIST SP 800-61 Rev. 3 (2025) — Incident Response Recommendations and Considerations for Cybersecurity Risk Management.</strong> Referência atual para integrar resposta a incidentes à gestão de riscos. Também apresenta definições de IoCs e TTPs.
+<ul>
+<li>https://doi.org/10.6028/NIST.SP.800-61r3</li>
+<li>https://csrc.nist.gov/pubs/sp/800/61/r3/final</li>
+</ul></li>
+<li><strong>NIST SP 800-150 (2016) — Guide to Cyber Threat Information Sharing.</strong> Referência para compartilhamento de informações sobre ameaças, incluindo IoCs, TTPs e informações de incidentes.
+<ul>
+<li>https://doi.org/10.6028/NIST.SP.800-150</li>
+<li>https://csrc.nist.gov/pubs/sp/800/150/final</li>
+</ul></li>
+<li><strong>NIST SP 800-115 (2008) — Technical Guide to Information Security Testing and Assessment.</strong> Orientações para planejamento e execução de testes técnicos de segurança, análise de resultados e estratégias de mitigação.
+<ul>
+<li>https://doi.org/10.6028/NIST.SP.800-115</li>
+<li>https://csrc.nist.gov/pubs/sp/800/115/final</li>
+</ul></li>
+<li><strong>NIST SP 800-53 Rev. 5 — Security and Privacy Controls for Information Systems and Organizations.</strong> Catálogo de controles de segurança e privacidade; inclui o controle SI-4(24), relativo a indicadores de comprometimento.
+<ul>
+<li>https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final</li>
+</ul></li>
+<li><strong>NIST CSRC Glossary.</strong> Glossário de termos de segurança e privacidade, com definições associadas às respectivas fontes.
+<ul>
+<li>https://csrc.nist.gov/glossary</li>
+</ul></li>
+</ol><div class="box fix"><strong>Nota de revisão (acrescentada):</strong> o original citava o controle “SI-24” do NIST SP 800-53 (aqui e na seção 5). O identificador de <em>Indicators of Compromise</em> é <strong>SI-4(24)</strong>, um aprimoramento de SI-4 (System Monitoring).</div>
+<h3 id="p10-2">10.2. MITRE</h3>
+<ol start="6" type="1">
+<li><strong>MITRE ATT&amp;CK — Get Started.</strong> Explica a finalidade da base e as distinções entre táticas, técnicas e subtécnicas.
+<ul>
+<li>https://attack.mitre.org/resources/</li>
+</ul></li>
+<li><strong>MITRE ATT&amp;CK — Enterprise Tactics.</strong> Referência para a descrição das táticas da matriz Enterprise.
+<ul>
+<li>https://attack.mitre.org/tactics/</li>
+</ul></li>
+<li><strong>MITRE ATT&amp;CK — FAQ.</strong> Explica conceitos, usos e origem das informações da base.
+<ul>
+<li>https://attack.mitre.org/resources/faq/</li>
+</ul></li>
+<li><strong>MITRE ATT&amp;CK — Release Notes.</strong> Consultar para acompanhar alterações de versões e mudanças estruturais.
+<ul>
+<li>https://attack.mitre.org/resources/updates/</li>
+</ul></li>
+</ol>
+<h3 id="p10-3">10.3. FIRST — Forum of Incident Response and Security Teams</h3>
+<ol start="10" type="1">
+<li><strong>FIRST CTI SIG — What Is Cyber Threat Intelligence?</strong> Referência para a definição de CTI como processo sistemático de coleta, análise e disseminação de informações para apoiar decisões.
+<ul>
+<li>https://www.first.org/global/sigs/cti/What-Is-Cyber-Threat-Intelligence-v1.0.pdf</li>
+</ul></li>
+<li><strong>FIRST CTI SIG — Introduction to CTI.</strong> Material introdutório sobre níveis e produtos de inteligência.
+<ul>
+<li>https://www.first.org/global/sigs/cti/curriculum/cti-introduction</li>
+</ul></li>
+</ol>
+<h3 id="p10-4">10.4. CISA e outras referências</h3>
+<ol start="12" type="1">
+<li><strong>CISA — Federal Government Cybersecurity Incident and Vulnerability Response Playbooks.</strong> Referência prática para resposta a incidentes, inteligência de ameaças e utilização de TTPs.
+<ul>
+<li>https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks</li>
+</ul></li>
+<li><strong>CISA — Enhancing Cyber Resilience: Insights from CISA Red Team Assessment (2024).</strong> Exemplo de avaliação Red Team e de recomendações defensivas derivadas de uma simulação.
+<ul>
+<li>https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-326a</li>
+</ul></li>
+<li><strong>RFC 9424 (2023) — Indicators of Compromise (IoCs) and Their Role in Attack Defence.</strong> Referência técnica sobre tipos de IoCs, uso defensivo e Pirâmide da Dor.
+<ul>
+<li>https://www.rfc-editor.org/rfc/rfc9424.html</li>
+</ul></li>
+<li><strong>CMS/CCIC — Learn about Purple Team Engagements (2024).</strong> Explicação institucional da abordagem colaborativa Purple Team.
+<ul>
+<li>https://security.cms.gov/posts/learn-about-purple-team-engagements-ccic</li>
+</ul></li>
+</ol>
+
+<h3 id="p10-5">Nota final sobre o uso deste material</h3>
+<p>Este documento tem finalidade didática e consultiva. Em aplicações reais, as decisões devem considerar o ambiente, a legislação aplicável, a autorização formal, os riscos operacionais e a versão vigente dos referenciais utilizados.</p>
+<p>Para consulta técnica, dê preferência à publicação primária e à versão mais recente de cada documento. Em especial, consulte periodicamente as notas de atualização do MITRE ATT&amp;CK e as publicações do NIST.</p>
+<label class="studied"><input type="checkbox" id="st10" value="p10"> Marcar este tópico como estudado</label></section></main></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function out(id,c,t,d){const o=$('#'+id);o.style.setProperty('--c','var(--'+c+')');o.innerHTML='<b>'+t+'</b>'+d}
+function bits(p,n){return Array.from({length:n},(_,i)=>$('#'+p+i).checked)}
+const rules={
+cl(){const[a,b,c]=bits('cl',3);
+ if(!a)return b?out('cl-out','blue','Atuação defensiva (Blue Team)','Há defesa, mas não há simulação de adversário.'):out('cl-out','mute','Não é necessariamente Red nem Purple Team','Ex.: apenas varrer vulnerabilidades e entregar relatório é uma avaliação técnica.');
+ if(c&&!b)return out('cl-out','amb','Falta a perspectiva defensiva','Sem defensores não há análise conjunta que caracterize Purple Team.');
+ if(c)return out('cl-out','pur','Abordagem Purple Team','O elemento distintivo é a colaboração intencional para aprimorar a defesa.');
+ if(b)return out('cl-out','red','Exercício Red Team / Blue Team','Os dois lados atuam, mas sem colaboração para melhorar: não basta para ser Purple.');
+ out('cl-out','red','Simulação adversária (Red Team)','Emula o adversário; a detecção e a resposta não estão sendo exercitadas por uma equipe.')},
+lg(){const x=bits('lg',3);x.every(Boolean)?out('lg-out','ok','Simulação legítima ✓','Atividade autorizada e delimitada.'):out('lg-out','red','Não é uma simulação legítima ✗',!x[0]?'Sem autorização, chamar de “teste” não legitima a ação: pode ser ilícita.':'A ação ultrapassa o que foi autorizado: interrompa e acione a coordenação.')},
+ch(){const[a,b,c]=bits('ch',3);
+ if(!a)return out('ch-out','red','Lacuna de visibilidade','Sem telemetria a regra não tem o que avaliar: corrija a coleta primeiro.');
+ if(!b)return out('ch-out','amb','Lacuna de detecção','Há dados, mas a lógica da regra não reconheceu o comportamento.');
+ if(!c)return out('ch-out','pur','Lacuna de processo ou encaminhamento','O alerta existe, mas não chega a quem deve agir.');
+ out('ch-out','ok','Funcionou nesta condição testada ✓','Registre a evidência e reteste após mudanças.')},
+tr(){const[m,v,e,s]=bits('tr',4);
+ if(!m)return out('tr-out','mute','Ausência de IoC não é ausência de ataque','Continue observando comportamentos (TTPs) e anomalias.');
+ if(!v)return out('tr-out','amb','Cautela: indicador frágil','Pode estar obsoleto ou mal atribuído. Valide antes de agir.');
+ if(!e)return out('tr-out','blue','Investigar e correlacionar','Um IoC isolado não prova comprometimento.');
+ if(s)return out('tr-out','pur','Possível incidente: conter com precisão','Escale, mas evite bloqueio amplo que derrube serviços legítimos.');
+ out('tr-out','red','Escalar como possível incidente','Conter de forma proporcional, seguindo os procedimentos, e buscar outros ativos afetados.')}};
+for(const k in rules){$$('[id^='+k+']').filter(e=>e.type==='checkbox').forEach(e=>e.onchange=rules[k]);rules[k]()}
+const TT=[['Initial Access (TA0001): obter a primeira entrada no ambiente.','Phishing (T1566): usar uma mensagem enganosa.','Spearphishing Link (T1566.002).','E-mail com identidade visual de um fornecedor, enviado a um grupo de funcionários, com infraestrutura preparada.'],['Persistence (TA0003): manter acesso ao ambiente.','Boot or Logon Autostart Execution (T1547): mecanismo de inicialização automática.','Registry Run Keys / Startup Folder (T1547.001).','Um agente específico emprega determinada implementação desse mecanismo em um sistema comprometido.']];
+[0,1].forEach(i=>$('#t'+i).onclick=()=>{TT[i].forEach((t,j)=>$('#tt'+j).textContent=t);[0,1].forEach(k=>$('#t'+k).setAttribute('aria-pressed',k===i))});
+const CY=[['1. Planejamento e direcionamento','Definir necessidades de inteligência, perguntas prioritárias e destinatários.'],['2. Coleta','Reunir dados de fontes internas e externas.'],['3. Processamento','Organizar, normalizar, correlacionar e preparar os dados.'],['4. Análise','Avaliar credibilidade, contexto, relevância, padrões e implicações.'],['5. Disseminação','Entregar o produto a quem decide e age.'],['6. Feedback','Verificar a utilidade e ajustar as próximas necessidades.']];
+$$('.cycle g').forEach(g=>{const f=()=>{$$('.cycle g').forEach(x=>x.classList.toggle('on',x===g));out('cyc-out','acc',...CY[g.dataset.i])};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+$$('.pyr button').forEach(b=>b.onclick=()=>{$$('.pyr button').forEach(x=>x.setAttribute('aria-pressed',x===b));out('py-out','red',b.textContent,b.dataset.t)});
+// ferramentas de estudo
+function toggle(id,cls){const b=$('#'+id);b.onclick=()=>{const on=document.body.classList.toggle(cls);b.setAttribute('aria-pressed',cls==='nomark'?!on:on)}}
+toggle('bm','nomark');toggle('br','rev');
+$('#menu').onclick=()=>document.body.classList.toggle('menu');
+$$('nav a').forEach(a=>a.onclick=()=>document.body.classList.remove('menu'));
+const quiz=$('#quiz');if(quiz){const t=$('#quiz-t');quiz.onclick=()=>{const on=t.classList.toggle('hide');quiz.setAttribute('aria-pressed',on);$$('#quiz-t td').forEach(d=>d.classList.remove('show'))};t.onclick=e=>{const d=e.target.closest('td');if(d)d.classList.toggle('show')}}
+let done=store.get('defesa-estudado')||[];
+function paint(){$$('.studied input').forEach(c=>c.checked=done.includes(c.value));$$('nav a.l1').forEach(a=>a.classList.toggle('done',done.includes(a.hash.slice(1))));const n=$$('.studied input').length;$('#count').textContent=done.length+' de '+n+' tópicos estudados'}
+$$('.studied input').forEach(c=>c.onchange=()=>{done=c.checked?[...done,c.value]:done.filter(x=>x!==c.value);store.set('defesa-estudado',done);paint()});paint();
+const heads=$$('section.part, section.part h3');
+function spy(){const h=document.documentElement;$('#bar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100||0)+'%';let cur;for(const e of heads){if(e.getBoundingClientRect().top<140)cur=e}
+ $$('nav a').forEach(a=>a.classList.remove('on'));$$('nav .grp').forEach(g=>g.classList.remove('open'));if(!cur)return;const a=$('nav a[href="#'+cur.id+'"]');if(a){a.classList.add('on');a.closest('.grp').classList.add('open')}}
+addEventListener('scroll',spy,{passive:true});spy();
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let idx=[],where='';$$('section.part h2, section.part h3, section.part h4, section.part p, section.part li, section.part tr, .tac').forEach(e=>{if(/^H/.test(e.tagName))where=e.textContent;idx.push([e,where,e.textContent,norm(e.textContent)])});
+const q=$('#q'),res=$('#res');
+q.oninput=()=>{const v=norm(q.value.trim());res.innerHTML='';res.hidden=v.length<2;if(res.hidden)return;const hits=idx.filter(x=>x[3].includes(v));
+ if(!hits.length){res.innerHTML='<p style="padding:0 12px">Nada encontrado. Tente outro termo.</p>';return}
+ hits.slice(0,30).forEach(([e,w,t,n])=>{const b=document.createElement('button'),s=document.createElement('small'),i=n.indexOf(v);s.textContent=w;b.append(s,(i>50?'…':'')+t.slice(Math.max(0,i-50),i+90));b.onclick=()=>{res.hidden=true;document.body.classList.remove('rev');$('#br').setAttribute('aria-pressed',false);e.scrollIntoView({block:'center'});e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')};res.append(b)})};
+addEventListener('keydown',e=>{if(e.key==='Escape'){res.hidden=true;document.body.classList.remove('menu')}});
+</script></body></html>

@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de estudo GAV e patches</title>
+<meta name="claude:search" content="Guia de estudo interativo em português sobre gestão de ameaças, vulnerabilidades, riscos cibernéticos e atualizações de segurança. Tem diagramas clicáveis, simulador de priorização, quiz de verdadeiro ou falso e quadro de revisão.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: índice fixo à esquerda (desktop) ou gaveta (celular) + coluna de leitura */
+:root{
+  --bg:#f3f5f8; --surface:#fff; --ink:#17223b; --muted:#566079; --line:#d6dce6;
+  --accent:#0f6e78; --accent-soft:#e0f1f2; --hl:#ffe66b; --hl-ink:#17223b;
+  --crit:#b4232c; --high:#c2570c; --med:#9a7300; --low:#2e7d4f; --info:#3b62a8;
+  --crit-soft:#fde8e9; --high-soft:#fdeede; --med-soft:#fbf3d3; --low-soft:#e2f3e9; --info-soft:#e6edf9;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"Source Sans 3",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1522; --surface:#182033; --ink:#e7ebf4; --muted:#a3adc4; --line:#2c3751;
+  --accent:#5cc4cd; --accent-soft:#143a42; --hl:#6b5a00; --hl-ink:#fff6c2;
+  --crit:#ff8a90; --high:#ffab6b; --med:#e8c455; --low:#72d09a; --info:#93b4f5;
+  --crit-soft:#3d1d25; --high-soft:#3b2817; --med-soft:#362f14; --low-soft:#163526; --info-soft:#1c2a4a; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1522; --surface:#182033; --ink:#e7ebf4; --muted:#a3adc4; --line:#2c3751;
+  --accent:#5cc4cd; --accent-soft:#143a42; --hl:#6b5a00; --hl-ink:#fff6c2;
+  --crit:#ff8a90; --high:#ffab6b; --med:#e8c455; --low:#72d09a; --info:#93b4f5;
+  --crit-soft:#3d1d25; --high-soft:#3b2817; --med-soft:#362f14; --low-soft:#163526; --info-soft:#1c2a4a; color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-wrap:break-word}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h2{font-size:1.55rem;font-weight:800}
+h3{font-size:1.2rem;margin:2rem 0 .6rem}
+h4{font-size:1.02rem;margin:1.4rem 0 .5rem}
+p{margin:.7rem 0;max-width:68ch}
+ul,ol{padding-left:1.25rem;max-width:68ch}
+li{margin:.25rem 0}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.9em;background:var(--accent-soft);padding:0 .3em;border-radius:4px}
+mark{background:linear-gradient(transparent 12%,var(--hl) 12%,var(--hl) 92%,transparent 92%);color:var(--hl-ink);padding:0 .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.45rem .8rem}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* barra e índice */
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:.6rem;align-items:center;padding:.5rem 16px}
+.top strong{font-family:var(--display);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top small{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{position:absolute;left:0;bottom:-1px;height:3px;background:var(--accent);width:0}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding:0 16px}
+nav{position:sticky;top:60px;align-self:start;max-height:calc(100vh - 70px);overflow:auto;padding:16px 0}
+nav a{display:flex;gap:.5rem;text-decoration:none;color:var(--muted);padding:.38rem .6rem;border-left:3px solid var(--line);font-size:.96rem;line-height:1.3}
+nav a.on{border-color:var(--accent);color:var(--ink);background:var(--accent-soft);font-weight:600}
+nav a.ok::after{content:"✓";margin-left:auto;color:var(--low);font-weight:700}
+#menu{display:none}
+main{min-width:0;padding-bottom:4rem}
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  #menu{display:block}
+  nav{position:fixed;top:56px;left:0;right:0;z-index:15;background:var(--surface);padding:8px 16px 14px;border-bottom:2px solid var(--accent);display:none;max-height:75vh}
+  nav.open{display:block}
+}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin-top:20px}
+@media (max-width:500px){body{font-size:16px}.wrap{padding:0 10px}section{padding:18px 14px}}
+.done{display:block;margin-top:1.8rem}
+.done[aria-pressed="true"]{background:var(--low-soft);border-color:var(--low);color:var(--low);font-weight:700}
+
+/* capa */
+.hero h1{font-size:clamp(1.7rem,4.5vw,2.5rem);font-weight:800}
+.edital{display:grid;gap:6px;margin:1rem 0;padding:0;list-style:none}
+.edital li{display:flex;gap:.7rem;align-items:baseline}
+.edital b{font-family:var(--mono);color:var(--accent);min-width:2.8rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.9rem}
+.legend span{border:1px solid var(--line);border-radius:99px;padding:.1rem .7rem}
+
+/* destaques */
+.note{border-left:5px solid var(--info);background:var(--info-soft);border-radius:0 10px 10px 0;padding:.7rem 1rem;margin:1rem 0}
+.note>p{margin:.3rem 0}
+.note>b:first-child{display:block;font-family:var(--display);color:var(--info)}
+.warn{border-color:var(--high);background:var(--high-soft)}.warn>b:first-child{color:var(--high)}
+.trap{border-color:var(--crit);background:var(--crit-soft)}.trap>b:first-child{color:var(--crit)}
+.ex{border-color:var(--accent);background:var(--accent-soft)}.ex>b:first-child{color:var(--accent)}
+.ref{border-color:var(--line);background:transparent;color:var(--muted);font-size:.95rem}
+blockquote{margin:1rem 0;font-size:1.15rem;border:2px solid var(--accent);border-radius:12px;padding:.8rem 1rem}
+
+/* tabelas: viram cartões no celular */
+.tw{overflow-x:auto;margin:.8rem 0}
+table{width:100%;border-collapse:collapse;font-size:.96rem}
+th,td{text-align:left;vertical-align:top;padding:.55rem .65rem;border-bottom:1px solid var(--line)}
+th{font-family:var(--display);font-size:.9rem;border-bottom:2px solid var(--accent)}
+td:first-child{font-weight:600}
+@media (max-width:620px){
+  table.st thead{display:none}
+  table.st,table.st tbody,table.st tr,table.st td{display:block;width:100%}
+  table.st tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:.4rem 0}
+  table.st td{border:0;padding:.2rem .75rem}
+  table.st td:first-child{color:var(--accent);font-size:1.05rem}
+  table.st td:not(:first-child)::before{content:attr(data-label);display:block;font-size:.8rem;color:var(--muted);font-weight:700}
+}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:1rem 0}
+.card{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:.7rem .85rem}
+.card h4{margin:0 0 .3rem}.card p{margin:.25rem 0;font-size:.97rem}
+
+/* diagramas */
+figure{margin:1.4rem 0;border:1px dashed var(--accent);border-radius:12px;padding:14px;min-width:0}
+figcaption{font-size:.92rem;color:var(--muted);margin-top:.7rem}
+.ftitle{font-family:var(--display);font-weight:800;margin-bottom:.7rem}
+.flow{display:flex;align-items:stretch;gap:6px}
+.flow .n{flex:1;border:2px solid var(--line);border-radius:10px;padding:.55rem .4rem;text-align:center;line-height:1.25;background:var(--surface)}
+.flow .n small{display:block;color:var(--muted);font-size:.83rem;margin-top:.2rem}
+.flow .ar{align-self:center;color:var(--accent);font-weight:700;text-align:center;font-size:.78rem;line-height:1.1}
+.flow .ar::after{content:"→";display:block;font-size:1.3rem}
+button.n{cursor:pointer}
+button.n[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+@media (max-width:700px){.flow{flex-direction:column}.flow .ar::after{content:"↓"}}
+.out{margin-top:10px;border-radius:10px;padding:.7rem .9rem;background:var(--accent-soft);min-height:3rem}
+.ctl{text-align:center;margin-top:8px;border:2px dashed var(--low);border-radius:10px;padding:.5rem;background:var(--low-soft)}
+
+.sw{display:flex;gap:.7rem;align-items:center;border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;cursor:pointer;margin:6px 0}
+.sw input{width:1.2rem;height:1.2rem;accent-color:var(--accent);flex:none}
+.res{border:2px solid;border-radius:12px;padding:.8rem 1rem;margin-top:10px}
+.res b{display:block;font-family:var(--display);font-size:1.15rem}
+.r-crit{border-color:var(--crit);background:var(--crit-soft)}.r-high{border-color:var(--high);background:var(--high-soft)}
+.r-med{border-color:var(--med);background:var(--med-soft)}.r-low{border-color:var(--low);background:var(--low-soft)}
+.r-info{border-color:var(--info);background:var(--info-soft)}
+
+.cycle{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:center}
+@media (max-width:700px){.cycle{grid-template-columns:1fr}.cycle svg{max-width:300px;margin:auto}}
+.cycle svg{width:100%;height:auto}
+.cycle g[role="button"]{cursor:pointer}
+.cycle circle.s{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}
+.cycle g.on circle.s{fill:var(--accent)}
+.cycle text{fill:var(--ink);font:700 17px var(--display);text-anchor:middle}
+.cycle g.on text{fill:var(--surface)}
+.cycle .ring{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:6 6}
+
+.tree{display:grid;gap:4px}
+.q{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+.q>div{border:2px solid var(--line);border-radius:10px;padding:.4rem .6rem;line-height:1.25;font-size:.95rem}
+.q>div.exit{border-style:dashed}
+.q>div.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.down{color:var(--muted);font-size:.82rem;padding-left:1rem}
+
+.scale{display:flex;height:34px;border-radius:8px;overflow:hidden;font-size:.78rem;font-weight:700}
+.scale div{display:flex;align-items:center;justify-content:center;background:var(--low-soft);color:var(--ink);border-right:2px solid var(--surface);white-space:nowrap;overflow:hidden}
+input[type=range]{width:100%;accent-color:var(--accent)}
+
+.tl{list-style:none;padding:0;counter-reset:t;max-width:none}
+.tl li{counter-increment:t;position:relative;padding:0 0 1rem 3rem;margin:0}
+.tl li::before{content:counter(t);position:absolute;left:0;top:0;width:2rem;height:2rem;border-radius:50%;background:var(--accent);color:var(--surface);display:grid;place-items:center;font-weight:700;font-family:var(--display)}
+.tl li:not(:last-child)::after{content:"";position:absolute;left:calc(1rem - 1px);top:2.1rem;bottom:.1rem;width:2px;background:var(--line)}
+.tl b{display:block}.tl em{display:block;color:var(--muted)}
+
+.qz{border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;margin:10px 0}
+.qz p{margin:0 0 .6rem;font-weight:600}
+.qz .bt{display:flex;gap:8px}.qz .bt button{flex:1;max-width:10rem}
+.qz .an{display:none;margin-top:.6rem;padding:.55rem .75rem;border-radius:8px}
+.qz.shown .an{display:block}
+.qz.hit{border-color:var(--low)}.qz.hit .an{background:var(--low-soft)}
+.qz.miss{border-color:var(--crit)}.qz.miss .an{background:var(--crit-soft)}
+.qz.seen .an{background:var(--info-soft)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:.8rem 0}
+.tools input[type=search]{flex:1;min-width:180px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.45rem .7rem}
+table.hide td.d{filter:blur(6px);cursor:pointer;user-select:none}
+table.hide td.d.peek{filter:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="menu" aria-label="Abrir índice" aria-expanded="false">☰</button>
+  <strong>GAV · Riscos cibernéticos</strong>
+  <small id="prog">0/10</small>
+  <button id="theme" aria-label="Alternar tema claro e escuro">◐</button>
+  <div class="bar" id="bar"></div>
+</header>
+<div class="wrap">
+<nav id="nav" aria-label="Índice">
+  <a href="#inicio">Início</a>
+  <a href="#s1">1. Visão geral</a>
+  <a href="#s2">2. GAV</a>
+  <a href="#s3">3. Ameaças</a>
+  <a href="#s4">4. Vulnerabilidades</a>
+  <a href="#s5">5. Atualizações e correções</a>
+  <a href="#s6">6. Exemplo completo</a>
+  <a href="#s7">7. Diferenças fundamentais</a>
+  <a href="#s8">8. Pegadinhas (treino)</a>
+  <a href="#s9">9. Referências</a>
+  <a href="#s10">10. Roteiro para questões</a>
+</nav>
+<main>
+
+<section id="inicio" class="hero">
+  <h1>Gestão de ameaças, vulnerabilidades e riscos cibernéticos</h1>
+  <p>Material de estudo e consulta.</p>
+  <h4>Conteúdo do edital</h4>
+  <ul class="edital">
+    <li><b>1.</b><span>Gestão de ameaças, vulnerabilidades e riscos cibernéticos</span></li>
+    <li><b>1.1</b><span>Gestão de Ameaças e Vulnerabilidades (GAV)</span></li>
+    <li><b>1.2</b><span>Identificação, classificação e priorização de ameaças e vulnerabilidades</span></li>
+    <li><b>5.</b><span>Segurança de redes, identidades e sistemas operacionais</span></li>
+    <li><b>5.11</b><span>Gestão de atualizações e correções</span></li>
+  </ul>
+  <p><b>Abordagem:</b> conceitos, relações entre conceitos, exemplos concretos, critérios de decisão, pontos de atenção e referências técnicas.</p>
+  <div class="legend" aria-label="Legenda dos destaques">
+    <span><mark>Trecho-chave</mark></span><span style="background:var(--accent-soft)">Exemplo</span><span style="background:var(--high-soft)">Atenção</span><span style="background:var(--crit-soft)">Pegadinha</span>
+  </div>
+</section>
+
+<!-- 1 -->
+<section id="s1">
+<h2>1. Visão geral: como os conceitos se relacionam</h2>
+<p>A gestão de ameaças e vulnerabilidades não consiste apenas em executar antivírus ou instalar atualizações. É um <mark>processo contínuo</mark> de conhecer os ativos tecnológicos, compreender o que pode afetá-los, descobrir fragilidades, avaliar a exposição e decidir quais riscos tratar primeiro.</p>
+
+<figure>
+  <div class="ftitle">Cadeia do risco (toque em cada bloco)</div>
+  <div class="flow" id="chain">
+    <button class="n" data-k="0" aria-pressed="true"><b>Fonte de ameaça</b><small>quem ou o quê</small></button><span class="ar">gera</span>
+    <button class="n" data-k="1" aria-pressed="false"><b>Evento de ameaça</b><small>o que acontece</small></button><span class="ar">explora</span>
+    <button class="n" data-k="2" aria-pressed="false"><b>Vulnera&shy;bilidade</b><small>a fraqueza</small></button><span class="ar">de um</span>
+    <button class="n" data-k="3" aria-pressed="false"><b>Ativo</b><small>o que tem valor</small></button><span class="ar">causa</span>
+    <button class="n" data-k="4" aria-pressed="false"><b>Impacto</b><small>o dano</small></button>
+  </div>
+  <div class="ctl"><button class="n" data-k="5" aria-pressed="false" style="border:0;background:transparent"><b>Controles de segurança</b> modificam o risco: prevenir, detectar, responder, recuperar</button></div>
+  <div class="out" id="chainOut" aria-live="polite"><b>Fonte de ameaça:</b> um agente malicioso capaz e interessado em obter dados.</div>
+  <figcaption>Exemplo do servidor de folha de pagamento. <b>Risco</b> = avaliação da probabilidade e da gravidade desse cenário, consideradas as proteções existentes.</figcaption>
+</figure>
+
+<h3>1.1. Conceitos fundamentais</h3>
+<div class="tw"><table class="st"><thead><tr><th>Conceito</th><th>Definição didática</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td>Ativo</td><td>Algo que <mark>tem valor</mark> para a organização e precisa ser protegido: informação, sistema, serviço, equipamento, pessoa ou processo.</td><td>Banco de dados de contribuintes; servidor de autenticação; serviço de protocolo eletrônico.</td></tr>
+<tr><td>Ameaça</td><td>Circunstância, agente ou evento com <mark>potencial de causar dano</mark> a um ativo.</td><td>Criminoso que tenta explorar um servidor; incêndio que pode atingir o datacenter; erro humano que pode apagar dados.</td></tr>
+<tr><td>Vulnerabilidade</td><td><mark>Fraqueza</mark> de um ativo, sistema, processo ou controle que pode ser explorada ou acionada por uma ameaça.</td><td>Sistema sem correção de segurança; senha padrão; servidor exposto à internet sem necessidade.</td></tr>
+<tr><td>Evento de ameaça</td><td>Ocorrência ou ação que pode produzir um efeito adverso. É <mark>mais específico</mark> do que a noção abstrata de ameaça.</td><td>Tentativa de exploração de uma falha; envio de e-mail de phishing; indisponibilidade de um provedor.</td></tr>
+<tr><td>Exploração</td><td>Aproveitamento de uma vulnerabilidade por uma ameaça.</td><td>Atacante utiliza uma falha de execução remota para executar código no servidor.</td></tr>
+<tr><td>Risco</td><td>Possibilidade de consequências negativas, considerada em função da <mark>probabilidade/possibilidade de ocorrência e do impacto</mark>.</td><td>A exploração de uma falha em um sistema crítico pode interromper um serviço público e expor dados.</td></tr>
+<tr><td>Controle de segurança</td><td>Medida destinada a <mark>modificar o risco</mark>: prevenir, detectar, responder ou recuperar.</td><td>MFA, segmentação de rede, cópias de segurança, monitoramento e aplicação de patches.</td></tr>
+<tr><td>Incidente de segurança</td><td>Ocorrência que efetivamente compromete ou ameaça comprometer a segurança da informação ou dos sistemas, conforme os <mark>critérios adotados pela organização</mark>.</td><td>Acesso não autorizado confirmado a uma conta administrativa.</td></tr>
+</tbody></table></div>
+
+<blockquote><b>Relação lógica simplificada:</b> uma ameaça pode explorar uma vulnerabilidade de um ativo. Se isso ocorrer, pode haver impacto. O <mark>risco expressa a avaliação dessa possibilidade e de suas consequências</mark>, considerando também os controles existentes.</blockquote>
+<div class="note ex"><b>Exemplo integrado</b><p>Um servidor de folha de pagamento (ativo) executa software com uma falha conhecida (vulnerabilidade). Um agente malicioso capaz e interessado em obter dados (fonte de ameaça) pode tentar explorar a falha (evento de ameaça). Se obtiver acesso, poderá alterar pagamentos ou expor dados (impacto). A probabilidade e a gravidade desse cenário, consideradas as proteções existentes, compõem o risco.</p></div>
+
+<h3>1.2. Distinções que costumam gerar confusão</h3>
+<div class="cards">
+<div class="card"><h4>Ameaça ≠ vulnerabilidade</h4><p>A ameaça representa o <mark>potencial de causar dano</mark>; a vulnerabilidade é a <mark>fragilidade</mark> que pode ser explorada ou acionada.</p></div>
+<div class="card"><h4>Vulnerabilidade ≠ risco</h4><p>Vulnerabilidade é uma <mark>condição</mark>; o risco depende também da ameaça, da exposição, dos controles, da probabilidade e do impacto.</p></div>
+<div class="card"><h4>Ameaça ≠ ataque</h4><p>Ameaça é o potencial; ataque é uma <mark>ação concreta ou tentativa</mark> de materializar esse potencial.</p></div>
+<div class="card"><h4>Evento ≠ incidente</h4><p>Uma tentativa bloqueada pode ser um evento de segurança sem configurar, segundo os critérios internos, um incidente com comprometimento.</p></div>
+<div class="card"><h4>Controle ≠ eliminação do risco</h4><p>Um firewall pode <mark>reduzir a exposição</mark>, mas não necessariamente elimina uma vulnerabilidade nem todos os caminhos de exploração.</p></div>
+<div class="card"><h4>Risco inerente × residual</h4><p><mark>Inerente:</mark> avaliado antes de considerar determinados controles. <mark>Residual:</mark> permanece após considerar os controles efetivamente existentes e sua eficácia. Terminologia e cálculo devem ser definidos pela organização.</p></div>
+</div>
+
+<figure>
+  <div class="ftitle">Combinação de condições: o caminho de exploração está aberto?</div>
+  <label class="sw"><input type="checkbox" id="c1" checked> Há ameaça capaz de explorar</label>
+  <label class="sw"><input type="checkbox" id="c2" checked> A vulnerabilidade se aplica ao ativo</label>
+  <label class="sw"><input type="checkbox" id="c3" checked> Há um caminho acessível para explorar (exposição)</label>
+  <label class="sw"><input type="checkbox" id="c4"> Há controles compensatórios eficazes</label>
+  <div class="res" id="gate" aria-live="polite"></div>
+  <figcaption>Modelo didático simplificado: ameaça <b>E</b> vulnerabilidade aplicável <b>E</b> exposição <b>E NÃO</b> controle eficaz. O risco real também exige avaliar probabilidade e impacto, e não é apenas "sim ou não".</figcaption>
+</figure>
+
+<div class="note warn"><b>Atenção</b><p>Não se deve afirmar que <mark>toda vulnerabilidade gera risco relevante em qualquer ambiente</mark>. Uma falha pode não ser aplicável a determinado ativo, pode não estar acessível por um caminho explorável ou pode ter seu risco reduzido por controles compensatórios. Isso <mark>não significa que deva ser ignorada</mark>: a análise e a justificativa precisam ser documentadas.</p></div>
+<div class="note ref"><b>Referência principal:</b> NIST SP 800-30 Rev. 1, <i>Guide for Conducting Risk Assessments</i>, especialmente a discussão sobre fontes de ameaça, eventos, vulnerabilidades, controles, probabilidade e impacto.</div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+<h2>2. Gestão de Ameaças e Vulnerabilidades (GAV)</h2>
+<h3>2.1. Conceito e finalidade</h3>
+<p>A GAV é o <mark>conjunto coordenado e contínuo</mark> de atividades pelas quais uma organização <mark>identifica, acompanha, analisa, classifica, prioriza e trata</mark> ameaças e vulnerabilidades relevantes para seus ativos e serviços.</p>
+<p>A finalidade é <mark>reduzir a exposição e o risco cibernético</mark>, direcionando recursos para os problemas que podem produzir maior dano. A gestão deve ser recorrente: novas vulnerabilidades são divulgadas, ameaças mudam de comportamento, ativos são adicionados ou retirados e controles podem perder eficácia.</p>
+<p>Não há uma única fórmula universal para GAV. A expressão descreve uma prática de gestão que pode ser organizada de diferentes maneiras. O NIST oferece orientações e controles que fundamentam suas etapas, especialmente nas publicações SP 800-30, SP 800-53 e SP 800-40.</p>
+<div class="note ex"><b>Exemplo</b><p>Uma autarquia mantém inventário de servidores, recebe alertas de vulnerabilidades, executa varreduras periódicas, verifica quais falhas afetam seus sistemas, avalia criticidade e exposição, corrige as falhas prioritárias e confirma se a correção funcionou. Esse ciclo constitui parte central de sua GAV.</p></div>
+
+<h3>2.2. Objetivos</h3>
+<ol>
+<li><b>Conhecer a superfície de exposição:</b> saber quais ativos existem, onde estão, quem é responsável por eles e quais serviços oferecem.</li>
+<li><b>Antecipar cenários de ameaça:</b> acompanhar agentes, técnicas, campanhas e eventos capazes de afetar a organização.</li>
+<li><b>Descobrir fragilidades:</b> localizar falhas técnicas, configurações inseguras e deficiências de processo.</li>
+<li><b>Avaliar o risco contextual:</b> relacionar a falha ou ameaça ao ativo, à exposição, aos controles e aos impactos possíveis.</li>
+<li><b>Priorizar o tratamento:</b> concentrar esforços nas situações mais urgentes e relevantes para a missão institucional.</li>
+<li><b>Reduzir a exposição:</b> corrigir, mitigar, isolar, restringir ou aceitar formalmente riscos dentro dos critérios de governança.</li>
+<li><b>Verificar a eficácia:</b> confirmar se a medida adotada realmente reduziu o problema.</li>
+<li><b>Aprender e melhorar:</b> usar incidentes, auditorias, testes e indicadores para aperfeiçoar o processo.</li>
+</ol>
+
+<h3>2.3. Ciclo de GAV</h3>
+<figure>
+  <div class="ftitle">As 8 etapas (toque em um número)</div>
+  <div class="cycle"><svg id="cyc" viewBox="0 0 300 300" aria-label="Ciclo de oito etapas da GAV"><circle class="ring" cx="150" cy="150" r="112"/><text x="150" y="146">Ciclo</text><text x="150" y="168">contínuo ↻</text></svg>
+  <div class="out" id="cycOut" aria-live="polite"></div></div>
+  <figcaption>Depois da etapa 8, o ciclo recomeça na etapa 1.</figcaption>
+</figure>
+<div class="tw"><table class="st" id="cycTable"><thead><tr><th>Etapa</th><th>O que se faz</th><th>Exemplo de saída</th></tr></thead><tbody>
+<tr><td>1. Conhecer o ambiente</td><td>Inventariar ativos, sistemas, versões, responsáveis, dependências e criticidade.</td><td>Inventário de servidores e aplicações.</td></tr>
+<tr><td>2. Obter informações</td><td>Consultar avisos de fabricantes, bases de vulnerabilidades, inteligência de ameaças, alertas e registros internos.</td><td>Alerta de falha que afeta determinada versão de um sistema.</td></tr>
+<tr><td>3. Identificar</td><td>Verificar quais ameaças e vulnerabilidades são pertinentes ao ambiente.</td><td>Relação de ativos afetados e cenários de ameaça.</td></tr>
+<tr><td>4. Classificar</td><td>Categorizar por tipo e avaliar severidade segundo critérios definidos.</td><td>Vulnerabilidade classificada como alta; ameaça classificada como externa e intencional.</td></tr>
+<tr><td>5. Priorizar</td><td>Ordenar o tratamento conforme risco, urgência, criticidade e viabilidade.</td><td>Correção emergencial do servidor exposto.</td></tr>
+<tr><td>6. Tratar</td><td>Corrigir, mitigar, evitar, transferir/compartilhar ou aceitar o risco, conforme a política aplicável.</td><td>Instalação de patch ou isolamento temporário.</td></tr>
+<tr><td>7. Verificar</td><td>Confirmar a aplicação da medida e reavaliar a exposição.</td><td>Nova varredura sem detecção da falha.</td></tr>
+<tr><td>8. Monitorar e revisar</td><td>Acompanhar mudanças e repetir o ciclo.</td><td>Painel de vulnerabilidades em aberto e prazos de tratamento.</td></tr>
+</tbody></table></div>
+<div class="note warn"><b>Ponto de atenção: três atividades diferentes</b>
+<p><b>Identificar</b> responde <mark>"o que existe?"</mark></p>
+<p><b>Classificar</b> responde <mark>"a que categoria pertence e qual sua severidade?"</mark></p>
+<p><b>Priorizar</b> responde <mark>"o que deve ser tratado primeiro, considerando o contexto e os recursos?"</mark></p></div>
+
+<h3>2.4. Escopo: gestão de vulnerabilidades e inteligência de ameaças</h3>
+<p>A GAV integra atividades relacionadas, <mark>mas não idênticas</mark>:</p>
+<div class="cards">
+<div class="card"><h4>Gestão de vulnerabilidades</h4><p>Concentra-se em descobrir, avaliar, priorizar e tratar fragilidades nos ativos.</p></div>
+<div class="card"><h4>Inteligência de ameaças (Threat Intelligence)</h4><p>Coleta e analisa informações sobre agentes, capacidades, intenções, técnicas, procedimentos, infraestrutura e campanhas de ameaça.</p></div>
+<div class="card"><h4>Gestão de riscos cibernéticos</h4><p>Perspectiva <mark>mais ampla</mark>: avalia efeitos sobre objetivos, serviços, informações e operações e orienta decisões de tratamento.</p></div>
+<div class="card"><h4>Gestão de incidentes</h4><p>Trata ocorrências de segurança que demandam análise, contenção, erradicação, recuperação e aprendizado.</p></div>
+</div>
+<figure>
+  <div class="ftitle">Como as quatro se conectam</div>
+  <div class="flow">
+    <div class="n"><b>Inteligência de ameaças</b><small>um grupo está explorando ativamente a falha</small></div><span class="ar">informa</span>
+    <div class="n"><b>Gestão de vulnera&shy;bilidades</b><small>quais ativos são afetados?</small></div><span class="ar">alimenta</span>
+    <div class="n"><b>Gestão de riscos</b><small>qual a consequência e a urgência?</small></div><span class="ar">se houver comprome&shy;timento</span>
+    <div class="n" style="border-color:var(--crit)"><b>Gestão de incidentes</b><small>entra em ação</small></div>
+  </div>
+</figure>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+<h2>3. Identificação, classificação e priorização de ameaças</h2>
+<h3>3.1. Identificação de ameaças</h3>
+<p><b>Identificar ameaças</b> é <mark>reconhecer e descrever</mark> fontes, agentes, circunstâncias e eventos capazes de afetar ativos, sistemas, informações ou serviços.</p>
+<p>A identificação deve considerar ameaças <mark>intencionais e não intencionais, internas e externas, humanas, tecnológicas e ambientais</mark>.</p>
+<h4>Fontes e exemplos de ameaças</h4>
+<div class="tw"><table class="st"><thead><tr><th>Grupo</th><th>Descrição</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td>Criminosos externos</td><td>Agentes que buscam lucro, extorsão, fraude ou acesso indevido.</td><td>Grupo que distribui ransomware.</td></tr>
+<tr><td>Atores patrocinados por Estados</td><td>Agentes com objetivos de espionagem, sabotagem ou influência.</td><td>Operação direcionada a órgãos públicos.</td></tr>
+<tr><td>Insiders</td><td>Pessoas com <mark>acesso legítimo</mark> que agem maliciosamente ou de modo negligente.</td><td>Empregado que copia dados sigilosos sem autorização.</td></tr>
+<tr><td>Hacktivistas</td><td>Grupos motivados por causas políticas ou ideológicas.</td><td>Ataque de negação de serviço contra portal institucional.</td></tr>
+<tr><td>Erro humano</td><td>Ação acidental que cria exposição ou indisponibilidade.</td><td>Envio de planilha sigilosa ao destinatário errado.</td></tr>
+<tr><td>Falha de fornecedor</td><td>Problema em serviço, software ou infraestrutura de terceiro.</td><td>Indisponibilidade do provedor de nuvem.</td></tr>
+<tr><td>Eventos físicos e ambientais</td><td>Eventos que afetam instalações, energia ou conectividade.</td><td>Incêndio, inundação ou queda prolongada de energia.</td></tr>
+</tbody></table></div>
+<div class="note trap"><b>Fonte não é evento</b><p>"Criminoso externo" é uma <mark>fonte</mark>; "tentativa de acesso não autorizado" é um <mark>evento</mark>. "Incêndio" pode ser uma circunstância ou evento de ameaça; a causa específica e o cenário precisam ser descritos conforme a análise.</p></div>
+<h4>Métodos e fontes de identificação</h4>
+<ul>
+<li>análise de incidentes anteriores e registros de segurança;</li>
+<li>monitoramento de alertas de fabricantes e órgãos especializados;</li>
+<li>inteligência de ameaças e acompanhamento de campanhas;</li>
+<li>análise de processos, arquitetura, dependências e fornecedores;</li>
+<li>entrevistas com responsáveis por sistemas e processos;</li>
+<li>exercícios de cenários e análise de riscos;</li>
+<li>monitoramento de tráfego, logs e comportamentos anômalos.</li>
+</ul>
+<div class="note ex"><b>Exemplo</b><p>A equipe de segurança observa alertas públicos sobre campanhas de phishing que imitam serviços governamentais. Consulta registros internos, identifica setores que recebem mensagens semelhantes e registra o phishing como ameaça relevante ao processo de autenticação.</p></div>
+
+<h3>3.2. Classificação de ameaças</h3>
+<p><b>Classificar ameaças</b> é <mark>agrupá-las segundo características úteis</mark> para análise, comunicação e resposta. <mark>Não existe uma taxonomia única obrigatória</mark>; a classificação deve ser coerente com o contexto e a metodologia adotada.</p>
+<div class="tw"><table class="st"><thead><tr><th>Critério</th><th>Categorias ilustrativas</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td>Origem</td><td>Interna ou externa</td><td>Colaborador versus atacante pela internet.</td></tr>
+<tr><td>Intenção</td><td>Maliciosa, acidental ou natural</td><td>Fraude deliberada versus erro de configuração.</td></tr>
+<tr><td>Natureza</td><td>Humana, tecnológica, física ou ambiental</td><td>Engenharia social, falha de hardware, inundação.</td></tr>
+<tr><td>Objetivo</td><td>Financeiro, espionagem, sabotagem, ativismo</td><td>Extorsão por ransomware.</td></tr>
+<tr><td>Alvo</td><td>Pessoas, identidades, aplicações, redes, dados, infraestrutura</td><td>Campanha contra contas administrativas.</td></tr>
+<tr><td>Técnica</td><td>Phishing, exploração de falhas, força bruta, negação de serviço</td><td>Tentativa de adivinhar senhas.</td></tr>
+</tbody></table></div>
+<div class="note ex"><b>Uma ameaça, várias categorias</b><p>Um ataque de ransomware pode ser, ao mesmo tempo, <mark>externo</mark>, <mark>intencional</mark>, <mark>humano</mark>, motivado financeiramente e direcionado a servidores de arquivos.</p></div>
+<div class="note trap"><b>Não confundir</b><p>Classificação de <mark>ameaça</mark> descreve o tipo e as características do perigo ou evento. Classificação de <mark>vulnerabilidade</mark> descreve a natureza e a gravidade de uma fraqueza técnica ou organizacional.</p></div>
+
+<h3>3.3. Priorização de ameaças</h3>
+<p><b>Priorizar ameaças</b> é estabelecer a <mark>ordem de atenção e resposta</mark> entre as ameaças identificadas, considerando sua relevância para os ativos e objetivos da organização. Critérios que podem ser combinados:</p>
+<div class="cards">
+<div class="card"><h4>Probabilidade ou plausibilidade</h4><p>Quão provável é a ocorrência no horizonte temporal definido.</p></div>
+<div class="card"><h4>Intenção ★</h4><p>Existência de motivação para atingir determinado alvo.</p></div>
+<div class="card"><h4>Capacidade ★</h4><p>Recursos, conhecimentos e meios disponíveis ao agente.</p></div>
+<div class="card"><h4>Direcionamento ★</h4><p>Evidências de que a organização ou setor é alvo.</p></div>
+<div class="card"><h4>Atividade observada</h4><p>Campanhas em andamento, tentativas detectadas ou exploração conhecida.</p></div>
+<div class="card"><h4>Exposição</h4><p>Possibilidade de a ameaça alcançar o ativo.</p></div>
+<div class="card"><h4>Impacto</h4><p>Consequências operacionais, financeiras, legais, reputacionais e sobre pessoas.</p></div>
+<div class="card"><h4>Controles existentes</h4><p>Capacidade de prevenir, detectar, limitar e recuperar-se do evento.</p></div>
+</div>
+<p>★ O NIST SP 800-30 Rev. 1 destaca, para <mark>ameaças adversariais</mark>, fatores como <mark>intenção, capacidade e direcionamento</mark>, além de considerar a probabilidade do evento e seus impactos.</p>
+<figure>
+  <div class="ftitle">Duas ameaças, qual vem primeiro?</div>
+  <div class="cards" style="margin:0">
+    <div class="card" style="border-top-color:var(--med)"><h4>Ameaça 1</h4><p>Phishing genérico</p><p>✗ sem evidência de direcionamento</p><p>✓ mitigada por filtros e MFA</p></div>
+    <div class="card" style="border-top-color:var(--crit)"><h4>Ameaça 2: prioridade maior</h4><p>✓ exploração ativa</p><p>✓ tecnologia exposta usada pela instituição</p><p>✓ serviço crítico, impacto potencial elevado</p></div>
+  </div>
+  <figcaption>Ambas são relevantes. A segunda pode receber prioridade maior por combinar atividade observada, exposição e impacto.</figcaption>
+</figure>
+<div class="note warn"><b>Atenção</b><p><mark>Não se deve priorizar apenas pela frequência histórica.</mark> Uma ameaça rara pode merecer prioridade elevada quando seu impacto potencial é catastrófico ou quando há evidência de exploração direcionada.</p></div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+<h2>4. Identificação, classificação e priorização de vulnerabilidades</h2>
+<h3>4.1. Identificação de vulnerabilidades</h3>
+<p><b>Identificar vulnerabilidades</b> é <mark>localizar e confirmar</mark> fragilidades que possam ser exploradas por uma ameaça ou que possam contribuir para um evento adverso. Podem estar em software, firmware, hardware, configurações, arquitetura, processos, pessoas e controles.</p>
+<h4>Tipos comuns</h4>
+<div class="tw"><table class="st"><thead><tr><th>Tipo</th><th>Descrição</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td>Software</td><td>Erro de implementação ou projeto que permite comportamento inseguro.</td><td>Falha de execução remota em uma aplicação.</td></tr>
+<tr><td>Configuração</td><td>Parâmetro configurado de maneira insegura.</td><td>Serviço administrativo acessível à internet.</td></tr>
+<tr><td>Identidade e acesso</td><td>Deficiência em autenticação, autorização ou gestão de credenciais.</td><td>Conta privilegiada sem MFA.</td></tr>
+<tr><td>Rede</td><td>Fragilidade de segmentação, filtragem ou exposição.</td><td>Rede de usuários conectada diretamente à rede de servidores críticos.</td></tr>
+<tr><td>Sistema operacional</td><td>Falha ou configuração insegura no sistema.</td><td>Sistema operacional sem atualizações de segurança.</td></tr>
+<tr><td>Processo e governança</td><td>Ausência ou insuficiência de procedimento e controle.</td><td>Contas de ex-colaboradores não desativadas.</td></tr>
+<tr><td>Física</td><td>Deficiência de proteção física.</td><td>Sala de equipamentos sem controle de acesso.</td></tr>
+</tbody></table></div>
+<h4>Técnicas de identificação</h4>
+<ol>
+<li><b>Varredura automatizada de vulnerabilidades:</b> ferramentas examinam ativos em busca de versões vulneráveis, configurações inadequadas e falhas conhecidas.</li>
+<li><b>Análise de configuração:</b> compara parâmetros reais com padrões de segurança.</li>
+<li><b>Testes de penetração (pentest):</b> simula ataques <mark>autorizados</mark> para avaliar se fragilidades podem ser exploradas e quais impactos seriam possíveis.</li>
+<li><b>Análise de código:</b> procura defeitos de segurança no código-fonte ou em componentes.</li>
+<li><b>Auditoria e avaliação de controles:</b> examina procedimentos, permissões, registros e práticas organizacionais.</li>
+<li><b>Inventário e gestão de versões:</b> relaciona software instalado, versões e componentes utilizados.</li>
+<li><b>Monitoramento de avisos e bases públicas:</b> identifica falhas divulgadas que podem afetar os ativos.</li>
+</ol>
+<div class="note ex"><b>Exemplo: confirmar antes de concluir</b><p>Uma varredura identifica que um servidor executa uma versão de software com vulnerabilidade conhecida. A equipe confirma a versão, verifica se o componente está habilitado e se o servidor está exposto. A confirmação evita tratar como vulnerável um ativo que apenas apresenta uma identificação imprecisa da ferramenta.</p></div>
+
+<h4>Conceitos associados: CVE, CVSS e CWE</h4>
+<figure>
+  <div class="ftitle">Do tipo de fraqueza até o risco</div>
+  <div class="flow">
+    <div class="n"><b>CWE</b><small><b>categoriza</b> a classe de fraqueza (ex.: validação inadequada de entrada)</small></div><span class="ar">origina</span>
+    <div class="n"><b>CVE</b><small><b>identifica</b> uma falha específica divulgada (CVE-AAAA-NNNN)</small></div><span class="ar">recebe</span>
+    <div class="n"><b>CVSS</b><small><b>pontua</b> a severidade técnica</small></div><span class="ar">+ contexto</span>
+    <div class="n" style="border-color:var(--crit)"><b>Risco</b><small>probabilidade, impacto e controles</small></div>
+  </div>
+</figure>
+<ul>
+<li><b>CVE (Common Vulnerabilities and Exposures):</b> identificador padronizado atribuído a uma vulnerabilidade divulgada. Exemplo: <code>CVE-AAAA-NNNN</code>. Ajuda a referenciar uma falha específica; <mark>não é, por si só, uma nota de gravidade</mark>.</li>
+<li><b>CVSS (Common Vulnerability Scoring System):</b> sistema de pontuação da severidade técnica. Considera métricas que descrevem características da falha e, em versões recentes, também aspectos adicionais. Uma pontuação CVSS <mark>não equivale automaticamente ao risco</mark> da organização.</li>
+<li><b>CWE (Common Weakness Enumeration):</b> catálogo de <mark>tipos de fraquezas</mark> de software e hardware. Enquanto CVE identifica vulnerabilidades específicas divulgadas, CWE descreve classes de fraquezas.</li>
+</ul>
+<div class="note trap"><b>Pegadinha clássica</b><p>CVE, CVSS e CWE <mark>não são sinônimos</mark>. CVE identifica uma vulnerabilidade; CVSS pontua sua severidade; CWE categoriza a fraqueza subjacente.</p></div>
+
+<h3>4.2. Classificação de vulnerabilidades</h3>
+<p>Classificar vulnerabilidades é organizá-las em categorias e atribuir-lhes um nível de severidade segundo critérios definidos.</p>
+<h4>A. Por natureza</h4>
+<ul><li>vulnerabilidade de software;</li><li>de configuração;</li><li>de identidade e acesso;</li><li>de rede;</li><li>física;</li><li>de processo ou governança.</li></ul>
+<h4>B. Por severidade técnica</h4>
+<p>É comum utilizar escalas como:</p>
+<div class="tw"><table class="st"><thead><tr><th>Nível ilustrativo</th><th>Significado geral</th></tr></thead><tbody>
+<tr><td style="color:var(--crit)">Crítica</td><td>Pode permitir comprometimento muito grave, frequentemente com exploração relativamente facilitada ou impacto técnico extremo.</td></tr>
+<tr><td style="color:var(--high)">Alta</td><td>Pode produzir comprometimento relevante, como acesso indevido, execução de código ou exposição significativa.</td></tr>
+<tr><td style="color:var(--med)">Média</td><td>Possui impacto ou condições de exploração mais limitados.</td></tr>
+<tr><td style="color:var(--low)">Baixa</td><td>Impacto técnico reduzido ou exploração condicionada a circunstâncias específicas.</td></tr>
+<tr><td style="color:var(--info)">Informativa</td><td>Achado que merece registro ou análise, mas não representa necessariamente uma vulnerabilidade explorável.</td></tr>
+</tbody></table></div>
+<p>Essas descrições são didáticas. Os critérios exatos dependem da metodologia e da ferramenta utilizadas.</p>
+
+<h4>C. CVSS: severidade não é risco contextual</h4>
+<figure>
+  <div class="ftitle">Escala CVSS v3.1 (arraste)</div>
+  <div class="scale" aria-hidden="true">
+    <div style="width:4%"></div>
+    <div style="width:39%;background:var(--low-soft)">Baixa 0,1–3,9</div>
+    <div style="width:30%;background:var(--med-soft)">Média 4,0–6,9</div>
+    <div style="width:20%;background:var(--high-soft)">Alta 7,0–8,9</div>
+    <div style="width:11%;background:var(--crit-soft)">Crít.</div>
+  </div>
+  <input type="range" id="cvss" min="0" max="10" step="0.1" value="9.8" aria-label="Pontuação CVSS">
+  <div class="res" id="cvssOut" aria-live="polite"></div>
+</figure>
+<div class="tw"><table><thead><tr><th>Pontuação</th><th>Severidade</th></tr></thead><tbody><tr><td>0,0</td><td>Nenhuma</td></tr><tr><td>0,1 a 3,9</td><td>Baixa</td></tr><tr><td>4,0 a 6,9</td><td>Média</td></tr><tr><td>7,0 a 8,9</td><td>Alta</td></tr><tr><td>9,0 a 10,0</td><td>Crítica</td></tr></tbody></table></div>
+<p>A pontuação deve ser interpretada conforme a versão do CVSS e o vetor de métricas utilizado. O CVSS v4.0 possui estrutura e nomenclatura próprias; portanto, <mark>não se deve misturar automaticamente escalas e métricas de versões diferentes</mark>.</p>
+<div class="note ex"><b>Exemplo</b><p>Uma falha recebe CVSS 9,8: severidade técnica crítica. Se o componente não estiver instalado nem for utilizado, a prioridade operacional naquele ambiente pode ser baixa ou inexistente. Em sentido inverso, uma falha de pontuação inferior em um sistema essencial, amplamente exposto e sem controles compensatórios pode merecer tratamento urgente.</p></div>
+<div class="note warn"><b>Ponto de atenção</b><p>CVSS mede a severidade da vulnerabilidade conforme suas métricas; o <mark>risco organizacional depende também do contexto, da probabilidade, do impacto e dos controles</mark>.</p></div>
+
+<h3>4.3. Priorização de vulnerabilidades</h3>
+<p><b>Priorizar vulnerabilidades</b> é ordenar quais fragilidades devem ser corrigidas ou mitigadas primeiro, considerando a <mark>exposição real e o risco</mark> para a organização. Uma priorização madura <mark>não utiliza somente o CVSS</mark>. Deve combinar, conforme a disponibilidade e confiabilidade das informações:</p>
+<ol>
+<li><b>Severidade técnica:</b> pontuação CVSS e características da falha.</li>
+<li><b>Exploração conhecida:</b> exploração ativa ou evidências confiáveis de uso por agentes maliciosos.</li>
+<li><b>Disponibilidade de exploit:</b> código ou ferramenta que facilite a exploração. A mera existência de um exploit <mark>não prova que a organização esteja sendo atacada</mark>.</li>
+<li><b>Exposição do ativo:</b> acessibilidade pela internet, redes internas, VPN ou outros caminhos.</li>
+<li><b>Criticidade do ativo:</b> importância do sistema para a missão e continuidade do serviço.</li>
+<li><b>Sensibilidade dos dados:</b> natureza e volume das informações processadas.</li>
+<li><b>Impacto potencial:</b> consequências da exploração.</li>
+<li><b>Controles compensatórios:</b> segmentação, filtragem, monitoramento, restrição de acesso e outras barreiras.</li>
+<li><b>Viabilidade e prazo de correção:</b> existência de patch, dependências, risco de indisponibilidade e janela de manutenção.</li>
+<li><b>Obrigações externas:</b> requisitos legais, regulatórios, contratuais ou determinações aplicáveis.</li>
+</ol>
+
+<figure>
+  <div class="ftitle">Árvore de decisão: monte um cenário</div>
+  <div class="tools">Exemplos do material:
+    <button data-p="11110">A</button><button data-p="00000">B</button><button data-p="11010">C</button><button data-p="10001">D</button>
+  </div>
+  <label class="sw"><input type="checkbox" id="d0" checked> Aplicável: o componente vulnerável está no ambiente</label>
+  <label class="sw"><input type="checkbox" id="d1" checked> Há exploração ativa ou conhecida</label>
+  <label class="sw"><input type="checkbox" id="d2" checked> Ativo exposto à internet</label>
+  <label class="sw"><input type="checkbox" id="d3" checked> Ativo crítico para o serviço</label>
+  <label class="sw"><input type="checkbox" id="d4"> Controles compensatórios eficazes</label>
+  <div class="tree" style="margin-top:12px">
+    <div class="q"><div id="n0">1. Aplica-se ao ativo?</div><div class="exit" id="x0">Não → registrar a verificação</div></div>
+    <div class="down">↓ sim</div>
+    <div class="q"><div id="n1">2. Explorada + exposta + crítico?</div><div class="exit" id="x1">Sim → emergencial</div></div>
+    <div class="down">↓ não</div>
+    <div class="q"><div id="n2">3. Explorada, (exposta ou crítico) e sem controle eficaz?</div><div class="exit" id="x2">Sim → prioridade alta</div></div>
+    <div class="down">↓ não</div>
+    <div class="q"><div id="n3">4. Sem exploração, sem internet, não crítico e controlada?</div><div class="exit" id="x3">Sim → programado</div></div>
+    <div class="down">↓ não</div>
+    <div class="q"><div class="exit" id="x4" style="grid-column:1/-1">Caso intermediário → analisar e definir prazo conforme a política</div></div>
+  </div>
+  <div class="res" id="dec" aria-live="polite"></div>
+  <figcaption><b>Atenção:</b> estas regras foram montadas para estudo, a partir dos exemplos A a D. Não são uma norma nem uma fórmula oficial; a decisão real depende da avaliação documentada do ambiente.</figcaption>
+</figure>
+
+<h4>Exemplo comparativo</h4>
+<div class="tw"><table class="st"><thead><tr><th>Vulnerabilidade</th><th>Contexto</th><th>Decisão ilustrativa</th></tr></thead><tbody>
+<tr><td>A: CVSS 9,8</td><td>Servidor exposto à internet, falha com exploração ativa, serviço crítico.</td><td><mark>Prioridade emergencial.</mark></td></tr>
+<tr><td>B: CVSS 9,8</td><td>Software não instalado no ambiente.</td><td>Não aplicável ao ativo; registrar a verificação.</td></tr>
+<tr><td>C: CVSS 6,5</td><td>Sistema interno essencial, exploração conhecida, sem segmentação adequada.</td><td>Pode ter prioridade superior à de falhas tecnicamente mais graves, mas sem exposição ou aplicabilidade.</td></tr>
+<tr><td>D: CVSS 4,5</td><td>Estação isolada, dados pouco sensíveis, controles eficazes.</td><td>Tratamento programado, conforme política.</td></tr>
+</tbody></table></div>
+<p>Os resultados são ilustrativos: a decisão real depende da avaliação documentada do ambiente.</p>
+
+<h4>KEV da CISA</h4>
+<p>O catálogo <b>Known Exploited Vulnerabilities (KEV)</b> da CISA reúne vulnerabilidades para as quais há <mark>evidência de exploração no mundo real</mark>. É uma fonte importante para priorização, pois ajuda a distinguir falhas apenas conhecidas de falhas cuja exploração já foi observada.</p>
+<ul>
+<li>Estar no KEV é um <mark>forte sinal de prioridade</mark> para avaliação e tratamento.</li>
+<li>Não estar no KEV <mark>não significa que a vulnerabilidade seja segura</mark> ou impossível de explorar.</li>
+<li>A presença no catálogo não substitui a verificação de aplicabilidade e exposição do ativo.</li>
+<li>A CISA estabelece obrigações específicas para órgãos federais civis dos Estados Unidos; tais prazos <mark>não devem ser tratados automaticamente como prazos legais brasileiros</mark>.</li>
+</ul>
+<div class="note ex"><b>Exemplo</b><p>Uma vulnerabilidade consta no KEV e afeta um produto utilizado pela organização. A equipe verifica as versões instaladas, identifica os ativos afetados e prioriza a correção conforme a exposição, a criticidade e as regras internas ou obrigações aplicáveis.</p></div>
+
+<h3>4.4. Priorização de ameaças × de vulnerabilidades</h3>
+<div class="tw"><table class="st"><thead><tr><th>Aspecto</th><th>Priorização de ameaças</th><th>Priorização de vulnerabilidades</th></tr></thead><tbody>
+<tr><td>Objeto principal</td><td>Fontes, agentes e eventos capazes de causar dano.</td><td>Fragilidades em ativos, sistemas e processos.</td></tr>
+<tr><td>Pergunta central</td><td><mark>Qual cenário de ameaça exige maior atenção?</mark></td><td><mark>Qual fragilidade deve ser corrigida primeiro?</mark></td></tr>
+<tr><td>Indicadores típicos</td><td>Intenção, capacidade, direcionamento, atividade e impacto.</td><td>CVSS, exploração conhecida, exposição, criticidade e impacto.</td></tr>
+<tr><td>Exemplo</td><td>Campanha ativa contra órgãos públicos.</td><td>Falha explorada ativamente em servidor exposto.</td></tr>
+</tbody></table></div>
+<figure>
+  <div class="ftitle">As duas análises se alimentam</div>
+  <div class="flow">
+    <div class="n"><b>Ameaça ativa</b><small>pode elevar a prioridade de uma vulnerabilidade</small></div>
+    <span class="ar" style="font-size:1.6rem">⇄</span>
+    <div class="n"><b>Vulnerabilidade muito exposta</b><small>pode aumentar a relevância de um cenário de ameaça</small></div>
+  </div>
+</figure>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+<h2>5. Gestão de atualizações e correções de segurança</h2>
+<h3>5.1. Conceitos fundamentais</h3>
+<p><b>Gestão de atualizações</b> é o processo organizado de <mark>identificar, avaliar, obter, testar, distribuir, instalar e verificar</mark> atualizações de software, firmware e, conforme o escopo, componentes de sistemas e infraestrutura.</p>
+<p>Seu objetivo <mark>não se limita à segurança</mark>: atualizações também podem corrigir defeitos funcionais, melhorar desempenho, adicionar recursos, manter compatibilidade e corrigir problemas de estabilidade.</p>
+<p><b>Gestão de correções de segurança</b> é a parte do processo voltada a corrigir falhas que afetam a segurança. Pode envolver patches, atualizações de versão, mudanças de configuração, desativação de componentes vulneráveis ou outras medidas de mitigação.</p>
+<div class="note"><b>NIST SP 800-40 Rev. 4</b><p>Define o gerenciamento corporativo de patches como o processo de <mark>identificar, priorizar, adquirir, instalar e verificar</mark> a instalação de patches, atualizações e upgrades em toda a organização. A publicação trata o patching como <mark>manutenção preventiva</mark> da tecnologia.</p></div>
+
+<h3>5.2. Atualização, patch, hotfix, upgrade e firmware</h3>
+<p>Os termos podem variar entre fabricantes, mas as distinções gerais são:</p>
+<div class="tw"><table class="st"><thead><tr><th>Termo</th><th>Significado</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td>Atualização (update)</td><td>Alteração disponibilizada para software ou sistema; pode corrigir falhas, melhorar recursos ou estabilidade.</td><td>Atualização mensal de um navegador.</td></tr>
+<tr><td>Patch</td><td>Correção aplicada a um software ou componente, frequentemente destinada a reparar uma falha específica.</td><td>Patch que corrige uma vulnerabilidade de execução remota.</td></tr>
+<tr><td>Correção de segurança</td><td>Medida que elimina ou reduz uma falha de segurança. Pode ser um patch, atualização, mudança de configuração ou outra intervenção.</td><td>Atualização que corrige falha de autenticação.</td></tr>
+<tr><td>Hotfix</td><td>Correção para problema específico, geralmente <mark>urgente e fora do ciclo regular</mark>. O uso do termo varia por fornecedor.</td><td>Correção emergencial para falha explorada ativamente.</td></tr>
+<tr><td>Upgrade</td><td>Mudança para uma <mark>versão principal ou geração mais recente</mark>, normalmente com alterações mais amplas.</td><td>Migração de uma versão principal de sistema operacional para outra.</td></tr>
+<tr><td>Firmware</td><td>Software de baixo nível que controla o funcionamento de hardware.</td><td>Firmware de roteador ou equipamento de rede.</td></tr>
+</tbody></table></div>
+<div class="note warn"><b>Atenção</b><p>Patch não é necessariamente sinônimo de atualização completa; hotfix não é necessariamente sinônimo de qualquer patch urgente; upgrade costuma representar mudança de versão mais ampla, mas a nomenclatura comercial não é uniforme.</p></div>
+
+<h3>5.3. Por que a gestão de atualizações é necessária?</h3>
+<p>A ausência de atualização pode <mark>manter vulnerabilidades conhecidas abertas</mark>, permitindo que atacantes utilizem técnicas e ferramentas já disponíveis. Além disso, sistemas desatualizados podem deixar de receber suporte do fabricante, gerar incompatibilidades e dificultar a recuperação de incidentes.</p>
+<div class="note ex"><b>Exemplo</b><p>Um servidor permanece por meses sem receber uma correção. Uma vulnerabilidade é divulgada e passa a ser explorada. Como a organização não possui inventário confiável nem processo de atualização, demora a identificar os servidores afetados.</p></div>
+<p>A gestão deve ser <mark>contínua, planejada e proporcional ao risco</mark>. Atualizar sem controle também pode causar indisponibilidade ou incompatibilidade; por isso, o processo deve combinar urgência com testes e mecanismos de reversão adequados.</p>
+
+<h3>5.4. Ciclo de gestão de atualizações e correções</h3>
+<ol class="tl">
+<li><b>Inventariar</b>Identificar sistemas, versões, dependências, responsáveis e criticidade.<em>Ex.: saber quais servidores executam determinada versão do sistema operacional.</em></li>
+<li><b>Monitorar</b>Receber avisos de fabricantes, fornecedores e fontes confiáveis.<em>Ex.: receber alerta sobre falha crítica em servidor web.</em></li>
+<li><b>Avaliar aplicabilidade</b>Verificar se o produto, versão, configuração e componente são afetados.<em>Ex.: confirmar se a funcionalidade vulnerável está habilitada.</em></li>
+<li><b>Priorizar</b>Considerar severidade, exploração, exposição e impacto.<em>Ex.: tratar primeiro servidor crítico exposto e vulnerável.</em></li>
+<li><b>Planejar</b>Definir responsáveis, janela, dependências, comunicação e contingência.<em>Ex.: programar manutenção fora do horário de pico.</em></li>
+<li><b>Testar</b>Avaliar eficácia da correção e possíveis efeitos colaterais em ambiente controlado, quando viável.<em>Ex.: testar atualização em ambiente de homologação.</em></li>
+<li><b>Implantar</b>Instalar a correção nos ativos abrangidos.<em>Ex.: distribuir patch por ferramenta centralizada.</em></li>
+<li><b>Verificar</b>Confirmar versão, instalação, funcionamento e eliminação da falha.<em>Ex.: nova varredura e validação do serviço.</em></li>
+<li><b>Registrar e revisar</b>Documentar evidências, exceções, falhas e lições aprendidas.<em>Ex.: atualizar inventário e relatório de conformidade.</em></li>
+</ol>
+<div class="note warn"><b>Importante</b><p>O processo <mark>não termina quando o instalador informa "concluído"</mark>. É necessário verificar se a atualização foi efetivamente aplicada, se o componente vulnerável deixou de estar presente e se o serviço continua funcionando adequadamente.</p></div>
+
+<h3>5.5. Testes, homologação e reversão</h3>
+<p>Antes da implantação ampla, avaliar os riscos da própria atualização:</p>
+<ul>
+<li>compatibilidade com aplicações e integrações;</li>
+<li>impacto no desempenho e na disponibilidade;</li>
+<li>dependências de versão;</li>
+<li>necessidade de reinicialização;</li>
+<li>possibilidade de falha ou interrupção;</li>
+<li>existência de cópia de segurança e plano de recuperação;</li>
+<li>procedimento de reversão (<i>rollback</i>), quando tecnicamente possível.</li>
+</ul>
+<div class="note ex"><b>Exemplo</b><p>Uma atualização de sistema operacional corrige uma falha crítica, mas pode afetar um driver utilizado por aplicação essencial. A equipe testa em ambiente representativo, confirma a compatibilidade e define uma estratégia de contingência antes de implantar em produção.</p></div>
+<div class="note trap"><b>Pegadinha</b><p><mark>Testar não significa adiar indefinidamente a correção.</mark> Com exploração ativa e risco elevado, pode ser necessário adotar processo emergencial, testes proporcionais e controles temporários, sem abandonar a verificação e a documentação.</p></div>
+
+<h3>5.6. Quando não há correção disponível</h3>
+<figure>
+  <div class="ftitle">Fluxo de decisão para a correção</div>
+  <div class="flow"><div class="n"><b>Há correção disponível?</b></div></div>
+  <div class="cards">
+    <div class="card" style="border-top-color:var(--low)"><h4>Sim, rotina</h4><p>Testar em homologação → planejar janela e reversão → implantar → verificar → registrar.</p></div>
+    <div class="card" style="border-top-color:var(--crit)"><h4>Sim, com exploração ativa e risco elevado</h4><p>Processo emergencial → testes proporcionais → controles temporários → implantar → <b>verificar e documentar</b>.</p></div>
+    <div class="card" style="border-top-color:var(--high)"><h4>Não</h4><p>Medidas compensatórias → monitorar → manter a correção definitiva como <b>pendência acompanhada</b>.</p></div>
+  </div>
+</figure>
+<p>Nem toda vulnerabilidade possui patch imediato. Nesses casos, podem ser adotadas <mark>medidas compensatórias ou mitigadoras</mark>:</p>
+<ul>
+<li>desabilitar a funcionalidade vulnerável;</li>
+<li>restringir acesso ao componente;</li>
+<li>retirar temporariamente o ativo da internet;</li>
+<li>aplicar regras de firewall ou segmentação;</li>
+<li>limitar privilégios;</li>
+<li>aumentar monitoramento e detecção;</li>
+<li>substituir o componente;</li>
+<li>suspender temporariamente o serviço, quando necessário.</li>
+</ul>
+<p>Essas medidas podem reduzir o risco, mas <mark>não são necessariamente equivalentes à correção definitiva</mark>.</p>
+<div class="note ex"><b>Exemplo</b><p>O fabricante ainda não disponibilizou patch para uma falha em um serviço de administração remota. A organização restringe o acesso à rede de administração, permite conexões apenas por bastion host e monitora tentativas de acesso, mantendo a correção definitiva como pendência acompanhada.</p></div>
+<h4>Distinção essencial</h4>
+<div class="cards">
+<div class="card"><h4>Correção</h4><p><mark>Elimina ou repara</mark> a falha.</p></div>
+<div class="card"><h4>Mitigação</h4><p><mark>Reduz</mark> a probabilidade de exploração ou o impacto.</p></div>
+<div class="card"><h4>Contorno (workaround)</h4><p>Alternativa <mark>temporária</mark> para evitar o problema ou manter o serviço funcionando.</p></div>
+<div class="card"><h4>Aceitação de risco</h4><p><mark>Decisão formal</mark> de manter o risco, dentro da autoridade e dos critérios de governança. Não significa que a vulnerabilidade foi corrigida.</p></div>
+</div>
+
+<h3>5.7. Prazos e níveis de serviço</h3>
+<p><mark>Não existe um prazo universal</mark> aplicável a toda atualização de segurança. A organização deve estabelecer prazos conforme criticidade, exposição, exploração conhecida, impacto, requisitos legais e capacidade operacional. Uma política pode, por exemplo, prever:</p>
+<ul>
+<li>correções emergenciais para falhas críticas com exploração ativa;</li>
+<li>prazos menores para ativos expostos à internet;</li>
+<li>prazos diferenciados para sistemas internos de menor criticidade;</li>
+<li>tratamento formal de exceções e riscos aceitos.</li>
+</ul>
+<p>Os prazos precisam ser definidos pela política institucional e por normas ou obrigações aplicáveis. Não se deve apresentar uma tabela genérica como se fosse determinação legal universal.</p>
+<div class="note ex"><b>Exemplo</b><p>Uma organização estabelece prazo interno de 48 horas para <b>avaliar</b> uma vulnerabilidade crítica com exploração ativa e prazo de correção compatível com o risco. É uma <mark>regra interna hipotética</mark>, não um prazo universal do NIST.</p></div>
+
+<h3>5.8. Indicadores de gestão</h3>
+<p>Indicadores ajudam a avaliar se o processo está funcionando. Exemplos:</p>
+<div class="tw"><table class="st"><thead><tr><th>Indicador</th><th>O que mede</th></tr></thead><tbody>
+<tr><td>Percentual de ativos inventariados</td><td>Cobertura e qualidade do inventário.</td></tr>
+<tr><td>Vulnerabilidades críticas em aberto</td><td>Volume de falhas de maior severidade ainda não tratadas.</td></tr>
+<tr><td>Tempo médio para corrigir (MTTR)</td><td>Tempo médio entre identificação/registro e correção, conforme definição adotada.</td></tr>
+<tr><td>Percentual de correções dentro do prazo</td><td>Cumprimento dos níveis de serviço internos.</td></tr>
+<tr><td>Taxa de sucesso das implantações</td><td>Proporção de atualizações implantadas sem falha relevante.</td></tr>
+<tr><td>Ativos sem suporte</td><td>Quantidade de ativos que não recebem mais correções do fabricante.</td></tr>
+<tr><td>Reincidência de vulnerabilidades</td><td>Reaparecimento de falhas ou padrões de configuração insegura.</td></tr>
+</tbody></table></div>
+<div class="note warn"><b>Cuidado com o MTTR</b><p>A sigla pode significar <i>Mean Time to Repair</i>, <i>Resolve</i> ou <i>Remediate</i>. A organização deve <mark>definir claramente o evento inicial, o evento final</mark> e o tratamento de pausas e exceções.</p></div>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+<h2>6. Integração dos temas: exemplo completo</h2>
+<p>Uma instituição pública mantém um portal de serviços digitais.</p>
+<ol class="tl">
+<li><b>Ativo</b>Servidor que hospeda o portal e banco de dados associado.</li>
+<li><b>Ameaça identificada</b>Agentes externos tentam explorar falhas em servidores expostos.</li>
+<li><b>Vulnerabilidade identificada</b>A versão instalada do servidor web contém falha conhecida.</li>
+<li><b>Classificação</b>A falha recebe severidade técnica alta segundo a metodologia adotada.</li>
+<li><b>Informação de ameaça</b>Há notícia confiável de exploração ativa da vulnerabilidade.</li>
+<li><b>Priorização</b>A equipe considera exploração ativa, exposição à internet, criticidade do portal e sensibilidade dos dados.</li>
+<li><b>Tratamento</b>Obtém e testa a correção do fabricante; se necessário, aplica restrição temporária de acesso enquanto prepara a implantação.</li>
+<li><b>Implantação</b>Instala o patch na janela definida, com contingência.</li>
+<li><b>Verificação</b>Confirma a versão corrigida, executa nova varredura e testa o funcionamento.</li>
+<li><b>Registro</b>Documenta evidências, prazo, responsáveis, exceções e risco residual.</li>
+</ol>
+<div class="note"><b>O que o exemplo mostra</b><p>GAV e gestão de atualizações são <mark>processos conectados</mark>: a GAV identifica e prioriza o problema; a gestão de correções executa parte importante do tratamento; a verificação retroalimenta a gestão de riscos.</p></div>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+<h2>7. Quadro de revisão: diferenças fundamentais</h2>
+<div class="tools">
+  <input type="search" id="filt" placeholder="Filtrar (ex.: risco, patch)" aria-label="Filtrar quadro">
+  <button id="hideBtn" aria-pressed="false">Ocultar respostas para treinar</button>
+</div>
+<div class="tw"><table class="st" id="diff"><thead><tr><th>Conceitos que podem ser confundidos</th><th>Diferença essencial</th></tr></thead><tbody>
+<tr><td>Ameaça × vulnerabilidade</td><td class="d">Potencial de causar dano × fragilidade que pode ser explorada.</td></tr>
+<tr><td>Ameaça × ataque</td><td class="d">Potencial ou cenário × ação concreta ou tentativa.</td></tr>
+<tr><td>Vulnerabilidade × risco</td><td class="d">Fraqueza × avaliação da possibilidade e consequência de dano no contexto.</td></tr>
+<tr><td>Evento × incidente</td><td class="d">Ocorrência observada ou possível × ocorrência que atende aos critérios de incidente.</td></tr>
+<tr><td>Identificação × classificação</td><td class="d">Descobrir e descrever × agrupar e atribuir categoria/severidade.</td></tr>
+<tr><td>Classificação × priorização</td><td class="d">Determinar categoria/nível × decidir a ordem de tratamento.</td></tr>
+<tr><td>Severidade × risco</td><td class="d">Gravidade técnica da falha × risco contextual para a organização.</td></tr>
+<tr><td>CVE × CVSS × CWE</td><td class="d">Identificador de vulnerabilidade × sistema de pontuação × catálogo de tipos de fraqueza.</td></tr>
+<tr><td>Gestão de ameaças × gestão de vulnerabilidades</td><td class="d">Análise de agentes/cenários × descoberta e tratamento de fragilidades.</td></tr>
+<tr><td>Patch × upgrade</td><td class="d">Correção pontual ou pacote de correção × mudança mais ampla de versão.</td></tr>
+<tr><td>Atualização × correção de segurança</td><td class="d">Mudança de software em sentido amplo × mudança voltada a corrigir falha de segurança.</td></tr>
+<tr><td>Correção × mitigação</td><td class="d">Eliminar/reparar a falha × reduzir probabilidade ou impacto.</td></tr>
+<tr><td>Teste × verificação</td><td class="d">Avaliar antes da implantação × confirmar depois que a medida foi aplicada e funcionou.</td></tr>
+<tr><td>Risco residual × risco aceito</td><td class="d">Risco que permanece após controles × decisão formal de mantê-lo.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+<h2>8. Pegadinhas e afirmações para julgar</h2>
+<p>Julgue cada afirmação. A justificativa aparece depois da resposta.</p>
+<div class="tools"><b id="score" aria-live="polite">Acertos: 0 de 0</b><button id="showAll">Revelar todas</button><button id="reset">Recomeçar</button></div>
+<div id="quiz"></div>
+<noscript><p>Ative o JavaScript para ver as afirmações.</p></noscript>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+<h2>9. Referências teóricas e técnicas</h2>
+<p>As referências abaixo fundamentam os conceitos e práticas apresentados. São fontes técnicas de referência; <mark>não significam que todos os seus controles ou prazos sejam automaticamente obrigatórios</mark> para toda organização brasileira.</p>
+<h4>9.1. NIST: avaliação e gestão de riscos</h4>
+<p><b>NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments (2012).</b> Referência central para: identificação de fontes e eventos de ameaça; identificação de vulnerabilidades e condições predisponentes; análise de controles existentes; estimativa de probabilidade e impacto; determinação e documentação de riscos.<br><a href="https://csrc.nist.gov/pubs/sp/800/30/r1/final" target="_blank" rel="noopener">csrc.nist.gov/pubs/sp/800/30/r1/final</a></p>
+<h4>9.2. NIST: controles de segurança</h4>
+<p><b>NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations.</b></p>
+<div class="tw"><table class="st"><thead><tr><th>Controle</th><th>Trata de</th></tr></thead><tbody>
+<tr><td>RA-5 · Vulnerability Monitoring and Scanning</td><td>Monitoramento e varredura de vulnerabilidades, análise de resultados e tratamento conforme avaliação de risco.</td></tr>
+<tr><td>SI-2 · Flaw Remediation</td><td>Identificação, comunicação e correção de falhas; testes de atualizações; instalação em prazo definido pela organização; integração com gestão de configuração.</td></tr>
+<tr><td>CM-3 · Configuration Change Control</td><td>Controle de mudanças de configuração.</td></tr>
+<tr><td>CM-6 · Configuration Settings</td><td>Definição e aplicação de parâmetros de configuração.</td></tr>
+<tr><td>SI-4 · System Monitoring</td><td>Monitoramento dos sistemas.</td></tr>
+</tbody></table></div>
+<p><a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" target="_blank" rel="noopener">csrc.nist.gov/pubs/sp/800/53/r5/upd1/final</a></p>
+<h4>9.3. NIST: gestão corporativa de patches</h4>
+<p><b>NIST SP 800-40 Rev. 4, Guide to Enterprise Patch Management Planning: Preventive Maintenance for Technology (2022).</b> É a referência mais diretamente relacionada ao <mark>tópico 5.11</mark> do edital. Apresenta gestão de patches como processo corporativo e contínuo, incluindo identificação, priorização, aquisição, instalação e verificação de patches, atualizações e upgrades.<br><a href="https://csrc.nist.gov/pubs/sp/800/40/r4/final" target="_blank" rel="noopener">csrc.nist.gov/pubs/sp/800/40/r4/final</a></p>
+<h4>9.4. CISA: vulnerabilidades exploradas</h4>
+<p><b>Known Exploited Vulnerabilities (KEV) Catalog.</b> Catálogo de vulnerabilidades com evidência de exploração no mundo real. Insumo relevante para a priorização, especialmente quando combinado com inventário, exposição e criticidade dos ativos.<br><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">cisa.gov/known-exploited-vulnerabilities-catalog</a></p>
+<h4>9.5. FIRST: CVSS</h4>
+<p><b>Common Vulnerability Scoring System.</b> Especificação técnica para avaliar a severidade de vulnerabilidades. Consulte a versão aplicável e interprete a pontuação junto com o contexto organizacional.<br><a href="https://www.first.org/cvss/" target="_blank" rel="noopener">first.org/cvss</a></p>
+<h4>9.6. MITRE: CVE e CWE</h4>
+<p>O CVE fornece identificadores de vulnerabilidades divulgadas; o CWE organiza classes de fraquezas que podem originar vulnerabilidades.<br>CVE: <a href="https://www.cve.org/" target="_blank" rel="noopener">cve.org</a> · CWE: <a href="https://cwe.mitre.org/" target="_blank" rel="noopener">cwe.mitre.org</a></p>
+<h4>9.7. ISO/IEC 27001 e ISO/IEC 27002</h4>
+<p>A família ISO/IEC 27000 oferece estrutura de gestão de segurança da informação e controles organizacionais e tecnológicos. A <b>27001</b> trata dos <mark>requisitos</mark> para um sistema de gestão de segurança da informação; a <b>27002</b> apresenta <mark>orientações para controles</mark>. São referências complementares para governança, gestão de ativos, vulnerabilidades técnicas, gestão de mudanças e segurança operacional. O texto integral é protegido por direitos autorais e pode exigir aquisição.</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+<h2>10. Roteiro mental para resolver questões</h2>
+<p>Diante de uma questão sobre GAV, ameaças, vulnerabilidades ou correções, pergunte:</p>
+<div id="road">
+<label class="sw"><input type="checkbox" id="m1"><span><b>1. Qual é o ativo?</b> O que precisa ser protegido?</span></label>
+<label class="sw"><input type="checkbox" id="m2"><span><b>2. Qual é a ameaça?</b> Quem ou o que pode causar dano?</span></label>
+<label class="sw"><input type="checkbox" id="m3"><span><b>3. Qual é o evento?</b> O que poderia acontecer concretamente?</span></label>
+<label class="sw"><input type="checkbox" id="m4"><span><b>4. Qual é a vulnerabilidade?</b> Que fragilidade permite ou facilita o evento?</span></label>
+<label class="sw"><input type="checkbox" id="m5"><span><b>5. Qual é a exposição?</b> O ativo pode ser alcançado? Em quais condições?</span></label>
+<label class="sw"><input type="checkbox" id="m6"><span><b>6. Quais são os controles?</b> O que previne, detecta, limita ou recupera?</span></label>
+<label class="sw"><input type="checkbox" id="m7"><span><b>7. Qual é o impacto?</b> O que acontece se o cenário se concretizar?</span></label>
+<label class="sw"><input type="checkbox" id="m8"><span><b>8. Como classificar?</b> Qual categoria e severidade se aplicam?</span></label>
+<label class="sw"><input type="checkbox" id="m9"><span><b>9. Como priorizar?</b> Qual risco exige ação primeiro?</span></label>
+<label class="sw"><input type="checkbox" id="m10"><span><b>10. Como tratar e verificar?</b> Qual medida será adotada e como se provará sua eficácia?</span></label>
+</div>
+<blockquote><b>Síntese final:</b> a GAV é um processo contínuo de conhecimento e redução da exposição cibernética. A <mark>identificação</mark> descobre ameaças e vulnerabilidades; a <mark>classificação</mark> organiza e avalia; a <mark>priorização</mark> define a ordem de atenção conforme o risco; a <mark>gestão de atualizações e correções</mark> executa uma parte importante do tratamento; e a <mark>verificação</mark> confirma se o risco foi efetivamente reduzido.</blockquote>
+</section>
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* rótulos para as tabelas no celular */
+$$('table.st').forEach(t=>{const h=[...t.tHead.rows[0].cells].map(c=>c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.label=h[i]))});
+
+/* tema */
+const root=document.documentElement, saved=store.get('gav-tema',null);
+if(saved)root.dataset.theme=saved;
+$('#theme').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';store.set('gav-tema',root.dataset.theme)};
+
+/* índice, progresso e seções estudadas */
+const nav=$('#nav'),menu=$('#menu');
+const toggleNav=o=>{nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',o)};
+menu.onclick=()=>toggleNav(!nav.classList.contains('open'));
+nav.addEventListener('click',e=>{if(e.target.closest('a'))toggleNav(false)});
+let done=store.get('gav-feitas',[]);
+const secs=$$('main section[id^="s"]');
+function paintDone(){
+  secs.forEach(s=>{const on=done.includes(s.id),b=s.querySelector('.done');b.setAttribute('aria-pressed',on);b.textContent=on?'✓ Seção estudada':'Marcar seção como estudada';$(`nav a[href="#${s.id}"]`).classList.toggle('ok',on)});
+  $('#prog').textContent=done.length+'/'+secs.length;
+}
+secs.forEach(s=>{const b=document.createElement('button');b.className='done';b.onclick=()=>{done=done.includes(s.id)?done.filter(x=>x!==s.id):[...done,s.id];store.set('gav-feitas',done);paintDone()};s.append(b)});
+paintDone();
+function onScroll(){
+  const h=root.scrollHeight-innerHeight;$('#bar').style.width=(h>0?scrollY/h*100:0)+'%';
+  let cur='inicio';$$('main section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});
+  $$('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+cur));
+}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* cadeia do risco */
+const chain=[['Fonte de ameaça','um agente malicioso capaz e interessado em obter dados.'],['Evento de ameaça','a tentativa de explorar a falha do servidor.'],['Vulnerabilidade','o software do servidor tem uma falha conhecida.'],['Ativo','o servidor de folha de pagamento.'],['Impacto','alteração de pagamentos ou exposição de dados.'],['Controles','por exemplo MFA, segmentação, backups, monitoramento e patches. Reduzem o risco, mas não o eliminam automaticamente.']];
+const cb=$$('button[data-k]');
+cb.forEach(b=>b.onclick=()=>{cb.forEach(x=>x.setAttribute('aria-pressed',x===b));const [t,d]=chain[b.dataset.k];$('#chainOut').innerHTML=`<b>${t}:</b> ${d}`});
+
+/* combinação de condições */
+function gate(){
+  const [t,v,e,c]=[1,2,3,4].map(i=>$('#c'+i).checked);
+  let k,h,m;
+  if(!v){k='info';h='Não aplicável a este ativo';m='Registre a verificação e a justificativa.'}
+  else if(!t){k='med';h='Sem ameaça identificada no momento';m='A fragilidade continua existindo. Ausência de evidência de exploração não demonstra ausência de risco.'}
+  else if(!e){k='med';h='Sem caminho explorável no momento';m='O risco é menor, mas a falha não deve ser ignorada: documente e reavalie se a exposição mudar.'}
+  else if(c){k='low';h='Risco reduzido por controles (há risco residual)';m='Controle compensatório não equivale à correção definitiva.'}
+  else{k='crit';h='Caminho de exploração aberto';m='Avalie probabilidade e impacto e priorize o tratamento.'}
+  const g=$('#gate');g.className='res r-'+k;g.innerHTML=`<b>${h}</b>${m}`;
+}
+[1,2,3,4].forEach(i=>$('#c'+i).onchange=gate);gate();
+
+/* ciclo GAV */
+const NS='http://www.w3.org/2000/svg',svg=$('#cyc'),rows=$$('#cycTable tbody tr');
+const nodes=rows.map((r,i)=>{
+  const a=(i*45-90)*Math.PI/180,x=150+112*Math.cos(a),y=150+112*Math.sin(a),g=document.createElementNS(NS,'g');
+  g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label',r.cells[0].textContent);
+  g.innerHTML=`<circle class="s" cx="${x}" cy="${y}" r="24"/><text x="${x}" y="${y+6}">${i+1}</text>`;
+  g.onclick=()=>pick(i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}};
+  svg.append(g);return g;
+});
+function pick(i){
+  nodes.forEach((n,j)=>n.classList.toggle('on',i===j));
+  const c=rows[i].cells;$('#cycOut').innerHTML=`<b>${c[0].textContent}</b><br>${c[1].textContent}<br><i>Saída:</i> ${c[2].textContent}`;
+}
+pick(0);
+
+/* CVSS */
+function cvss(){
+  const v=+$('#cvss').value,[n,k]=v===0?['Nenhuma','info']:v<4?['Baixa','low']:v<7?['Média','med']:v<9?['Alta','high']:['Crítica','crit'];
+  const o=$('#cvssOut');o.className='res r-'+k;o.innerHTML=`<b>CVSS ${v.toFixed(1).replace('.',',')}: ${n}</b>Isto é severidade técnica. A prioridade ainda depende de aplicabilidade, exploração, exposição, criticidade e controles.`;
+}
+$('#cvss').oninput=cvss;cvss();
+
+/* árvore de decisão */
+function decide(){
+  const [a,x,n,c,k]=[0,1,2,3,4].map(i=>$('#d'+i).checked);
+  let end,cls,h,m;
+  if(!a){end=0;cls='info';h='Não aplicável ao ativo';m='Registrar a verificação (como no caso B).'}
+  else if(x&&n&&c){end=1;cls='crit';h='Prioridade emergencial';m='Exploração, exposição e criticidade combinadas (caso A).'+(k?' O controle existente não elimina a falha.':'')}
+  else if(x&&(n||c)&&!k){end=2;cls='high';h='Prioridade alta';m='Pode superar falhas com CVSS maior que não estejam expostas ou não sejam aplicáveis (caso C).'}
+  else if(!x&&!n&&!c&&k){end=3;cls='low';h='Tratamento programado';m='Conforme a política (caso D). Ainda precisa ser corrigida.'}
+  else{end=4;cls='med';h='Analisar e definir prazo';m='Considere também severidade, exploit disponível, dados, impacto, viabilidade e obrigações externas.'}
+  for(let i=0;i<4;i++)$('#n'+i).classList.toggle('on',i<=Math.min(end,3));
+  for(let i=0;i<5;i++)$('#x'+i).classList.toggle('on',i===end);
+  const o=$('#dec');o.className='res r-'+cls;o.innerHTML=`<b>${h}</b>${m}`;
+}
+[0,1,2,3,4].forEach(i=>$('#d'+i).onchange=decide);
+$$('[data-p]').forEach(b=>b.onclick=()=>{[...b.dataset.p].forEach((v,i)=>$('#d'+i).checked=v==='1');decide()});
+decide();
+
+/* quadro de revisão */
+const diff=$('#diff');
+$('#filt').oninput=e=>{const q=e.target.value.toLowerCase();$$('#diff tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q))};
+$('#hideBtn').onclick=e=>{const on=diff.classList.toggle('hide');e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Mostrar respostas':'Ocultar respostas para treinar';$$('#diff .peek').forEach(c=>c.classList.remove('peek'))};
+diff.addEventListener('click',e=>{const c=e.target.closest('td.d');if(c)c.classList.toggle('peek')});
+
+/* quiz: [afirmação, verdadeiro?, justificativa] */
+const Q=[
+['Toda ameaça é uma vulnerabilidade.',0,'Ameaça e vulnerabilidade são elementos diferentes de um cenário de risco.'],
+['Toda vulnerabilidade representa o mesmo risco em qualquer organização.',0,'O risco depende do contexto, da exposição, dos ativos, dos impactos e dos controles.'],
+['Uma pontuação CVSS crítica obriga, por si só, a corrigir qualquer ativo antes de todos os demais.',0,'CVSS é um insumo relevante, mas a priorização deve considerar o contexto.'],
+['Uma vulnerabilidade sem exploração conhecida não precisa ser corrigida.',0,'A ausência de evidência de exploração não demonstra ausência de risco.'],
+['A presença no catálogo KEV é evidência relevante de exploração no mundo real.',1,'O catálogo da CISA é uma referência importante para priorização.'],
+['A ausência de uma vulnerabilidade no KEV prova que ela não pode ser explorada.',0,'O catálogo não é uma lista exaustiva de todas as vulnerabilidades exploráveis.'],
+['Identificar uma vulnerabilidade é o mesmo que priorizá-la.',0,'São etapas distintas.'],
+['A gestão de vulnerabilidades termina com a emissão de um relatório de varredura.',0,'É necessário analisar, priorizar, tratar e verificar.'],
+['A instalação de um patch dispensa a verificação posterior.',0,'É preciso confirmar a instalação e a eficácia.'],
+['Atualizações servem exclusivamente para corrigir vulnerabilidades.',0,'Também podem corrigir defeitos, melhorar estabilidade, compatibilidade e funcionalidades.'],
+['Quando não há patch, nenhuma medida pode ser tomada.',0,'Medidas compensatórias podem reduzir a exposição enquanto se aguarda a correção.'],
+['Uma medida compensatória é sempre equivalente à correção definitiva.',0,'Pode reduzir o risco sem eliminar a falha.'],
+['O processo de patch management envolve identificar, priorizar, adquirir, instalar e verificar patches, atualizações e upgrades.',1,'É a formulação adotada pelo NIST SP 800-40 Rev. 4.'],
+['Uma atualização deve ser implantada sem testes em qualquer circunstância.',0,'O NIST SP 800-53 SI-2 prevê testar atualizações de software e firmware relacionadas à correção de falhas quanto à eficácia e a possíveis efeitos colaterais, sem impedir procedimentos emergenciais proporcionais ao risco.'],
+['A gestão de ameaças considera intenção, capacidade e direcionamento de agentes adversariais.',1,'Esses fatores aparecem na orientação de avaliação de riscos do NIST SP 800-30 Rev. 1.']];
+let ans=store.get('gav-quiz',{}), all=false;
+function quiz(){
+  let hit=0,tot=0;
+  $$('.qz').forEach((el,i)=>{
+    const [,v]=Q[i],a=ans[i],has=a!==undefined;
+    if(has){tot++;if(a===v)hit++}
+    el.className='qz'+(has?' shown '+(a===v?'hit':'miss'):all?' shown seen':'');
+    el.querySelector('.an b').textContent=(has?(a===v?'Acertou. ':'Errou. '):'')+(v?'Verdadeiro.':'Falso.');
+    el.querySelectorAll('[data-v]').forEach(b=>{b.disabled=has;b.style.fontWeight=a===+b.dataset.v?'700':''});
+  });
+  $('#score').textContent=`Acertos: ${hit} de ${tot} respondidas`;
+}
+Q.forEach(([s,,j],i)=>{
+  const d=document.createElement('div');d.innerHTML=`<p>${i+1}. "${s}"</p><div class="bt"><button data-v="1">Verdadeiro</button><button data-v="0">Falso</button></div><div class="an" aria-live="polite"><b></b> ${j}</div>`;
+  d.className='qz';d.querySelectorAll('button').forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.v;store.set('gav-quiz',ans);quiz()});
+  $('#quiz').append(d);
+});
+$('#showAll').onclick=()=>{all=!all;$('#showAll').textContent=all?'Ocultar não respondidas':'Revelar todas';quiz()};
+$('#reset').onclick=()=>{ans={};all=false;$('#showAll').textContent='Revelar todas';store.set('gav-quiz',ans);quiz()};
+quiz();
+
+/* roteiro */
+const road=store.get('gav-roteiro',{});
+$$('#road input').forEach(i=>{i.checked=!!road[i.id];i.onchange=()=>{road[i.id]=i.checked;store.set('gav-roteiro',road)}});
+</script>
+</body>
+</html>

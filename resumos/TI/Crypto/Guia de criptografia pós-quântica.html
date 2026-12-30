@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de criptografia pós-quântica</title>
+<meta name="claude:search" content="Guia de estudo interativo em português sobre criptografia pós-quântica: algoritmos, padrões do NIST e migração. Traz diagramas, portas lógicas clicáveis, árvore de Merkle, calculadora de Mosca e quiz de verdadeiro ou falso.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* layout: índice lateral (desktop) / barra de capítulos (celular) + coluna de leitura */
+:root{--bg:#f3f5f9;--card:#fff;--ink:#141b2d;--soft:#56617a;--line:#d7dce8;--accent:#3346c9;--accent-bg:#e8ebfc;--ok:#0f7a55;--ok-bg:#dff3ea;--bad:#b3293f;--bad-bg:#fbe5e9;--warn:#8a5a00;--warn-bg:#fdf0cf;--mark:#ffe58a;
+--fd:"Bricolage Grotesque",system-ui,sans-serif;--fb:"Source Sans 3",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1220;--card:#171d2f;--ink:#e7eaf4;--soft:#a2abc4;--line:#2c3450;--accent:#93a1ff;--accent-bg:#222a52;--ok:#55d3a3;--ok-bg:#12352c;--bad:#ff8c9d;--bad-bg:#3c1b27;--warn:#f2c260;--warn-bg:#382c10;--mark:#6b5510;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1220;--card:#171d2f;--ink:#e7eaf4;--soft:#a2abc4;--line:#2c3450;--accent:#93a1ff;--accent-bg:#222a52;--ok:#55d3a3;--ok-bg:#12352c;--bad:#ff8c9d;--bad-bg:#3c1b27;--warn:#f2c260;--warn-bg:#382c10;--mark:#6b5510;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--fb)}
+h1,h2,h3,h4{font-family:var(--fd);line-height:1.15;text-wrap:balance;margin:0}
+a{color:var(--accent)}mark{background:var(--mark);color:inherit;padding:0 .15em;border-radius:3px;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:32px 16px 20px;max-width:1080px;margin:auto}
+header h1{font-size:clamp(2rem,7vw,3.3rem);font-weight:800;letter-spacing:-.02em}
+header .num{font:700 .85rem var(--fm);color:var(--accent)}
+header p{max-width:62ch;color:var(--soft);font-size:1.1rem}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;font-weight:600}
+.btn[aria-pressed="true"],.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.prog{margin-top:14px;font-size:.95rem;color:var(--soft)}.prog progress{width:min(260px,60%);vertical-align:middle;margin-right:8px;accent-color:var(--accent)}
+.wrap{max-width:1080px;margin:auto;padding:0 16px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:8px 0;border-bottom:1px solid var(--line);min-width:0}
+nav a{white-space:nowrap;text-decoration:none;color:var(--soft);padding:5px 10px;border-radius:6px;font-weight:600;font-size:.95rem}
+nav a.on{background:var(--accent-bg);color:var(--accent)}nav a.done::after{content:" ✓";color:var(--ok)}
+@media(min-width:900px){.wrap{grid-template-columns:220px minmax(0,1fr)}nav{flex-direction:column;align-self:start;top:16px;border:0;max-height:96vh;overflow-y:auto}nav a{white-space:normal}}
+main{min-width:0}
+section{scroll-margin-top:60px;margin-bottom:52px}
+section>h2{font-size:1.75rem;font-weight:800;border-top:4px solid var(--ink);padding-top:12px;margin-bottom:12px}
+h3{font-size:1.28rem;margin:30px 0 8px;scroll-margin-top:60px}h4{font-size:1.05rem;margin:18px 0 6px}
+p{margin:.6em 0;max-width:68ch}ul,ol{padding-left:1.25em;max-width:68ch}li{margin:.25em 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card>:first-child{margin-top:0}.card>:last-child{margin-bottom:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));margin:12px 0}
+.ex{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0}
+.ex b:first-child{font:700 .85rem var(--fm);color:var(--accent);display:block}
+details.nc{border:1px solid var(--warn);background:var(--warn-bg);border-radius:10px;padding:8px 14px;margin:12px 0}
+details.nc summary{font-weight:700;color:var(--warn);cursor:pointer}
+details.nc ul{margin:.5em 0}
+.tag{display:inline-block;font:700 .75rem var(--fm);padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.bad{background:var(--bad-bg);color:var(--bad)}.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.upd{border:2px dashed var(--accent);border-radius:12px;padding:12px 16px;margin:14px 0;background:var(--card)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card);font-size:.97rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--accent-bg)}
+.done-row{display:flex;gap:8px;align-items:center;margin-top:22px;font-weight:600;color:var(--soft)}
+.done-row input{width:20px;height:20px;accent-color:var(--ok)}
+body.recall mark{background:var(--soft);color:transparent;cursor:pointer}body.recall mark.show{background:var(--mark);color:inherit}
+.fig{margin:16px 0}.fig figcaption{font-size:.93rem;color:var(--soft);margin-top:6px}
+.arrow{text-align:center;color:var(--soft);font-weight:700;line-height:1.3}
+.node{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;text-align:center}
+.node.ok{border-color:var(--ok);background:var(--ok-bg)}.node.bad{border-color:var(--bad);background:var(--bad-bg)}.node.acc{border-color:var(--accent);background:var(--accent-bg)}.node.warn{border-color:var(--warn);background:var(--warn-bg)}
+.branch{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.branch>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+</style>
+
+<header>
+<div class="num">6.3 · Algoritmos e padrões pós-quânticos</div>
+<h1>Criptografia pós-quântica</h1>
+<p>Algoritmos que rodam em <mark>computadores convencionais</mark> e são projetados para resistir a ataques <mark>clássicos e quânticos</mark>.</p>
+<div class="tools">
+<button class="btn" id="recall" aria-pressed="false">Modo revisão: ocultar grifos</button>
+<button class="btn" id="toggleNc">Recolher “Não confundir”</button>
+<a class="btn pri" href="#quiz">Ir ao quiz</a>
+</div>
+<div class="prog"><progress id="pg" max="11" value="0"></progress><span id="pgt">0 de 11 capítulos estudados</span></div>
+</header>
+
+<div class="wrap">
+<nav id="nav" aria-label="Capítulos">
+<a href="#visao">1. Visão geral</a><a href="#familias">2. Famílias</a><a href="#mecanismos">3. Mecanismos</a><a href="#padroes">4. Padrões NIST</a><a href="#categorias">5. Categorias</a><a href="#documentos">6. Documentos</a><a href="#migracao">7. Híbrido e migração</a><a href="#operacao">8. Operação</a><a href="#quiz">9. Pegadinhas e quiz</a><a href="#roteiro">10. Roteiro</a><a href="#sintese">12. Síntese e fontes</a>
+</nav>
+<main>
+
+<section id="visao" data-ch>
+<h2>1. Visão geral e enquadramento</h2>
+<p>A <b>PQC</b> (<i>Post-Quantum Cryptography</i>) busca <mark>substituir ou complementar os mecanismos de chave pública vulneráveis</mark>, preservando confidencialidade, autenticação e estabelecimento seguro de chaves.</p>
+<div class="ex"><b>Exemplo</b>Uma organização que usa RSA na troca de chaves TLS pode planejar a migração para <b>ML-KEM</b> ou adotar uma combinação híbrida na transição.</div>
+<figure class="fig">
+<div class="node">Como se proteger na era quântica?</div><div class="arrow">↓</div>
+<div class="branch">
+<div><div class="node acc"><b>PQC</b><br>Algoritmos matemáticos em computadores <b>clássicos</b></div></div>
+<div><div class="node warn"><b>Criptografia quântica (ex.: QKD)</b><br>Usa <b>fenômenos da física quântica</b> para distribuir chaves</div></div>
+</div>
+<figcaption>São abordagens distintas. PQC não é “criptografia feita em computador quântico”.</figcaption>
+</figure>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li><b>Pós-quântica</b> ≠ executada em computador quântico.</li>
+<li><b>Criptografia quântica</b> (QKD) é outra abordagem.</li>
+<li><b>“Resistente a ataques quânticos”</b> descreve uma propriedade. PQC é o campo de algoritmos clássicos que a busca.</li>
+<li><b>“Quantum-safe”</b> é expressão de mercado e política de segurança, <mark>não uma garantia matemática absoluta</mark> nem uma classe formal.</li>
+</ul></details>
+
+<h3 id="shor">1.1 Por que a criptografia atual precisa ser revista?</h3>
+<figure class="fig"><div class="branch">
+<div>
+<div class="node bad"><b>Algoritmo de Shor</b><br>fatora inteiros e resolve logaritmos discretos em tempo polinomial</div>
+<div class="arrow">↓ quebra (com computador quântico grande e tolerante a falhas)</div>
+<div class="node"><b>Chave pública</b><br>RSA · DH · DSA · ECDH · ECDSA</div>
+<div class="arrow">↓ resposta</div><div class="node ok"><b>Trocar de algoritmo</b> (PQC)</div>
+</div>
+<div>
+<div class="node warn"><b>Algoritmo de Grover</b><br>aceleração quadrática de busca não estruturada</div>
+<div class="arrow">↓ reduz a margem (não quebra automaticamente)</div>
+<div class="node"><b>Simétrica e hash</b><br>AES · SHA</div>
+<div class="arrow">↓ resposta</div><div class="node ok"><b>Aumentar parâmetros</b> (ex.: AES-256)</div>
+</div>
+</div><figcaption>Shor ataca o problema matemático. Grover acelera a busca.</figcaption></figure>
+
+<div class="card"><h4>Grover idealizado: chave de n bits ≈ n/2 bits</h4>
+<div class="tools" role="group" aria-label="Tamanho da chave AES">
+<button class="btn" data-aes="128" aria-pressed="false">AES-128</button><button class="btn" data-aes="192" aria-pressed="false">AES-192</button><button class="btn" data-aes="256" aria-pressed="true">AES-256</button></div>
+<p id="aesOut" aria-live="polite">Busca clássica: 256 bits → com Grover idealizado: <b>≈128 bits</b>.</p></div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>Shor ataca problemas que sustentam a <b>chave pública</b>. Grover afeta busca em geral (simétrica e hash).</li>
+<li>“Quântico reduz toda chave pela metade” é <mark>simplificação</mark>: depende do algoritmo, do modelo de ataque, da implementação e dos custos.</li>
+<li>Existir algoritmo teórico <mark>não significa que já exista computador capaz</mark> de executá-lo em escala criptograficamente relevante.</li>
+</ul></details>
+
+<h3 id="hndl">1.2 Armazenar agora, decifrar depois (HNDL)</h3>
+<p><i>Harvest now, decrypt later</i>: <mark>capturar hoje dados cifrados</mark> para tentar decifrá-los quando houver capacidade quântica.</p>
+<figure class="fig"><div class="grid">
+<div class="node"><span class="tag">HOJE</span><br>Atacante captura tráfego protegido por RSA/ECDH</div>
+<div class="node warn"><span class="tag warn">ANOS</span><br>Armazena os dados cifrados e espera</div>
+<div class="node bad"><span class="tag bad">FUTURO</span><br>Computador quântico + Shor recupera a chave e decifra</div>
+</div><figcaption>Ex.: informação com sigilo de 20 anos capturada hoje.</figcaption></figure>
+<div class="logic" data-logic="hndl"></div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>O atacante <b>não precisa decifrar no momento da captura</b>.</li>
+<li>Pesa mais para dados com <b>longa vida útil de confidencialidade</b>, não só para os secretos de hoje.</li>
+<li><mark>Migrar só a assinatura não protege sessões antigas</mark>: examine o estabelecimento/encapsulamento de chaves e a política de retenção.</li>
+</ul></details>
+
+<h4>Complemento: desigualdade de Mosca <span class="tag">fora do material</span></h4>
+<p>Uma regra prática de risco: há problema se <b>X + Y &gt; Z</b>.</p>
+<div class="card" id="mosca">
+<label for="mx">X: anos que o dado precisa ficar secreto: <b id="vx"></b></label><br><input type="range" id="mx" min="1" max="40" value="20" style="width:100%"><br>
+<label for="my">Y: anos para concluir a migração: <b id="vy"></b></label><br><input type="range" id="my" min="1" max="20" value="5" style="width:100%"><br>
+<label for="mz">Z: anos até existir computador quântico relevante (<i>hipótese sua</i>): <b id="vz"></b></label><br><input type="range" id="mz" min="1" max="40" value="15" style="width:100%">
+<div class="node" id="mres" aria-live="polite"></div></div>
+<p><small>Referências teóricas: P. W. Shor (1994); L. K. Grover (1996).</small></p>
+<label class="done-row"><input type="checkbox" data-done="visao"> Estudei este capítulo</label>
+</section>
+
+<style>
+.fam-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.merkle{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.lvl{display:flex;justify-content:space-around;gap:6px}
+.lvl>*{flex:1;min-width:0;border:2px solid var(--line);border-radius:8px;background:var(--card);padding:6px 2px;font:700 .8rem var(--fm);text-align:center}
+.lvl .path{border-color:var(--accent);background:var(--accent-bg)}.lvl .aux{border-color:var(--warn);background:var(--warn-bg)}
+</style>
+<section id="familias" data-ch>
+<h2>2. Famílias de algoritmos</h2>
+<p>São agrupadas pelo <mark>problema matemático subjacente</mark> e <b>não são intercambiáveis</b>: umas fazem encapsulamento de chaves, outras assinatura, com custos e pressupostos diferentes.</p>
+<div class="scroll"><table>
+<tr><th>Família</th><th>Função</th><th>Exemplos</th><th>Situação</th></tr>
+<tr><td><a href="#reticulados">Reticulados</a></td><td>KEM e assinatura</td><td>ML-KEM, ML-DSA, FN-DSA</td><td><span class="tag ok">FIPS 203 e 204</span> <span class="tag warn">FN-DSA pendente</span></td></tr>
+<tr><td><a href="#codigos">Códigos</a></td><td>KEM</td><td>HQC, Classic McEliece, BIKE</td><td><span class="tag warn">HQC selecionado</span></td></tr>
+<tr><td><a href="#hash">Hash</a></td><td>Assinatura</td><td>SLH-DSA, XMSS, LMS</td><td><span class="tag ok">FIPS 205</span></td></tr>
+<tr><td><a href="#multi">Multivariadas</a></td><td>Assinatura</td><td>Rainbow</td><td><span class="tag bad">Rainbow quebrado</span></td></tr>
+<tr><td><a href="#isogenias">Isogenias</a></td><td>KEM (SIKE)</td><td>SIKE</td><td><span class="tag bad">SIKE quebrado</span></td></tr>
+</table></div>
+
+<h3 id="reticulados">2.1 Reticulados (<i>lattice-based</i>)</h3>
+<p>Um <b>reticulado</b> é uma estrutura discreta de pontos em um espaço vetorial. Achar <mark>vetores curtos</mark> ou resolver <mark>sistemas lineares com ruído</mark> é considerado difícil, mesmo para algoritmos quânticos conhecidos, com parâmetros adequados.</p>
+<figure class="fig card"><svg id="lat" viewBox="0 0 320 190" style="width:100%;max-width:420px;display:block;margin:auto" role="img" aria-label="Reticulado de pontos com um ponto deslocado por ruído"></svg>
+<figcaption>Intuição (em 2D): o alvo vermelho é um ponto do reticulado mais um pequeno erro. Em 2D é fácil achar o ponto de origem; em centenas de dimensões, sem o segredo, é considerado difícil.</figcaption></figure>
+<div class="grid">
+<div class="card"><h4>LWE</h4><p><i>Learning With Errors</i>: recuperar um segredo a partir de equações lineares contaminadas por pequenos erros aleatórios.</p></div>
+<div class="card"><h4>Module-LWE</h4><p>Variante <b>estruturada</b> de LWE sobre módulos de reticulados, que permite construções eficientes.</p></div>
+<div class="card"><h4>SIS</h4><p><i>Short Integer Solution</i>: achar solução inteira, não trivial e curta, para uma relação modular.</p></div>
+<div class="card"><h4>Module-SIS</h4><p>Variante estruturada de SIS.</p></div>
+</div>
+<div class="ex"><b>Exemplo</b><b>ML-KEM</b> (de CRYSTALS-Kyber) usa Module-LWE para estabelecer um segredo compartilhado. <b>ML-DSA</b> (de CRYSTALS-Dilithium) usa técnicas de reticulados para assinar.</div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>LWE <mark>não é um algoritmo pronto</mark>: é o problema que fundamenta construções.</li>
+<li>Module-LWE não é “LWE com chave maior”: acrescenta estrutura algébrica para ganhar eficiência.</li>
+<li>Ser baseado em reticulados não garante segurança: parâmetros, provas, implementação, canais laterais e criptoanálise continuam essenciais.</li>
+<li>ML-KEM e ML-DSA têm a mesma família, mas <b>finalidades diferentes</b>.</li>
+</ul></details>
+<p><small>Referências: Regev (2005); FIPS 203 e 204.</small></p>
+
+<h3 id="codigos">2.2 Códigos corretores de erros (<i>code-based</i>)</h3>
+<p>Exploram a dificuldade de <mark>decodificar certos códigos lineares sem conhecer a estrutura secreta</mark>.</p>
+<div class="branch">
+<div><div class="node acc">Com a estrutura secreta</div><div class="arrow">↓</div><div class="node ok">Decodifica com eficiência</div></div>
+<div><div class="node">Só com a chave pública (código disfarçado)</div><div class="arrow">↓</div><div class="node bad">Recuperar a mensagem é considerado difícil</div></div>
+</div>
+<div class="ex"><b>Exemplo</b>O McEliece clássico usa como chave pública uma <b>matriz geradora de código disfarçada</b>.</div>
+<div class="upd"><span class="tag">Nota de precisão</span> A matriz geradora é a do esquema original de McEliece (1978). A submissão <i>Classic McEliece</i> usa a forma dual (Niederreiter), com matriz de <b>paridade</b>.</div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>Códigos corretores também servem a telecomunicações e armazenamento. A criptografia explora a decodificação sem o segredo.</li>
+<li>É uma família de longa história, <b>diferente de reticulados</b>.</li>
+<li>Algumas construções têm <b>chaves públicas grandes</b>, com desempenho competitivo em outras dimensões.</li>
+<li>Classic McEliece <mark>não integra os três FIPS PQC de 2024</mark>.</li>
+</ul></details>
+<p><small>Referências: R. J. McEliece (1978); projeto Classic McEliece.</small></p>
+
+<h3 id="hash">2.3 Assinaturas baseadas em hash</h3>
+<p>Usam funções hash como bloco fundamental. A segurança depende principalmente das <mark>propriedades da função hash</mark> e de construções bem analisadas.</p>
+<div class="grid">
+<div class="card"><h4>OTS</h4><p><i>One-Time Signature</i>: cada chave assina <b>uma única</b> mensagem.</p></div>
+<div class="card"><h4>MOTS (como no material)</h4><p><i>Many-Time Signature</i>: várias assinaturas, combinando árvores de hash e esquemas de uso único. A sigla mais comum para isso é <b>MTS</b>; confira o que sua banca usa.</p></div>
+<div class="card"><h4>Árvore de Merkle</h4><p>Autentica muitas chaves públicas de uso único com uma <b>raiz compacta</b>.</p></div>
+</div>
+<figure class="fig card"><b>Toque em uma chave OTS para ver o caminho de autenticação</b>
+<div class="merkle" style="margin-top:10px">
+<div class="lvl"><div data-n="r">Raiz = chave pública</div></div>
+<div class="lvl"><div data-n="a">H(1,2)</div><div data-n="b">H(3,4)</div></div>
+<div class="lvl"><div data-n="1">H(OTS₁)</div><div data-n="2">H(OTS₂)</div><div data-n="3">H(OTS₃)</div><div data-n="4">H(OTS₄)</div></div>
+<div class="lvl"><button data-leaf="1">OTS₁</button><button data-leaf="2">OTS₂</button><button data-leaf="3">OTS₃</button><button data-leaf="4">OTS₄</button></div>
+</div><figcaption id="mk" aria-live="polite"></figcaption></figure>
+<div class="branch">
+<div><div class="node ok"><b>Sem estado: SLH-DSA</b><br>Não precisa manter contador secreto entre assinaturas</div></div>
+<div><div class="node warn"><b>Com estado: XMSS e LMS</b><br>Controle rigoroso: <b>nunca reutilizar índice/estado</b></div></div>
+</div>
+<div class="ex"><b>Exemplo</b>SLH-DSA (de SPHINCS+) pode assinar um manifesto de software ou uma atualização de firmware.</div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li><mark>Uma função hash isolada não é assinatura digital</mark>: não dá autenticidade com chave privada.</li>
+<li>“Sem estado” reduz o risco operacional de reutilizar estado por acidente.</li>
+<li>SLH-DSA tende a ter <b>assinaturas maiores e/ou ser mais lento</b> que reticulados, mas com base de segurança conservadora.</li>
+</ul></details>
+<p><small>Referências: FIPS 205; RFC 8391 (XMSS); RFC 8554 (LMS).</small></p>
+
+<h3 id="multi">2.4 Equações multivariadas</h3>
+<p>Exploram a dificuldade de resolver sistemas de equações polinomiais multivariadas sobre corpos finitos.</p>
+<div class="ex"><b>Exemplo</b>Publica-se um sistema de equações que verifica assinaturas; fica secreta a transformação que torna eficiente assinar.</div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>“Multivariada” é a estrutura algébrica, não número de usuários ou fatores de autenticação.</li>
+<li>Houve propostas quebradas ou enfraquecidas: <mark>a categoria não é selo de segurança</mark>.</li>
+<li><b>Rainbow foi quebrado em 2022</b> e não é opção segura padronizada.</li>
+</ul></details>
+
+<h3 id="isogenias">2.5 Isogenias</h3>
+<p>Isogenias são certos mapeamentos entre curvas elípticas; propostas exploraram problemas sobre essas relações.</p>
+<div class="ex"><b>Exemplo</b><b>SIKE</b>, KEM baseado em isogenias, foi <mark>quebrado por um ataque clássico eficiente em 2022</mark>.</div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>Isogenias ≠ ECDH convencional: ambas usam curvas elípticas, mas os problemas e a construção diferem.</li>
+<li>SIKE não deve ser recomendado.</li>
+<li>Família promissora não significa que uma proposta específica resistiu à criptoanálise.</li>
+</ul></details>
+<p><small>Referência: Castryck e Decru (2022).</small></p>
+<label class="done-row"><input type="checkbox" data-done="familias"> Estudei este capítulo</label>
+</section>
+
+<style>
+.seq{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:10px 0}
+.seq .who{font:700 1rem var(--fd);text-align:center;border-bottom:3px solid var(--accent)}
+.step{border:2px solid var(--line);border-radius:8px;padding:8px;background:var(--card);opacity:.45;font-size:.95rem}
+.step.on{opacity:1;border-color:var(--accent);background:var(--accent-bg)}
+.step.l{grid-column:1}.step.r{grid-column:2}.step.m{grid-column:1/-1;text-align:center}
+</style>
+<section id="mecanismos" data-ch>
+<h2>3. O que cada mecanismo faz?</h2>
+<p><mark>Pegadinha recorrente:</mark> confundir <b>encapsulamento de chaves</b>, <b>cifra de dados</b> e <b>assinatura digital</b>.</p>
+<figure class="fig"><div class="node">De que propriedade você precisa?</div><div class="arrow">↓</div>
+<div class="branch">
+<div><div class="node">Estabelecer segredo</div><div class="arrow">↓</div><div class="node acc"><b>KEM</b><br>ML-KEM (HQC no futuro)</div></div>
+<div><div class="node">Proteger o conteúdo</div><div class="arrow">↓</div><div class="node acc"><b>Cifra simétrica autenticada</b><br>AES-256-GCM, ChaCha20-Poly1305</div></div>
+<div><div class="node">Autenticidade e integridade</div><div class="arrow">↓</div><div class="node acc"><b>Assinatura</b><br>ML-DSA ou SLH-DSA</div></div>
+</div><figcaption>Um protocolo real costuma combinar os três.</figcaption></figure>
+
+<h3 id="kem">3.1 KEM: mecanismo de encapsulamento de chaves</h3>
+<p>Permite estabelecer um <mark>segredo compartilhado</mark> com uma chave pública e um criptograma de encapsulamento.</p>
+<div class="card"><div class="seq" id="seq">
+<div class="who">Remetente (cliente)</div><div class="who">Destinatário (servidor)</div>
+<div class="step r on">1. Gera o par: chave <b>pública</b> e <b>privada</b></div>
+<div class="step l">2. Usa a chave pública para <b>encapsular</b>: obtém criptograma <b>c</b> e segredo <b>K</b></div>
+<div class="step m">3. Envia o criptograma <b>c</b> ───▶ (K não trafega)</div>
+<div class="step r">4. <b>Desencapsula</b> c com a chave privada e obtém o mesmo <b>K</b></div>
+<div class="step m">5. Ambos: K → <b>KDF</b> → chaves de sessão → cifra simétrica autenticada</div>
+</div><div class="tools"><button class="btn pri" id="next">Próximo passo</button><button class="btn" id="all">Mostrar tudo</button></div></div>
+<div class="ex"><b>Exemplo</b>O servidor publica a chave ML-KEM; o cliente encapsula e envia o ciphertext; ambos derivam chaves AES-GCM ou ChaCha20-Poly1305.</div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>KEM <mark>não é a cifra que criptografa grandes arquivos ou fluxos</mark>.</li>
+<li><b>KEM</b> estabelece o segredo → <b>KDF</b> deriva chaves → <b>cifra autenticada</b> protege os dados.</li>
+<li>O “ciphertext” do KEM é o encapsulamento, não a mensagem da aplicação.</li>
+<li>KEM não é sinônimo de Diffie-Hellman, embora ambos estabeleçam segredo.</li>
+</ul></details>
+
+<h3 id="assinatura">3.2 Assinatura digital</h3>
+<p>Quem tem a <b>chave privada assina</b>; qualquer um com a <b>chave pública verifica</b>.</p>
+<figure class="fig card">
+<div class="branch">
+<div><div class="node">Mensagem + <b>chave privada</b></div><div class="arrow">↓ assinar</div><div class="node acc">Assinatura</div></div>
+<div><div class="node" id="msg">Mensagem recebida: <b>firmware v1</b></div><div class="arrow">↓ verificar com a <b>chave pública</b></div><div class="node ok" id="ver" aria-live="polite">✓ Assinatura válida: instalar</div></div>
+</div><button class="btn" id="tamper" aria-pressed="false" style="margin-top:10px">Adulterar a mensagem</button></figure>
+<div class="grid">
+<div class="card"><h4>Autenticidade</h4><p>Foi produzida por quem controla a chave privada.</p></div>
+<div class="card"><h4>Integridade</h4><p>Alterar a mensagem invalida a verificação, salvo quebra do esquema.</p></div>
+<div class="card"><h4>Não repúdio</h4><p>Depende também de identidade, custódia da chave, políticas, contexto legal e evidências: <mark>não decorre só do algoritmo</mark>.</p></div>
+</div>
+<div class="ex"><b>Exemplo</b>O fornecedor assina o firmware com ML-DSA; o dispositivo verifica antes de instalar.</div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>Assinatura <b>não cifra</b>: não garante confidencialidade.</li>
+<li>Hash não substitui assinatura: qualquer pessoa pode recalculá-lo.</li>
+<li>Certificado digital não é a assinatura: é o objeto que <mark>vincula uma chave pública a uma identidade</mark>, numa infraestrutura de confiança.</li>
+<li>Não repúdio não é propriedade absoluta do algoritmo.</li>
+</ul></details>
+
+<h3 id="simetrica">3.3 Simétrica e hash na era pós-quântica</h3>
+<p>A PQC foca em substituir a chave pública. Para simétricos e hashes, a resposta costuma ser <mark>ajustar parâmetros</mark>, não trocar de família.</p>
+<div class="branch"><div class="node acc"><b>ML-KEM</b><br>estabelece o segredo</div><div class="node acc"><b>HKDF</b><br>deriva as chaves</div><div class="node acc"><b>AES-256-GCM</b><br>cifra e autentica os dados</div></div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>AES-256 não é algoritmo PQC de chave pública: é simétrico com boa margem contra Grover.</li>
+<li>SHA-256 não é KEM nem assinatura. Colisões e pré-imagens são analisadas separadamente.</li>
+<li>Nem todos os componentes de um protocolo precisam mudar ao mesmo tempo.</li>
+</ul></details>
+<label class="done-row"><input type="checkbox" data-done="mecanismos"> Estudei este capítulo</label>
+</section>
+
+<style>
+.pipe{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.pipe .node{text-align:left;font-size:.95rem}
+.std h4{margin-top:0;font-size:1.3rem}.std dt{font-weight:700;color:var(--soft);font-size:.85rem;margin-top:8px}.std dd{margin:0}
+</style>
+<section id="padroes" data-ch>
+<h2>4. Algoritmos padronizados pelo NIST</h2>
+<p>Em <mark>agosto de 2024</mark> saíram os três primeiros padrões finais: <b>um KEM e dois esquemas de assinatura</b>.</p>
+<div class="grid">
+<div class="card std"><span class="tag ok">FIPS 203 · final</span><h4>4.1 ML-KEM</h4><dl><dt>Origem</dt><dd><mark>CRYSTALS-Kyber</mark></dd><dt>Função</dt><dd><mark>Encapsulamento de chaves</mark></dd><dt>Base</dt><dd>Module-LWE</dd><dt>Parâmetros (categoria)</dt><dd>512 (1) · <b>768 (3)</b> · 1024 (5)</dd><dt>Uso</dt><dd>Segredo para proteger sessões, canais e dados</dd></dl></div>
+<div class="card std"><span class="tag ok">FIPS 204 · final</span><h4>4.2 ML-DSA</h4><dl><dt>Origem</dt><dd><mark>CRYSTALS-Dilithium</mark></dd><dt>Função</dt><dd><mark>Assinatura digital</mark></dd><dt>Base</dt><dd>Module-LWE e Module-SIS</dd><dt>Parâmetros (categoria)</dt><dd>44 (2) · <b>65 (3)</b> · 87 (5)</dd><dt>Uso</dt><dd>Software, firmware, documentos, mensagens</dd></dl></div>
+<div class="card std"><span class="tag ok">FIPS 205 · final</span><h4>4.3 SLH-DSA</h4><dl><dt>Origem</dt><dd><mark>SPHINCS+</mark></dd><dt>Função</dt><dd><mark>Assinatura sem estado</mark></dd><dt>Base</dt><dd>Funções hash</dd><dt>Parâmetros</dt><dd>Variantes SHA2 e SHAKE, com opções de tamanho e desempenho</dd><dt>Uso</dt><dd>Diversidade de pressupostos frente a ML-DSA</dd></dl></div>
+</div>
+<div class="ex"><b>Exemplos</b>Um gateway negocia segredo com <b>ML-KEM-768</b>. Uma autoridade de assinatura de código assina um pacote com <b>ML-DSA-65</b>. Um artefato crítico de longa duração usa <b>SLH-DSA</b>.</div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>Kyber, Dilithium e SPHINCS+ são as linhagens; os <b>nomes padronizados</b> são ML-KEM, ML-DSA e SLH-DSA.</li>
+<li>ML-KEM <mark>não assina nem autentica</mark> o servidor, e não cifra o conteúdo diretamente.</li>
+<li>ML-DSA não encapsula chaves; autentica, mas não torna confidencial.</li>
+<li>768, 44, 65 e 87 <mark>não são tamanhos de chave em bits</mark>.</li>
+<li>Uso em certificados e protocolos depende de formatos, bibliotecas, HSMs, PKI.</li>
+<li>“Sem estado” não quer dizer sem chaves: quer dizer sem estado secreto mutável de uso único a sincronizar.</li>
+<li>Hash não dispensa escolher parâmetros, proteger chaves e verificar com segurança.</li>
+</ul></details>
+
+<h3 id="hqc">4.4 HQC (Hamming Quasi-Cyclic)</h3>
+<p>Selecionado em <b>2025</b> como <mark>KEM adicional baseado em códigos</mark>, para diversificar a base matemática. <span class="tag warn">sem FIPS publicado</span></p>
+<div class="ex"><b>Exemplo</b>Numa estratégia de diversificação, acompanhar a futura especificação do HQC como alternativa de KEM.</div>
+<details class="nc" open><summary>Não confundir</summary><ul><li>HQC é baseado em <b>códigos</b>, não em reticulados.</li><li><mark>Selecionado ≠ FIPS final</mark> nem suporte interoperável.</li><li>Produção deve aguardar especificação final, implementação madura, validação e suporte.</li></ul></details>
+
+<h3 id="estagios">4.5 Em avaliação e não padronizados</h3>
+<figure class="fig"><div class="pipe">
+<div class="node">Submetido / candidato<br><small>BIKE, Classic McEliece (avaliados)</small></div>
+<div class="node">Finalista</div>
+<div class="node warn">Selecionado para padronização<br><small>HQC, Falcon (FN-DSA)</small></div>
+<div class="node warn">Rascunho de padrão<br><small>etapa pública antes do final</small></div>
+<div class="node ok">FIPS publicado<br><small>ML-KEM, ML-DSA, SLH-DSA</small></div>
+</div><figcaption>São estados diferentes. Fora dessa linha: <span class="tag bad">Rainbow quebrado</span> <span class="tag bad">SIKE quebrado</span></figcaption></figure>
+<div class="upd"><span class="tag">Atualização · dez/2026</span><p>A <a href="https://csrc.nist.gov/projects/post-quantum-cryptography">página de PQC do NIST</a> e o <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">IR 8547 final</a> mostram Falcon/FN-DSA e HQC <b>ainda em padronização</b>. Buscas em dezembro de 2026 não apontam rascunho público de nenhum dos dois (número esperado do FN-DSA: FIPS 206).</p></div>
+<div class="ex"><b>Exemplo</b>A equipe de arquitetura separa no inventário: FIPS finais, selecionados em padronização e experimentais.</div>
+<details class="nc" open><summary>Não confundir</summary><ul><li>Estar numa biblioteca <b>não prova</b> que é padrão, seguro ou interoperável.</li><li>Quebrar uma proposta não invalida necessariamente a família inteira.</li></ul></details>
+<label class="done-row"><input type="checkbox" data-done="padroes"> Estudei este capítulo</label>
+</section>
+
+<style>
+.ladder{display:flex;flex-direction:column-reverse;gap:6px}
+.rung{display:grid;grid-template-columns:44px 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
+.rung>b{font:800 1.6rem var(--fd);color:var(--accent);text-align:center}
+</style>
+<section id="categorias" data-ch>
+<h2>5. Categorias de segurança do NIST</h2>
+<p>Cinco categorias que comparam a resistência usando <mark>primitivas clássicas como referência de custo</mark>. Ímpares: <b>busca de chave (AES)</b>. Pares: <b>colisão (SHA)</b>.</p>
+<figure class="fig"><div class="ladder">
+<div class="rung"><b>1</b><div>Busca de chave em <b>AES-128</b><br><span class="tag">ML-KEM-512</span></div></div>
+<div class="rung"><b>2</b><div>Colisão em <b>SHA-256</b><br><span class="tag">ML-DSA-44</span></div></div>
+<div class="rung"><b>3</b><div>Busca de chave em <b>AES-192</b><br><span class="tag">ML-KEM-768</span> <span class="tag">ML-DSA-65</span></div></div>
+<div class="rung"><b>4</b><div>Colisão em <b>SHA-384</b></div></div>
+<div class="rung"><b>5</b><div>Busca de chave em <b>AES-256</b><br><span class="tag">ML-KEM-1024</span> <span class="tag">ML-DSA-87</span></div></div>
+</div><figcaption>Leia de baixo (1) para cima (5).</figcaption></figure>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>Categoria <mark>não garante “bits de segurança” exatos</mark> em todo cenário.</li>
+<li>Não compare o número do nome do algoritmo com a categoria.</li>
+<li>A segurança efetiva depende de implementação, protocolo, aleatoriedade, proteção de chaves e ambiente.</li>
+</ul></details>
+<p><small>Referências: FIPS 203, 204, 205 e documentação do processo PQC.</small></p>
+<label class="done-row"><input type="checkbox" data-done="categorias"> Estudei este capítulo</label>
+</section>
+
+<section id="documentos" data-ch>
+<h2>6. Padrões, protocolos e documentos</h2>
+<figure class="fig"><div class="branch">
+<div><div class="node acc"><b>O algoritmo</b><br>FIPS 203 · 204 · 205</div><p>Parâmetros, operações e requisitos.</p></div>
+<div><div class="node warn"><b>O módulo que o implementa</b><br>FIPS 140-3</div><p>Especificação, interfaces, parâmetros sensíveis, segurança física, testes e garantia.</p></div>
+<div><div class="node ok"><b>A transição</b><br>NIST IR 8547</div><p>Cronograma e retirada de algoritmos legados.</p></div>
+</div><figcaption>Três perguntas diferentes: o que calcular, onde calcular com garantia e quando migrar.</figcaption></figure>
+<div class="ex"><b>Exemplos</b>Um fornecedor declara conformidade com FIPS 203 para ML-KEM-768. Um produto de firmware implementa ML-DSA-65 (FIPS 204). Uma organização adiciona SLH-DSA (FIPS 205) como alternativa. Outra exige módulo validado FIPS 140-3. Outra usa o IR 8547 para planejar a substituição de RSA/ECC.</div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>FIPS 203 não define sozinho protocolo, PKI, política de certificados ou cifra dos dados.</li>
+<li>FIPS 204 não cobre gestão de identidade, emissão de certificados, carimbo do tempo ou validade jurídica.</li>
+<li>FIPS 205 não padroniza uma função hash isolada: especifica um esquema completo.</li>
+<li>FIPS 140-3 <mark>não é algoritmo PQC</mark>; implementar algoritmo FIPS não significa módulo validado.</li>
+<li>Orientação de transição (IR) não é um FIPS.</li>
+</ul></details>
+<div class="upd" id="ir8547"><span class="tag">Atualização · dez/2026</span><h4>O IR 8547 agora é final (outubro de 2026)</h4>
+<p>Para assinaturas (RSA, ECDSA, EdDSA) e estabelecimento de chaves (DH, ECDH, RSA) vulneráveis a quântico:</p>
+<div class="branch"><div class="node warn"><b>Depois de 2030</b><br>descontinuados (<i>deprecated</i>)</div><div class="node bad"><b>Depois de 2035</b><br>proibidos (<i>disallowed</i>) nos padrões e diretrizes do NIST</div></div>
+<p><small>Fonte: <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a>.</small></p></div>
+
+<h3 id="protocolos">6.6 RFCs e protocolos</h3>
+<div class="scroll"><table><tr><th>Protocolo / formato</th><th>O que a integração PQC exige</th></tr>
+<tr><td><b>TLS</b></td><td>Negociação e codificação compatíveis para troca de chaves e assinaturas</td></tr>
+<tr><td><b>X.509 / PKI</b></td><td>Acomodar chaves, assinaturas e tamanhos PQC</td></tr>
+<tr><td><b>SSH</b></td><td>Suporte coordenado em cliente, servidor e bibliotecas</td></tr>
+<tr><td><b>IPsec / IKE</b></td><td>Negociação, fragmentação e limites de tamanho</td></tr>
+<tr><td><b>CMS / COSE</b></td><td>Novos identificadores de algoritmo, estruturas e validação</td></tr></table></div>
+<p><b>Instalar uma biblioteca com ML-KEM não torna a conexão pós-quântica.</b> Teste as condições:</p>
+<div class="logic" data-logic="tls"></div>
+<details class="nc" open><summary>Não confundir</summary><ul><li>Algoritmo padronizado não implica suporte em todos os protocolos.</li><li>Um protocolo com PQC pode ainda usar <b>certificados clássicos</b> para autenticar.</li><li>Negociação híbrida protege o segredo, mas <mark>não torna pós-quântica a assinatura do certificado</mark>.</li></ul></details>
+<label class="done-row"><input type="checkbox" data-done="documentos"> Estudei este capítulo</label>
+</section>
+
+<section id="migracao" data-ch>
+<h2>7. Criptografia híbrida e migração</h2>
+<h3 id="hibrido">7.1 Abordagem híbrida</h3>
+<p>Combina um mecanismo <b>clássico</b> e um <b>pós-quântico</b> para preservar segurança se um deles for quebrado, <mark>desde que a composição seja correta</mark>.</p>
+<figure class="fig"><div class="branch"><div class="node">ECDH<br><small>segredo 1</small></div><div class="node acc">ML-KEM<br><small>segredo 2</small></div></div>
+<div class="arrow">↘ ↙</div><div class="node">KDF + vínculo ao transcript (definidos pelo protocolo)</div><div class="arrow">↓</div><div class="node ok">Segredo de sessão</div></figure>
+<div class="logic" data-logic="hyb"></div>
+<details class="nc" open><summary>Não confundir</summary><ul>
+<li>Não é “usar RSA e ML-KEM em paralelo” sem especificar como combinar.</li>
+<li>Combinações improvisadas podem introduzir vulnerabilidades.</li>
+<li>KEM híbrido não torna pós-quânticos assinaturas, certificados, armazenamento etc.</li>
+<li>“Suporte híbrido” vale para um protocolo e versão específicos.</li>
+</ul></details>
+
+<h3 id="agilidade">7.2 Criptoagilidade</h3>
+<p><b>Capacidade organizacional e técnica</b> de substituir algoritmos, parâmetros, bibliotecas, protocolos e chaves <mark>sem redesenhar os sistemas</mark>.</p>
+<div class="ex"><b>Exemplo</b>Camada de abstração criptográfica + inventário central permitem trocar RSA sem alterar a lógica de negócio.</div>
+<details class="nc" open><summary>Não confundir</summary><ul><li>Não é trocar algoritmos sem governança.</li><li>Vai além de biblioteca atualizável: inventário, dependências, formatos, interoperabilidade, políticas, chaves, testes, resposta a vulnerabilidades.</li><li>Abstração excessiva pode esconder escolhas inseguras.</li></ul></details>
+
+<h3 id="inventario">7.3 Inventário criptográfico</h3>
+<p>A migração <b>começa</b> descobrindo onde há criptografia, inclusive indireta.</p>
+<div class="grid">
+<div class="card"><h4>Redes e acesso</h4><ul><li>Certificados TLS e X.509</li><li>Chaves SSH</li><li>VPNs, IPsec/IKE, equipamentos de rede</li></ul></div>
+<div class="card"><h4>Guarda de chaves</h4><ul><li>HSMs, smart cards, tokens, módulos</li><li>Assinaturas de código, firmware, documentos, atualizações</li></ul></div>
+<div class="card"><h4>Dados e software</h4><ul><li>Bancos, backups, arquivos, dados em trânsito</li><li>Bibliotecas, SOs, embarcados, terceiros</li></ul></div>
+<div class="card"><h4>Atributos a registrar</h4><ul><li>Algoritmos, tamanhos, curvas, hashes, protocolos, expiração</li><li>Dono, criticidade, exposição, prazo de sigilo</li></ul></div>
+</div>
+<div class="ex"><b>Exemplo</b>Um appliance antigo usa RSA na administração e o fabricante não prevê PQC: vira dependência de migração e risco de ciclo de vida.</div>
+<details class="nc" open><summary>Não confundir</summary><ul><li>Inventário de certificados <mark>≠ inventário criptográfico completo</mark>.</li><li>Buscar chamadas no código não revela appliances, firmware, SaaS e dependências fechadas.</li><li>Prioridade não é só tamanho de chave.</li></ul></details>
+
+<h3 id="prioridade">7.4 Priorização baseada em risco</h3>
+<ol>
+<li><b>Confidencialidade de longa duração</b> (contra HNDL).</li>
+<li><b>Exposição e captura</b>: Internet e dados sensíveis.</li>
+<li><b>Criticidade operacional</b>: serviços essenciais e infraestrutura crítica.</li>
+<li><b>Vida útil tecnológica</b>: substituição lenta.</li>
+<li><b>Dependência de terceiros</b>: fornecedores sem PQC.</li>
+<li><b>Viabilidade</b>: desempenho, mensagens, armazenamento, banda, interoperabilidade.</li>
+</ol>
+<div class="branch"><div class="node bad"><b>Prioridade maior</b><br>Arquivo de pesquisa sigiloso, retenção de 25 anos</div><div class="node"><b>Prioridade menor</b><br>Assinatura de log operacional, retenção de dias</div></div>
+<details class="nc" open><summary>Não confundir</summary><ul><li>“Primeiro o mais crítico” pode não bastar: dados menos críticos hoje podem exigir sigilo por décadas.</li><li>HNDL liga-se ao <b>valor futuro</b> da informação.</li><li>Equilibre risco criptográfico com risco de indisponibilidade ou falha de interoperabilidade.</li></ul></details>
+<label class="done-row"><input type="checkbox" data-done="migracao"> Estudei este capítulo</label>
+</section>
+
+<style>
+.bar{display:grid;grid-template-columns:118px 1fr 62px;gap:8px;align-items:center;font:500 .8rem var(--fm);margin:5px 0}
+.bar i{display:block;height:12px;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}.bar.old i{background:var(--soft)}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section id="operacao" data-ch>
+<h2>8. Implicações operacionais e de segurança</h2>
+<h3 id="tamanhos">8.1 Tamanhos</h3>
+<p>Chaves, assinaturas e ciphertexts maiores afetam <mark>protocolos, MTU, fragmentação, certificados, armazenamento, banda e latência</mark>.</p>
+<figure class="fig card"><b>Bytes por objeto</b> <span class="tag">complemento, fora do material</span><div id="bars"></div><figcaption>Cinza: clássicos. Azul: PQC (FIPS 203, 204, 205). Cada grupo tem escala própria.</figcaption></figure>
+<div class="ex"><b>Exemplo</b>Um certificado PQC pode exceder limites de um equipamento antigo de inspeção TLS e derrubar a conexão.</div>
+<details class="nc" open><summary>Não confundir</summary><ul><li>PQC <b>não é sempre mais lento</b>; há algoritmos competitivos ou superiores em certas métricas.</li><li>Chave pública, assinatura, ciphertext e CPU são métricas distintas.</li><li>Benchmark isolado não substitui teste no protocolo e hardware reais.</li></ul></details>
+
+<h3 id="canais">8.2 Implementação e canais laterais</h3>
+<p>A segurança teórica <b>não protege</b> contra:</p>
+<div class="grid"><div class="node bad">Temporização (<i>timing</i>)</div><div class="node bad">Análise de consumo de energia</div><div class="node bad">Análise eletromagnética</div><div class="node bad">Falhas induzidas (<i>fault injection</i>)</div><div class="node bad">Vazamentos de memória</div><div class="node bad">Aleatoriedade inadequada</div><div class="node bad">Erros de validação de mensagens malformadas</div></div>
+<div class="ex"><b>Exemplo</b>ML-KEM matematicamente correto pode vazar informação pelo tempo de processar ciphertexts inválidos.</div>
+<details class="nc" open><summary>Não confundir</summary><ul><li>Segurança do algoritmo ≠ segurança da implementação.</li><li><i>Constant-time</i> reduz canais de tempo, <mark>não elimina todos os vazamentos</mark>.</li><li>Validação FIPS não substitui análise de risco do produto e do ambiente.</li></ul></details>
+
+<h3 id="chaves">8.3 Gestão e ciclo de vida de chaves</h3>
+<div class="grid"><div class="card"><b>Nascimento</b><ul><li>Geração e entropia</li><li>Armazenamento e proteção</li><li>Backup e recuperação</li></ul></div><div class="card"><b>Uso</b><ul><li>Distribuição de chaves públicas</li><li>Certificados e cadeias de confiança</li><li>Compatibilidade com HSMs e dispositivos</li></ul></div><div class="card"><b>Fim e resposta</b><ul><li>Rotação e revogação</li><li>Destruição segura</li><li>Comprometimento e criptoanálise futura</li></ul></div></div>
+<div class="ex"><b>Exemplo</b>ML-DSA existe na biblioteca, mas HSM, autoridade certificadora ou formato de certificado ainda não suportam.</div>
+<details class="nc" open><summary>Não confundir</summary><ul><li>Suporte de software não implica suporte de HSM.</li><li>Trocar algoritmo não dispensa proteger a chave privada.</li><li>A migração não deve causar reutilização insegura de chaves ou aleatoriedade.</li></ul></details>
+<label class="done-row"><input type="checkbox" data-done="operacao"> Estudei este capítulo</label>
+</section>
+
+<style>
+.road{list-style:none;padding:0;counter-reset:s}.road li{counter-increment:s;position:relative;padding:0 0 16px 48px;margin:0}
+.road li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--card);display:grid;place-items:center;font:700 .95rem var(--fm)}
+.road li:not(:last-child)::after{content:"";position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:var(--line)}
+.q{margin:10px 0}.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--bad)}
+</style>
+<section id="quiz" data-ch>
+<h2>9. Pegadinhas de alta incidência</h2>
+<h3>Quiz: verdadeiro ou falso</h3>
+<p>Mistura as pegadinhas do material com afirmações verdadeiras, para você não acertar marcando sempre “Falso”.</p>
+<p><b id="score" aria-live="polite"></b></p>
+<div id="qz"></div>
+<div class="tools"><button class="btn" id="reshuffle">Embaralhar e recomeçar</button></div>
+<h3>Tabela de consulta</h3>
+<div class="scroll"><table id="tbl"><tr><th>Afirmação errada</th><th>Correção</th></tr></table></div>
+<label class="done-row"><input type="checkbox" data-done="quiz"> Estudei este capítulo</label>
+</section>
+
+<section id="roteiro" data-ch>
+<h2>10. Roteiro para uma organização</h2>
+<ol class="road">
+<li><b>Governança</b><br>Patrocinador, responsáveis, política criptográfica, critérios de aceitação, gestão de riscos.</li>
+<li><b>Inventário</b><br>Algoritmos, protocolos, chaves, certificados, bibliotecas, dispositivos, dados, fornecedores.</li>
+<li><b>Classificação de risco</b><br>Dados sujeitos a HNDL, serviços críticos, ativos de longa vida útil.</li>
+<li><b>Arquitetura-alvo</b><br>Algoritmos aprovados, modos híbridos, categorias, interoperabilidade.</li>
+<li><b>Provas de conceito</b><br>KEM, assinaturas, certificados, TLS, SSH, VPNs, HSMs, aplicações.</li>
+<li><b>Desempenho</b><br>Latência, CPU, memória, mensagens, fragmentação, legados.</li>
+<li><b>Plano de migração</b><br>Ondas, dependências, prazos, contingência, <i>rollback</i>.</li>
+<li><b>Operação contínua</b><br>Padrões, atualizações, vulnerabilidades, criptoanálise, fornecedores.</li>
+</ol>
+<div class="ex"><b>Exemplo</b>Um banco central inventaria TLS externo, VPNs, assinatura de software e HSMs; classifica dados de longo sigilo; testa ML-KEM; planeja PKI e dispositivos de borda.</div>
+<details class="nc" open><summary>Não confundir</summary><ul><li>Não é atualizar uma biblioteca: é <b>programa transversal</b> (arquitetura, segurança, infraestrutura, compras, desenvolvimento, PKI, fornecedores).</li><li>Adotar em laboratório ≠ autorizar em produção.</li><li>Preveja interoperabilidade externa e coexistência.</li></ul></details>
+<label class="done-row"><input type="checkbox" data-done="roteiro"> Estudei este capítulo</label>
+</section>
+
+<section id="sintese" data-ch>
+<h2>12. Síntese para revisão</h2>
+<div class="grid">
+<div class="card"><h4>PQC</h4><p>Criptografia <mark>clássica</mark> contra ataques quânticos.</p></div>
+<div class="card"><h4>Shor</h4><p>Ameaça <mark>RSA, DH, DSA, ECDH, ECDSA</mark>.</p></div>
+<div class="card"><h4>Grover</h4><p>Aceleração <mark>quadrática</mark>; mais margem em simétrica e hash.</p></div>
+<div class="card"><h4>ML-KEM</h4><p><mark>FIPS 203</mark> · KEM · Kyber · Module-LWE.</p></div>
+<div class="card"><h4>ML-DSA</h4><p><mark>FIPS 204</mark> · assinatura · Dilithium · reticulados.</p></div>
+<div class="card"><h4>SLH-DSA</h4><p><mark>FIPS 205</mark> · assinatura sem estado · SPHINCS+ · hash.</p></div>
+<div class="card"><h4>HQC</h4><p><mark>Códigos</mark>; selecionado, sem FIPS final.</p></div>
+<div class="card"><h4>Híbrido</h4><p>Clássico + PQC com <mark>composição correta</mark>.</p></div>
+<div class="card"><h4>Criptoagilidade</h4><p>Trocar mecanismos com <mark>governança e baixo impacto</mark>.</p></div>
+<div class="card"><h4>HNDL</h4><p>Captura hoje, <mark>decifra no futuro</mark>.</p></div>
+<div class="card"><h4>FIPS 140-3</h4><p><mark>Módulos</mark> criptográficos, não é algoritmo.</p></div>
+<div class="card"><h4>Migração</h4><p>Inventário, risco, testes, interoperabilidade, fornecedores, PKI, HSMs, operação.</p></div>
+</div>
+<h3 id="referencias">Referências (seção 11)</h3>
+<ul>
+<li><a href="https://csrc.nist.gov/pubs/fips/203/final">NIST FIPS 203 (ML-KEM)</a></li>
+<li><a href="https://csrc.nist.gov/pubs/fips/204/final">NIST FIPS 204 (ML-DSA)</a></li>
+<li><a href="https://csrc.nist.gov/pubs/fips/205/final">NIST FIPS 205 (SLH-DSA)</a></li>
+<li><a href="https://csrc.nist.gov/pubs/fips/140-3/final">NIST FIPS 140-3</a></li>
+<li><a href="https://csrc.nist.gov/projects/post-quantum-cryptography">NIST Post-Quantum Cryptography</a></li>
+<li><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a></li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST SP 800-57 Parte 1 Rev. 5</a> (gestão de chaves)</li>
+<li>Shor (1994), <i>Algorithms for Quantum Computation: Discrete Logarithms and Factoring</i></li>
+<li>Grover (1996), <i>A fast quantum mechanical algorithm for database search</i></li>
+<li>Regev (2005), <i>On lattices, learning with errors, random linear codes, and cryptography</i></li>
+<li>McEliece (1978), <i>A Public-Key Cryptosystem Based On Algebraic Coding Theory</i></li>
+<li>Castryck e Decru (2022), <i>An efficient key recovery attack on SIDH</i></li>
+</ul>
+<div class="card"><b>Como usar:</b> definições e parâmetros → FIPS 203-205; gestão de chaves → SP 800-57; transição → IR 8547; fundamentos → Shor, Grover, Regev, McEliece; status de padronização → página oficial do NIST.</div>
+<label class="done-row"><input type="checkbox" data-done="sintese"> Estudei este capítulo</label>
+</section>
+</main>
+</div>
+
+<style>
+.logic{margin:14px 0}.gate{border:2px dashed var(--line);border-radius:10px;padding:8px;margin:6px 0;min-width:0}
+.gate>.op{font:700 .75rem var(--fm);color:var(--soft);display:block;margin-bottom:4px}
+.gate.on{border-color:var(--ok)}.gate.off{border-color:var(--bad)}
+.sw{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:2px solid var(--bad);background:var(--bad-bg);border-radius:8px;padding:8px 10px;margin:5px 0}
+.sw b{font:700 .75rem var(--fm);min-width:2.6em;color:var(--bad)}
+.sw[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-bg)}.sw[aria-pressed="true"] b{color:var(--ok)}
+.res{font-weight:700;border-radius:8px;padding:10px;text-align:center;margin-top:6px}
+.res.good{background:var(--ok-bg);color:var(--ok)}.res.ruim{background:var(--bad-bg);color:var(--bad)}
+</style>
+<script>
+(function(){
+var $=function(s,e){return (e||document).querySelector(s)},$$=function(s,e){return [].slice.call((e||document).querySelectorAll(s))};
+var store={get:function(k,d){try{var v=localStorage.getItem('pqc:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem('pqc:'+k,JSON.stringify(v))}catch(e){}}};
+
+/* portas lógicas */
+function L(t,on){return{t:t,on:on}}
+var LOGIC={
+ hndl:{title:'Quando o HNDL se concretiza? Ligue e desligue as condições',tree:{op:'E',kids:[L('O tráfego foi capturado e guardado',true),L('A troca de chaves usou RSA/ECDH (vulnerável a Shor)',true),L('Surge um computador quântico relevante',true),L('O dado ainda é sensível quando isso acontece',true)]},out:function(v){return v?['ruim','Confidencialidade comprometida: todas as condições se cumpriram']:['good','Este ataque não se concretiza: falta pelo menos uma condição']}},
+ hyb:{title:'O segredo híbrido continua protegido? Simule uma quebra',tree:{op:'E',kids:[L('Composição correta (KDF + transcript binding)',true),{op:'OU',kids:[L('ECDH continua seguro',true),L('ML-KEM continua seguro',true)]}]},out:function(v){return v?['good','Segredo de sessão protegido']:['ruim','Proteção não garantida']}},
+ tls:{title:'A conexão TLS é pós-quântica por inteiro?',tree:{op:'E',kids:[{op:'E',name:'Troca de chaves',kids:[L('Cliente e biblioteca TLS suportam o grupo com ML-KEM',true),L('Servidor e biblioteca TLS suportam o mesmo grupo',true),L('A política permite e o grupo é de fato negociado',true)]},{op:'E',name:'Autenticação',kids:[L('Certificados e cadeia com assinatura PQC',false),L('Cliente valida essas assinaturas',false)]}]},out:function(v,t){return v?['good','Troca de chaves e autenticação pós-quânticas']:t.kids[0].val?['ruim','Só a troca de chaves é PQ; a autenticação continua clássica']:['ruim','A troca de chaves não é pós-quântica']}}
+};
+$$('[data-logic]').forEach(function(host){
+ var c=LOGIC[host.dataset.logic],box=document.createElement('div');box.className='card';
+ box.innerHTML='<b>'+c.title+'</b>';
+ var res=document.createElement('div');res.setAttribute('aria-live','polite');
+ function build(n){
+  if(n.t){var b=document.createElement('button');b.className='sw';n.el=b;b.onclick=function(){n.on=!n.on;up()};return b}
+  var d=document.createElement('div');n.el=d;d.innerHTML='<span class="op">'+(n.name?n.name+' · ':'')+(n.op==='E'?'E: todas precisam valer':'OU: basta uma')+'</span>';
+  n.kids.forEach(function(k){d.appendChild(build(k))});return d}
+ function ev(n){
+  if(n.t){n.val=n.on;n.el.setAttribute('aria-pressed',n.on);n.el.innerHTML='<b>'+(n.on?'SIM':'NÃO')+'</b><span>'+n.t+'</span>';return n.val}
+  var vs=n.kids.map(ev);n.val=n.op==='E'?vs.every(Boolean):vs.some(Boolean);n.el.className='gate '+(n.val?'on':'off');return n.val}
+ function up(){var o=c.out(ev(c.tree),c.tree);res.className='res '+o[0];res.textContent='→ '+o[1]}
+ box.appendChild(build(c.tree));box.appendChild(res);host.appendChild(box);up();
+});
+
+/* AES / Grover */
+$$('[data-aes]').forEach(function(b){b.onclick=function(){$$('[data-aes]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});var n=+b.dataset.aes;$('#aesOut').innerHTML='Busca clássica: '+n+' bits → com Grover idealizado: <b>≈'+n/2+' bits</b>.'}});
+
+/* Mosca */
+var mv=store.get('mosca',null);
+if(mv){$('#mx').value=mv[0];$('#my').value=mv[1];$('#mz').value=mv[2]}
+function mosca(){var x=+$('#mx').value,y=+$('#my').value,z=+$('#mz').value,r=x+y>z;
+ $('#vx').textContent=x;$('#vy').textContent=y;$('#vz').textContent=z;
+ $('#mres').className='node '+(r?'bad':'ok');
+ $('#mres').textContent=x+' + '+y+' = '+(x+y)+(r?' > '+z+': em risco, priorize':' ≤ '+z+': há folga nessa hipótese');store.set('mosca',[x,y,z])}
+['#mx','#my','#mz'].forEach(function(i){$(i).addEventListener('input',mosca)});mosca();
+
+/* reticulado */
+(function(){var s='';for(var i=-2;i<12;i++)for(var j=0;j<6;j++){var x=20+i*34+j*12,y=20+j*30;if(x>5&&x<315)s+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="currentColor" opacity=".55"/>'}
+ s+='<circle cx="168" cy="80" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="168" y1="80" x2="180" y2="92" stroke="currentColor" stroke-dasharray="3 2"/><circle cx="180" cy="92" r="5" style="fill:var(--bad)"/><text x="190" y="98" font-size="12" fill="currentColor" style="paint-order:stroke;stroke:var(--card);stroke-width:4">+ erro</text>';
+ $('#lat').innerHTML=s})();
+
+/* Merkle */
+function merkle(k){var a=+k<3?'a':'b',sib={1:'2',2:'1',3:'4',4:'3'}[k],oth=a==='a'?'b':'a';
+ $$('[data-n]').forEach(function(e){var n=e.dataset.n;e.className=(n===k||n===a||n==='r')?'path':(n===sib||n===oth)?'aux':''});
+ $$('[data-leaf]').forEach(function(e){e.className=e.dataset.leaf===k?'path':''});
+ var sub='₀₁₂₃₄';$('#mk').innerHTML='Para validar a OTS'+sub[k]+', o verificador recebe os nós <b>laranja</b> (H(OTS'+sub[sib]+') e '+(oth==='a'?'H(1,2)':'H(3,4)')+'), recalcula os <b>azuis</b> e compara com a raiz.'}
+$$('[data-leaf]').forEach(function(b){b.onclick=function(){merkle(b.dataset.leaf)}});merkle('1');
+
+/* KEM */
+var steps=$$('#seq .step'),cur=1;
+function kem(){steps.forEach(function(s,i){s.classList.toggle('on',i<cur)});$('#next').textContent=cur<5?'Próximo passo':'Recomeçar'}
+$('#next').onclick=function(){cur=cur<5?cur+1:1;kem()};$('#all').onclick=function(){cur=5;kem()};
+
+/* assinatura */
+$('#tamper').onclick=function(){var t=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',t);this.textContent=t?'Restaurar a mensagem':'Adulterar a mensagem';
+ $('#msg').innerHTML='Mensagem recebida: <b>'+(t?'firmware v1 + código injetado':'firmware v1')+'</b>';
+ $('#ver').className='node '+(t?'bad':'ok');$('#ver').textContent=t?'✗ Verificação falhou: rejeitar':'✓ Assinatura válida: instalar'};
+
+/* tamanhos */
+var groups=[['Chave pública / compartilhamento',[['X25519',32,1],['ML-KEM-768',1184],['ML-DSA-65',1952],['SLH-DSA-128s',32]]],['Assinatura',[['ECDSA P-256',64,1],['ML-DSA-44',2420],['ML-DSA-65',3309],['SLH-DSA-128s',7856]]],['Ciphertext / resposta KEM',[['X25519',32,1],['ML-KEM-768',1088],['ML-KEM-1024',1568]]]];
+$('#bars').innerHTML=groups.map(function(g){var m=Math.max.apply(0,g[1].map(function(r){return r[1]}));return '<h4>'+g[0]+'</h4>'+g[1].map(function(r){return '<div class="bar'+(r[2]?' old':'')+'"><span>'+r[0]+'</span><span><i style="width:'+r[1]/m*100+'%"></i></span><b>'+r[1].toLocaleString('pt-BR')+'</b></div>'}).join('')}).join('');
+
+/* pegadinhas + quiz */
+var TRAPS=[
+['PQC é criptografia feita em computadores quânticos.','Em geral são algoritmos executados em computadores clássicos, projetados para resistir a ataques quânticos.'],
+['Shor quebra AES-256.','Shor ameaça fatoração e logaritmo discreto. Grover afeta a busca e reduz a margem simétrica.'],
+['ML-KEM é um algoritmo de assinatura.','É um mecanismo de encapsulamento de chaves.'],
+['ML-DSA é usado para cifrar arquivos.','É um algoritmo de assinatura digital.'],
+['SLH-DSA é uma função hash.','É um esquema completo de assinatura baseado em hash.'],
+['Kyber, Dilithium e SPHINCS+ são os nomes dos FIPS finais.','Os nomes padronizados são ML-KEM, ML-DSA e SLH-DSA; os antigos identificam as propostas.'],
+['AES precisa ser substituído por um algoritmo PQC.','Em geral basta ajustar o tamanho da chave; AES-256 é robusto contra Grover idealizado.'],
+['Um algoritmo FIPS garante que todo o sistema é seguro.','Protocolo, implementação, módulo, chaves, configuração e operação também importam.'],
+['Se o KEM é pós-quântico, o canal inteiro é pós-quântico.','Autenticação, assinaturas, certificados e outros componentes também precisam ser avaliados.'],
+['Híbrido é sempre seguro.','A composição deve ser padronizada ou cuidadosamente especificada e implementada.'],
+['Todos os algoritmos PQC têm a mesma base matemática.','Há reticulados, códigos, hashes, multivariadas e isogenias.'],
+['Um algoritmo selecionado para padronização já é FIPS final.','Seleção, rascunho e publicação final são etapas diferentes.'],
+['“Categoria 5” significa chave de 5 bits ou 5.000 bits.','É uma categoria de comparação de resistência definida pelo NIST.']];
+var TRUE=[
+['SLH-DSA não depende de um estado secreto mutável de uso único.','É o que significa “sem estado”.'],
+['HQC é um KEM baseado em códigos.','Foi selecionado em 2025 para diversificar a base matemática.'],
+['ML-KEM-768 pertence à categoria de segurança 3.','Referência: esforço equivalente a quebrar AES-192.'],
+['SIKE foi quebrado por um ataque clássico em 2022.','Não exigiu computador quântico.'],
+['XMSS e LMS exigem controle rigoroso de estado.','Índices nunca podem ser reutilizados.'],
+['HNDL ameaça dados de longa confidencialidade mesmo antes de existir computador quântico capaz.','A captura acontece hoje.'],
+['Implementar um algoritmo FIPS não implica validação FIPS 140-3 do módulo.','Algoritmo e módulo são avaliados separadamente.'],
+['O IR 8547 final prevê proibir RSA e ECC vulneráveis depois de 2035.','Antes disso, ficam descontinuados depois de 2030.']];
+TRAPS.forEach(function(t){var tr=$('#tbl').insertRow();tr.insertCell().textContent=t[0];var c=tr.insertCell();c.innerHTML='<b>Falso.</b> ';c.appendChild(document.createTextNode(t[1]))});
+function quiz(){var all=TRAPS.map(function(t){return[t[0],t[1],false]}).concat(TRUE.map(function(t){return[t[0],t[1],true]}));
+ for(var i=all.length-1;i>0;i--){var j=Math.random()*(i+1)|0,x=all[i];all[i]=all[j];all[j]=x}
+ var host=$('#qz'),n=0,ok=0;host.innerHTML='';
+ function sc(){$('#score').textContent='Acertos: '+ok+' de '+n+' respondidas ('+all.length+' no total)'}sc();
+ all.forEach(function(q,i){var d=document.createElement('div');d.className='card q';d.innerHTML='<p><b>'+(i+1)+'.</b> '+q[0]+'</p><div class="tools"><button class="btn">Verdadeiro</button><button class="btn">Falso</button></div><p aria-live="polite"></p>';
+  var bs=$$('button',d);bs.forEach(function(b,k){b.onclick=function(){if(d.dataset.done)return;d.dataset.done=1;var right=(k===0)===q[2];n++;if(right)ok++;b.setAttribute('aria-pressed','true');d.classList.add(right?'right':'wrong');d.lastChild.innerHTML='<b>'+(right?'✓ Correto. ':'✗ Errou. ')+'É '+(q[2]?'verdadeiro':'falso')+'.</b> '+q[1];sc()}});
+  host.appendChild(d)})}
+$('#reshuffle').onclick=function(){quiz();$('#quiz').scrollIntoView()};quiz();
+
+/* ferramentas */
+$('#recall').onclick=function(){var on=document.body.classList.toggle('recall');this.setAttribute('aria-pressed',on);this.textContent=on?'Modo revisão ligado: toque para revelar':'Modo revisão: ocultar grifos';$$('mark').forEach(function(m){m.classList.remove('show');if(on)m.tabIndex=0;else m.removeAttribute('tabindex')})};
+function reveal(e){if(document.body.classList.contains('recall')&&e.target.closest('mark')){e.preventDefault();e.target.closest('mark').classList.toggle('show')}}
+document.addEventListener('click',reveal);document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='MARK')reveal(e)});
+$('#toggleNc').onclick=function(){var open=!$('details.nc').open;$$('details.nc').forEach(function(d){d.open=open});this.textContent=open?'Recolher “Não confundir”':'Expandir “Não confundir”'};
+
+/* progresso e navegação */
+var done=store.get('done',{});
+function prog(){var n=0;$$('[data-done]').forEach(function(c){var v=!!done[c.dataset.done];c.checked=v;if(v)n++;$('#nav a[href="#'+c.dataset.done+'"]').classList.toggle('done',v)});$('#pg').value=n;$('#pgt').textContent=n+' de 11 capítulos estudados'}
+$$('[data-done]').forEach(function(c){c.onchange=function(){done[c.dataset.done]=c.checked;store.set('done',done);prog()}});prog();
+var secs=$$('[data-ch]'),last;
+function spy(){var c=secs[0];secs.forEach(function(s){if(s.getBoundingClientRect().top<140)c=s});if(c===last)return;last=c;$$('#nav a').forEach(function(a){var on=a.hash==='#'+c.id;a.classList.toggle('on',on);if(on&&window.innerWidth<900){var nv=$('#nav');nv.scrollLeft=a.offsetLeft-nv.offsetLeft-20}})}
+addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>
