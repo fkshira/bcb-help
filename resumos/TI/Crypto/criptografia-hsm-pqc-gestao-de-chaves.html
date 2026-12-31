@@ -1,0 +1,1364 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Criptografia, HSM e gestão de chaves</title><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Source+Serif+4:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"><style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#14232e;--mut:#536773;--line:#d3dee4;--key:#a86b00;--hl:#ffe08a;--ex:#08756b;--peg:#b3303f;--def:#2e55a8;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a22;--card:#152630;--ink:#e3edf2;--mut:#9fb3bf;--line:#2b414e;--key:#f0b645;--hl:#6b5200;--ex:#4fc9bb;--peg:#ff8290;--def:#8fb0ff;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Source Serif 4",Georgia,serif}
+h1,h2,h3,h4,nav,button,figcaption,.flow,.chain,.tools{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.3}
+header,.wrap{max-width:1180px;margin:auto;padding:20px 16px}h1{font-size:clamp(1.8rem,5vw,3rem);margin:.3em 0}a{color:var(--def);overflow-wrap:anywhere}
+.chain,.flow{display:flex;flex-wrap:wrap;gap:8px 26px;counter-reset:s}.chain a,.flow span{position:relative;border:2px solid var(--key);border-radius:8px;padding:8px 12px;background:var(--card);color:var(--ink);text-decoration:none;font-size:.9rem}
+.chain b{display:block;font-size:1.1rem;color:var(--key)}.flow span:not(:last-child)::after,.chain a:not(:last-child)::after{content:"➜";position:absolute;right:-21px;top:50%;translate:0 -50%;color:var(--key)}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px}nav{position:sticky;top:0;align-self:start;display:flex;flex-direction:column}
+nav a{padding:8px 10px;border-left:3px solid var(--line);color:var(--mut);text-decoration:none}nav i{font-style:normal;margin-right:8px}nav a.on{border-color:var(--key);color:var(--ink);font-weight:700;background:var(--card)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}button{font-size:.9rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px clamp(14px,4vw,40px) 28px;margin-bottom:20px}section>*{max-width:78ch}
+h2{border-bottom:4px solid var(--key);padding-bottom:8px}h3{margin-top:2.2em;font-size:1.35rem}h4{margin-top:1.8em;color:var(--key)}
+mark{background:var(--hl);color:inherit;padding:0 3px}.ex,.peg,.at,.def{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);padding:10px 14px}
+.ex{--c:var(--ex)}.peg{--c:var(--peg)}.at{--c:var(--key)}.def{--c:var(--def)}.noex .ex{display:none}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--bg)}
+figure{margin:20px 0;padding:16px;border:1px dashed var(--key);border-radius:10px;background:var(--bg)}figcaption{font-weight:700;margin-bottom:12px}
+.tree>b{display:inline-block;background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:6px}.tree ul{list-style:none;margin:0 0 0 14px;padding:0;border-left:2px solid var(--key)}
+.tree li{padding:12px 0 0 20px;position:relative}.tree li::before{content:"";position:absolute;left:0;top:25px;width:14px;border-top:2px solid var(--key)}.tree em{display:block;color:var(--mut)}
+#mosca label,#gate label{display:block}input[type=range]{width:100%;accent-color:var(--key)}.bar{position:relative;display:flex;height:22px;background:var(--line);margin-top:12px}.bar i{background:var(--def)}.bar i+i{background:var(--ex)}.bar u{position:absolute;top:-5px;bottom:-5px;width:4px;background:var(--peg)}
+.res{font-weight:700;color:var(--ex)}.res.no{color:var(--peg)}#quorum button{margin:0 6px 6px 0}
+.q{border-top:1px solid var(--line);padding:6px 0 14px}.q.ok .fb{color:var(--ex)}.q.err .fb{color:var(--peg)}li:has(input){list-style:none}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:32px}
+body:not(.all) section:not(.on){display:none}
+@media(max-width:800px){.wrap{display:block}nav{position:sticky;flex-direction:row;overflow-x:auto;background:var(--bg);z-index:2;white-space:nowrap;margin-bottom:12px}nav a{border-left:0;border-bottom:3px solid var(--line)}}
+@media print{nav,.tools,.pn{display:none}.wrap{display:block}body section{display:block!important}}
+</style></head><body>
+<header><h1>Criptografia, proteção de chaves e gestão de acessos privilegiados</h1><p>Tópicos 6.4 a 6.7 do edital. Adapte as recomendações à classificação da informação, ao risco, à arquitetura, aos contratos e à regulamentação aplicável.</p><div class="chain"><a href="#c2"><b>Algoritmo</b>protege a operação</a><a href="#c4"><b>Chave</b>controla a operação</a><a href="#c3"><b>HSM</b>protege e executa</a><a href="#c4"><b>Ciclo de vida</b>governa a chave</a><a href="#c5"><b>Integração</b>usa sem enfraquecer</a></div></header>
+<div class="wrap"><nav><a href="#c1"><i>1</i>Visão geral</a><a href="#c2"><i>2</i>Migração pós-quântica</a><a href="#c3"><i>3</i>HSM</a><a href="#c4"><i>4</i>Ciclo de vida</a><a href="#c5"><i>5</i>Integração</a><a href="#c6"><i>6</i>Cenários</a><a href="#c7"><i>7</i>Revisão e quiz</a><a href="#c8"><i>8</i>Referências</a><a href="#c9"><i>9</i>Síntese</a></nav><main><div class="tools"><button data-t="all" aria-pressed="false">Mostrar todos os capítulos</button><button data-t="noex" aria-pressed="false">Ocultar exemplos</button></div><section id="c1"><h2>1. Visão geral e mapa conceitual</h2><p>Os quatro tópicos do edital formam uma sequência lógica:</p>
+<ol>
+<li><strong>Migração pós-quântica:</strong> identificar a dependência de algoritmos vulneráveis a computadores quânticos e planejar sua substituição.</li>
+<li><strong>HSM:</strong> dispor de um ambiente especializado para gerar, armazenar e utilizar chaves e executar operações criptográficas sob controles reforçados.</li>
+<li><strong>Ciclo de vida das chaves:</strong> governar a chave desde sua criação até sua destruição, incluindo uso, proteção, backup, rotação e revogação.</li>
+<li><strong>Integração:</strong> conectar aplicações e serviços ao HSM sem expor desnecessariamente o material secreto.</li>
+</ol>
+<p>A segurança criptográfica não depende apenas do algoritmo. Depende também da geração da chave, de sua confidencialidade, do controle de uso, da implementação, dos protocolos, dos sistemas que a consomem e da capacidade de responder a comprometimentos.</p>
+<p class="ex"><strong>Exemplo integrador:</strong> um serviço de assinatura de documentos utiliza uma chave privada mantida em HSM. A aplicação autentica-se perante o módulo e solicita a assinatura de um resumo criptográfico (<em>hash</em>). O HSM aplica a operação com a chave protegida e devolve a assinatura. A aplicação <mark>não precisa receber a chave privada</mark>. Se o algoritmo de assinatura precisar ser substituído por uma alternativa pós-quântica, será necessário atualizar não só o HSM, mas também a aplicação, os certificados, os protocolos, os validadores e os sistemas que confiam na assinatura.</p>
+<h3>1.1. Vocabulário essencial</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Termo</th>
+<th>Significado</th>
+<th>Não confundir com</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Criptografia de chave simétrica</td>
+<td>Usa a mesma chave secreta para cifrar e decifrar, ou para operações equivalentes de proteção/autenticação.</td>
+<td>Criptografia assimétrica.</td>
+</tr>
+<tr>
+<td>Criptografia de chave pública/assimétrica</td>
+<td>Usa um par matematicamente relacionado de chaves pública e privada, com funções distintas.</td>
+<td>Criptografia pós-quântica: esta é uma família de construções, não uma terceira categoria baseada em “três chaves”.</td>
+</tr>
+<tr>
+<td>Chave criptográfica</td>
+<td>Parâmetro secreto ou público que controla uma operação criptográfica.</td>
+<td>Senha, certificado ou algoritmo.</td>
+</tr>
+<tr>
+<td>Certificado digital</td>
+<td>Estrutura que vincula uma identidade a uma chave pública, normalmente assinada por uma autoridade certificadora.</td>
+<td>A chave privada correspondente.</td>
+</tr>
+<tr>
+<td>Material de chave (<em>keying material</em>)</td>
+<td>Chave e informações associadas necessárias à sua gestão e utilização.</td>
+<td>Apenas o arquivo ou objeto que contém a chave.</td>
+</tr>
+<tr>
+<td>Criptoperíodo (<em>cryptoperiod</em>)</td>
+<td>Intervalo durante o qual uma chave é autorizada para uso, conforme política.</td>
+<td>Prazo de validade de um certificado, embora possam estar relacionados.</td>
+</tr>
+<tr>
+<td>Módulo criptográfico</td>
+<td>Implementação de hardware, software ou combinação dos dois que executa funções criptográficas e protege parâmetros sensíveis.</td>
+<td>Necessariamente um HSM físico.</td>
+</tr>
+<tr>
+<td>HSM</td>
+<td>Módulo de segurança de hardware dedicado a operações criptográficas e proteção de material criptográfico.</td>
+<td>Um servidor comum com biblioteca criptográfica.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Referências-base:</strong> NIST SP 800-57 Part 1 Rev. 5 (gestão de chaves); FIPS 140-3 (requisitos de módulos criptográficos); OASIS PKCS #11 (interface de tokens criptográficos).</p>
+<div class="pn"><span></span><a href="#c2">Próximo: Migração pós-quântica</a></div></section><section id="c2"><h2>2. Migração para soluções resistentes a ataques quânticos (6.4)</h2><h3>2.1. O problema: por que a computação quântica afeta a criptografia?</h3>
+<p>Um computador quântico suficientemente poderoso e tolerante a falhas poderá executar algoritmos que ameaçam determinados mecanismos criptográficos de chave pública amplamente utilizados hoje.</p>
+<p>O principal impacto esperado recai sobre:</p>
+<ul>
+<li><strong>RSA</strong>, cuja segurança depende de dificuldades relacionadas à fatoração de inteiros;</li>
+<li><strong>Criptografia de curvas elípticas (ECC)</strong>, incluindo ECDH e ECDSA, cuja segurança depende de problemas de logaritmo discreto em curvas elípticas;</li>
+<li><strong>Troca/estabelecimento de chaves</strong> baseado em problemas matemáticos que podem ser resolvidos eficientemente por algoritmos quânticos conhecidos, como o algoritmo de Shor.</li>
+</ul>
+<p>Já os algoritmos simétricos e as funções hash não são afetados da mesma maneira. O algoritmo de Grover oferece uma aceleração quadrática teórica para busca, o que pode reduzir a margem de segurança efetiva. Em termos gerais, isso pode ser mitigado, conforme o caso, com tamanhos de chave maiores e parâmetros adequados. Não significa que AES e SHA-2 se tornem automaticamente inúteis.</p>
+<p class="ex"><strong>Exemplo:</strong> uma organização utiliza RSA para proteger o estabelecimento de chaves em conexões e ECDSA para assinar atualizações de software. Um computador quântico criptanaliticamente relevante poderia ameaçar esses mecanismos. O AES utilizado para cifrar os arquivos não sofre o mesmo tipo de quebra por Shor, embora deva ser avaliado quanto ao tamanho de chave e aos parâmetros empregados.</p>
+<h3>2.1.1. Ameaça “harvest now, decrypt later” (coletar agora, decifrar depois)</h3>
+<p>É a possibilidade de um adversário copiar hoje comunicações ou dados cifrados e armazená-los para tentar decifrá-los no futuro, quando dispuser de capacidade quântica suficiente.</p>
+<p>O risco é especialmente importante quando:</p>
+<ul>
+<li>os dados permanecem sensíveis por muitos anos;</li>
+<li>a informação trafega por redes que podem ser monitoradas;</li>
+<li>a organização não consegue substituir rapidamente protocolos e equipamentos;</li>
+<li>o sigilo futuro é relevante mesmo que a informação não tenha valor imediato para o atacante.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> dados estratégicos cifrados hoje podem continuar confidenciais por 15 anos. Mesmo que não exista hoje um computador quântico capaz de quebrar a proteção, a captura do tráfego agora pode criar um risco futuro.</p>
+<p class="peg"><strong>Pegadinha:</strong> <mark>não é necessário que o computador quântico exista hoje</mark> para que a coleta de dados cifrados represente um risco atual.</p>
+<h3>2.1.2. Computador quântico comum versus computador quântico criptanaliticamente relevante</h3>
+<ul>
+<li><strong>Computador quântico:</strong> dispositivo que explora fenômenos quânticos para processar informação. Sua mera existência não significa que consiga quebrar criptografia moderna.</li>
+<li><strong>Computador quântico criptanaliticamente relevante (CRQC):</strong> expressão usada para um sistema com capacidade suficiente, em escala e confiabilidade, para executar ataques criptanalíticos relevantes contra algoritmos hoje utilizados.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> “já existem computadores quânticos” não equivale a “RSA e ECC já foram quebrados por computadores quânticos”.</p>
+<h3>2.2. Criptografia pós-quântica (PQC)</h3>
+<p class="def"><strong>Definição:</strong> criptografia pós-quântica (<em>Post-Quantum Cryptography — PQC</em>) é o conjunto de algoritmos criptográficos concebidos para resistir a ataques realizados tanto por computadores clássicos quanto por computadores quânticos, com base em problemas matemáticos para os quais não se conhece ataque quântico eficiente que inviabilize os parâmetros padronizados.</p>
+<p>Em geral, PQC é executada em computadores convencionais. Não exige que a organização possua um computador quântico.</p>
+<p class="ex"><strong>Exemplo:</strong> um servidor convencional implementa ML-KEM para estabelecer um segredo compartilhado com outro servidor. O segredo resultante pode ser utilizado por um algoritmo simétrico, como AES, para proteger a sessão.</p>
+<h3>2.2.1. Principais padrões NIST publicados</h3><figure><figcaption>Qual padrão atende à função?</figcaption><div class="tree"><b>O que preciso fazer?</b><ul><li><em>Estabelecer um segredo compartilhado</em><span>FIPS 203: <b>ML-KEM</b>, e depois AES protege os dados</span></li><li><em>Assinar, com base em reticulados</em><span>FIPS 204: <b>ML-DSA</b></span></li><li><em>Assinar, com base em hash e sem estado</em><span>FIPS 205: <b>SLH-DSA</b></span></li></ul></div></figure>
+<p>Os três padrões principais publicados pelo NIST em agosto de 2024 são:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Padrão</th>
+<th>Algoritmo</th>
+<th>Finalidade principal</th>
+<th>Explicação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FIPS 203</td>
+<td>ML-KEM</td>
+<td>Estabelecimento de chave</td>
+<td>Permite que partes estabeleçam um segredo compartilhado por canal público.</td>
+</tr>
+<tr>
+<td>FIPS 204</td>
+<td>ML-DSA</td>
+<td>Assinatura digital</td>
+<td>Permite produzir e verificar assinaturas digitais.</td>
+</tr>
+<tr>
+<td>FIPS 205</td>
+<td>SLH-DSA</td>
+<td>Assinatura digital</td>
+<td>Esquema de assinatura baseado em hash, sem estado (<em>stateless</em>).</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>ML-KEM — Module-Lattice-Based Key-Encapsulation Mechanism</strong></p>
+<ul>
+<li>É um mecanismo de encapsulamento de chave (KEM), derivado do CRYSTALS-KYBER.</li>
+<li>Permite estabelecer um segredo compartilhado entre participantes.</li>
+<li>Não deve ser descrito simplesmente como um algoritmo que cifra diretamente qualquer arquivo ou mensagem.</li>
+<li>O segredo estabelecido é normalmente utilizado por um mecanismo simétrico para proteger os dados.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> dois sistemas usam ML-KEM para obter um segredo compartilhado e, em seguida, derivam chaves de sessão para cifrar o tráfego com AES-GCM.</p>
+<p><strong>ML-DSA — Module-Lattice-Based Digital Signature Algorithm</strong></p>
+<ul>
+<li>É um algoritmo de assinatura digital baseado em reticulados, derivado do CRYSTALS-Dilithium.</li>
+<li>Serve para assinar e verificar mensagens, documentos, código ou outros objetos digitais.</li>
+<li>Não é um mecanismo de cifragem de dados.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> um fornecedor assina uma atualização de firmware com ML-DSA; o dispositivo verifica a assinatura antes de instalar a atualização.</p>
+<p><strong>SLH-DSA — Stateless Hash-Based Digital Signature Algorithm</strong></p>
+<ul>
+<li>É um esquema de assinatura digital baseado em funções hash, derivado do SPHINCS+.</li>
+<li>É chamado <em>stateless</em> porque não exige que o signatário mantenha e atualize um estado secreto de uso para evitar reutilização indevida de índices, como ocorre em esquemas hash-based com estado.</li>
+<li>Pode apresentar assinaturas maiores e desempenho diferente de outras famílias, razão pela qual a escolha depende do caso de uso.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma organização avalia SLH-DSA para assinar artefatos de software em um cenário no qual a diversidade de fundamentos matemáticos seja relevante.</p>
+<p class="at"><strong>Atenção:</strong> ML-KEM é para estabelecimento de segredo; ML-DSA e SLH-DSA são para assinaturas. Não são três alternativas intercambiáveis para a mesma função.</p>
+<h3>2.2.2. Famílias matemáticas e diversidade</h3>
+<p>Os padrões iniciais do NIST incluem algoritmos baseados em reticulados (ML-KEM e ML-DSA) e em funções hash (SLH-DSA). A diversidade de fundamentos matemáticos pode ser relevante para reduzir dependência de uma única família de problemas.</p>
+<p class="peg"><strong>Pegadinha:</strong> “pós-quântico” não significa “baseado em computação quântica”. Os algoritmos PQC são projetados para resistir a ataques quânticos, mas normalmente são executados em hardware clássico.</p>
+<h3>2.3. PQC versus criptografia quântica</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Criptografia pós-quântica (PQC)</th>
+<th>Criptografia quântica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ideia central</td>
+<td>Algoritmos matemáticos resistentes a ataques quânticos.</td>
+<td>Uso de fenômenos quânticos em mecanismos de segurança.</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>Em geral, computadores convencionais.</td>
+<td>Pode exigir equipamentos e canais quânticos específicos.</td>
+</tr>
+<tr>
+<td>Exemplo</td>
+<td>ML-KEM, ML-DSA e SLH-DSA.</td>
+<td>Distribuição quântica de chaves (QKD).</td>
+</tr>
+<tr>
+<td>Objetivo</td>
+<td>Substituir ou complementar mecanismos vulneráveis.</td>
+<td>Explorar propriedades físicas quânticas, por exemplo, para distribuição de chaves.</td>
+</tr>
+</tbody>
+</table></div>
+<p class="ex"><strong>Exemplo:</strong> instalar uma biblioteca que implemente ML-KEM em um servidor é adoção de PQC, não implantação de criptografia quântica.</p>
+<p class="peg"><strong>Pegadinha recorrente:</strong> <mark>PQC e QKD não são sinônimos</mark>. QKD não substitui, por si só, a necessidade de migrar assinaturas digitais, certificados, software e protocolos para algoritmos pós-quânticos.</p>
+<h3>2.4. Avaliação de riscos da migração (6.4)</h3>
+<p>A migração deve ser tratada como programa de modernização criptográfica, e não como simples atualização de biblioteca.</p>
+<h3>2.4.1. Inventário criptográfico</h3>
+<p class="def"><strong>Definição:</strong> levantamento estruturado de onde, como e por que a organização utiliza criptografia, incluindo algoritmos, protocolos, chaves, certificados, aplicações, equipamentos, fornecedores e fluxos de dados.</p>
+<p>O inventário deve registrar, quando aplicável:</p>
+<ul>
+<li>sistema, aplicação, serviço, equipamento e responsável;</li>
+<li>algoritmo, parâmetros e finalidade (cifragem, assinatura, troca de chaves, autenticação, hash);</li>
+<li>protocolo e versão (TLS, SSH, IPsec, VPN, PKI etc.);</li>
+<li>certificados, autoridades certificadoras e dependências;</li>
+<li>localização e criticidade dos dados protegidos;</li>
+<li>prazo durante o qual os dados precisam permanecer confidenciais;</li>
+<li>dependências de HSM, bibliotecas, appliances, firmware e serviços em nuvem;</li>
+<li>fornecedor, versão, suporte e roteiro de atualização;</li>
+<li>possibilidade de substituição, atualização ou desativação.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> inventariar que o portal institucional utiliza TLS com certificado RSA, que o sistema de assinatura usa ECDSA e que a VPN depende de grupos criptográficos específicos.</p>
+<p class="peg"><strong>Pegadinha:</strong> inventário criptográfico não é inventário de chaves secretas em texto claro. Registra metadados e dependências; não deve expor o material secreto.</p>
+<h3>2.4.2. Priorização baseada em risco</h3>
+<p>Nem todos os sistemas precisam migrar ao mesmo tempo. Uma priorização racional considera:</p>
+<ol>
+<li><strong>Sensibilidade e longevidade dos dados:</strong> por quanto tempo o sigilo é necessário?</li>
+<li><strong>Exposição:</strong> o tráfego pode ser capturado por terceiros?</li>
+<li><strong>Impacto:</strong> qual o dano de quebra de confidencialidade, autenticidade ou integridade?</li>
+<li><strong>Dependência de criptografia vulnerável:</strong> quais algoritmos e funções estão envolvidos?</li>
+<li><strong>Complexidade e prazo de migração:</strong> há equipamentos legados, fornecedores ou protocolos difíceis de atualizar?</li>
+<li><strong>Criticidade operacional:</strong> a mudança pode interromper serviços essenciais?</li>
+<li><strong>Capacidade de recuperação:</strong> existem alternativas, rollback e contingência?</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> uma base com dados sigilosos que precisam permanecer protegidos por décadas pode receber prioridade superior à de um sistema que processa informações públicas e pode ser substituído rapidamente.</p>
+<p class="peg"><strong>Pegadinha:</strong> priorizar apenas os sistemas mais expostos à Internet é insuficiente. Um sistema interno pode custodiar informações de alto valor e longa duração.</p>
+<h3>2.4.3. Prazo de confidencialidade, tempo de migração e horizonte quântico</h3><figure><figcaption>Simulador de Mosca: mova os prazos (anos)</figcaption><div id="mosca"><label>X, sigilo dos dados: <output></output><input type="range" min="1" max="30" value="12"></label><label>Y, tempo de migração: <output></output><input type="range" min="1" max="30" value="6"></label><label>Z, horizonte quântico: <output></output><input type="range" min="1" max="30" value="15"></label><div class="bar"><i></i><i></i><u></u></div><p class="res" aria-live="polite"></p></div></figure>
+<p>Uma forma didática de pensar o risco é a lógica associada ao chamado teorema de Mosca:</p>
+<ul>
+<li><strong>X:</strong> tempo durante o qual os dados precisam permanecer protegidos;</li>
+<li><strong>Y:</strong> tempo necessário para migrar os sistemas;</li>
+<li><strong>Z:</strong> horizonte estimado até a capacidade de ataque relevante.</li>
+</ul>
+<p>Se <mark>X + Y alcançar ou ultrapassar Z</mark>, a organização pode não conseguir concluir a migração antes que os dados se tornem vulneráveis.</p>
+<p class="ex"><strong>Exemplo:</strong> dados precisam permanecer secretos por 12 anos e a migração de todos os sistemas levará 6 anos. A organização não deve esperar até que exista um computador quântico capaz de quebrar a criptografia atual para iniciar o trabalho.</p>
+<p>Essa relação é uma heurística de planejamento, não uma fórmula capaz de prever a data de surgimento de um CRQC.</p>
+<h3>2.4.4. Riscos específicos da própria migração</h3>
+<p>A migração também cria riscos:</p>
+<ul>
+<li>implementação incorreta de algoritmos novos;</li>
+<li>incompatibilidade entre clientes, servidores, HSMs e bibliotecas;</li>
+<li>aumento de tamanho de chaves, assinaturas, certificados e mensagens;</li>
+<li>impactos em largura de banda, latência, memória, armazenamento e processamento;</li>
+<li>falhas em dispositivos legados ou embarcados;</li>
+<li>dependência de fornecedor sem suporte ou cronograma claro;</li>
+<li>coexistência prolongada de algoritmos antigos e novos;</li>
+<li>configurações híbridas mal projetadas;</li>
+<li>perda de interoperabilidade ou indisponibilidade;</li>
+<li>dificuldade de revogar e substituir certificados e chaves antigas.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma assinatura pós-quântica maior que a assinatura anterior pode ultrapassar limites de tamanho de mensagens em um protocolo ou equipamento legado.</p>
+<h3>2.5. Planejamento da migração (6.4)</h3>
+<h3>2.5.1. Etapas recomendadas</h3><figure><figcaption>Sequência da migração</figcaption><div class="flow "><span>Governança</span><span>Descoberta</span><span>Avaliação</span><span>Estratégia</span><span>Preparação</span><span>Piloto</span><span>Implantação</span><span>Desativação</span><span>Verificação</span></div></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Atividade</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Governança</td>
+<td>Definir patrocinador, equipe, responsabilidades, política e critérios de risco.</td>
+<td>Programa de migração aprovado.</td>
+</tr>
+<tr>
+<td>2. Descoberta</td>
+<td>Construir inventário criptográfico e mapear dependências.</td>
+<td>Visibilidade dos usos criptográficos.</td>
+</tr>
+<tr>
+<td>3. Avaliação</td>
+<td>Classificar riscos, dados, sistemas e fornecedores.</td>
+<td>Lista priorizada de ativos.</td>
+</tr>
+<tr>
+<td>4. Estratégia</td>
+<td>Definir algoritmos-alvo, arquitetura, padrões e critérios de aceitação.</td>
+<td>Arquitetura e roteiro de migração.</td>
+</tr>
+<tr>
+<td>5. Preparação</td>
+<td>Atualizar bibliotecas, HSMs, PKI, protocolos e contratos.</td>
+<td>Ambiente tecnicamente preparado.</td>
+</tr>
+<tr>
+<td>6. Piloto</td>
+<td>Testar interoperabilidade, desempenho, segurança e operação.</td>
+<td>Evidências e lições aprendidas.</td>
+</tr>
+<tr>
+<td>7. Implantação</td>
+<td>Migrar por ondas, com monitoramento e contingência.</td>
+<td>Sistemas migrados.</td>
+</tr>
+<tr>
+<td>8. Desativação</td>
+<td>Retirar algoritmos vulneráveis conforme política e cronograma.</td>
+<td>Redução da dependência legada.</td>
+</tr>
+<tr>
+<td>9. Verificação</td>
+<td>Auditar configurações, certificados, inventário e exceções.</td>
+<td>Evidência de conformidade e risco residual.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.5.2. Agilidade criptográfica (<em>cryptographic agility</em>)</h3>
+<p class="def"><strong>Definição:</strong> capacidade arquitetural e operacional de substituir algoritmos, parâmetros, bibliotecas, protocolos e formatos criptográficos sem reconstruir integralmente os sistemas consumidores.</p>
+<p>É obtida por abstração de interfaces, configuração centralizada, inventário, gestão de dependências, testes de interoperabilidade e contratos com fornecedores.</p>
+<p class="ex"><strong>Exemplo:</strong> em vez de codificar diretamente um algoritmo em diversos módulos da aplicação, a organização utiliza uma camada criptográfica configurável, que permite selecionar mecanismos aprovados e migrar gradualmente.</p>
+<p class="peg"><strong>Não confundir:</strong></p>
+<ul>
+<li><strong>Agilidade criptográfica:</strong> capacidade de trocar mecanismos criptográficos.</li>
+<li><strong>PQC:</strong> família de mecanismos resistentes a ataques quânticos.</li>
+<li><strong>HSM:</strong> componente que protege chaves e executa operações; pode ou não suportar os algoritmos pós-quânticos necessários.</li>
+</ul>
+<p>Ter um HSM não garante agilidade criptográfica. O módulo, seu firmware, a biblioteca cliente, a API e a aplicação precisam suportar os algoritmos e parâmetros pretendidos.</p>
+<h3>2.5.3. Migração híbrida</h3>
+<p class="def"><strong>Definição:</strong> utilização combinada de mecanismos clássicos e pós-quânticos durante uma transição, quando o protocolo e a implementação oferecem composição segura e interoperável.</p>
+<p class="ex"><strong>Exemplo:</strong> um protocolo pode combinar um mecanismo clássico de acordo de chaves com ML-KEM, derivando um segredo de sessão a partir dos resultados conforme uma construção padronizada.</p>
+<p><strong>Vantagem:</strong> pode manter compatibilidade ou oferecer proteção de transição enquanto os sistemas são atualizados.</p>
+<p><strong>Riscos:</strong> maior complexidade, negociação inadequada, downgrade, implementação incorreta e falsa sensação de segurança. A combinação deve seguir padrões e orientações reconhecidos; não se deve inventar uma composição criptográfica.</p>
+<p class="peg"><strong>Pegadinha:</strong> “híbrido” não significa simplesmente permitir que o usuário escolha entre RSA e ML-KEM. A composição precisa ser tecnicamente especificada e implementada corretamente.</p>
+<h3>2.5.4. Testes e critérios de aceite</h3>
+<p>A homologação deve avaliar:</p>
+<ul>
+<li>correção criptográfica e conformidade com padrões;</li>
+<li>interoperabilidade entre fabricantes e versões;</li>
+<li>desempenho e consumo de recursos;</li>
+<li>tamanhos de mensagens, certificados e assinaturas;</li>
+<li>latência e capacidade;</li>
+<li>operação de backup, recuperação e rotação;</li>
+<li>logging, auditoria e resposta a incidentes;</li>
+<li>compatibilidade com HSM e módulos validados, quando exigido;</li>
+<li>rollback e continuidade do serviço;</li>
+<li>comportamento diante de falhas e indisponibilidade.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> antes de migrar o serviço de assinatura, testar emissão e validação de certificados, assinatura de documentos, atualização de firmware e verificação em sistemas externos.</p>
+<h3>2.6. Soluções resistentes a ataques quânticos (6.4)</h3>
+<p>O termo abrange mais que a instalação de um algoritmo. Inclui componentes e processos necessários para proteger todo o ecossistema.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Camada</th>
+<th>Exemplos de mudança</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Estabelecimento de chaves</td>
+<td>Substituição ou complementação de mecanismos clássicos vulneráveis por KEMs pós-quânticos, conforme protocolos suportados.</td>
+</tr>
+<tr>
+<td>Assinaturas digitais</td>
+<td>Migração para esquemas pós-quânticos e atualização de validadores, PKI e formatos.</td>
+</tr>
+<tr>
+<td>TLS e VPN</td>
+<td>Atualização de bibliotecas, protocolos, equipamentos e perfis criptográficos.</td>
+</tr>
+<tr>
+<td>PKI</td>
+<td>Adequação de autoridades certificadoras, certificados, tamanhos, políticas e validação.</td>
+</tr>
+<tr>
+<td>HSM</td>
+<td>Firmware, hardware e APIs compatíveis com os algoritmos e parâmetros necessários.</td>
+</tr>
+<tr>
+<td>Software e firmware</td>
+<td>Atualização de mecanismos de assinatura e verificação de código.</td>
+</tr>
+<tr>
+<td>Gestão de chaves</td>
+<td>Novos tipos de chave, metadados, backup, rotação, custódia e descarte.</td>
+</tr>
+<tr>
+<td>Fornecedores</td>
+<td>Avaliação de roadmap, suporte, certificação, interoperabilidade e fim de vida.</td>
+</tr>
+</tbody>
+</table></div>
+<p class="at"><strong>Ponto de atenção:</strong> a resistência quântica deve ser avaliada por função criptográfica. Um sistema pode ter cifragem simétrica robusta e, ao mesmo tempo, depender de RSA para estabelecer as chaves ou de ECDSA para autenticar o software.</p>
+<h3>2.6.1. Situação dos padrões e cronogramas</h3>
+<ul>
+<li>O NIST publicou FIPS 203, 204 e 205 em agosto de 2024.</li>
+<li>O NIST IR 8547 final, publicado em outubro de 2026, descreve a transição de algoritmos vulneráveis para padrões pós-quânticos e o cronograma de transição dos padrões NIST.</li>
+<li>O IR 8547 mantém 2035 como horizonte geral de conclusão da migração federal norte-americana, mas prevê prioridade anterior para sistemas federais de alto valor e alto impacto. O documento indica, para esses sistemas, adoção de PQC no estabelecimento de chaves até 31/12/2030 e em assinaturas digitais até 31/12/2031, no contexto das diretrizes federais dos Estados Unidos.</li>
+</ul>
+<p class="at"><strong>Importante para o contexto brasileiro:</strong> prazos estabelecidos para órgãos federais norte-americanos <mark>não se convertem automaticamente em obrigação jurídica</mark> para órgãos ou empresas brasileiras. Podem, contudo, ser referências técnicas, contratuais ou de planejamento, conforme o contexto.</p>
+<div class="pn"><a href="#c1">Anterior: Visão geral</a><a href="#c3">Próximo: HSM</a></div></section><section id="c3"><h2>3. Módulos de segurança criptográfica — HSM (6.5)</h2><h3>3.1. Conceito de HSM</h3>
+<p><strong>HSM (<em>Hardware Security Module</em>):</strong> módulo de segurança baseado em hardware, projetado para executar operações criptográficas e proteger chaves e outros parâmetros sensíveis em um ambiente com controles de segurança físicos, lógicos e operacionais.</p>
+<p>Um HSM pode oferecer:</p>
+<ul>
+<li>geração de chaves;</li>
+<li>armazenamento protegido de chaves;</li>
+<li>cifragem e decifragem;</li>
+<li>assinatura e verificação;</li>
+<li>operações de MAC;</li>
+<li>derivação e encapsulamento de chaves, conforme suporte;</li>
+<li>autenticação e controle de acesso;</li>
+<li>auditoria;</li>
+<li>backup e restauração protegidos;</li>
+<li>segregação de funções e administração.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma autoridade certificadora mantém sua chave privada de assinatura dentro de um HSM. A chave é utilizada para assinar certificados, mas não precisa ser exportada para o servidor de aplicação.</p>
+<h3>3.1.1. HSM versus software criptográfico</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>HSM</th>
+<th>Biblioteca criptográfica em software</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Módulo especializado, normalmente com proteção física e lógica dedicada.</td>
+<td>Código executado no ambiente computacional geral.</td>
+</tr>
+<tr>
+<td>Pode impedir a exportação de chaves privadas ou secretas.</td>
+<td>A chave pode ficar na memória ou no armazenamento do sistema, dependendo da implementação.</td>
+</tr>
+<tr>
+<td>Pode oferecer autenticação, papéis, auditoria e controles próprios.</td>
+<td>Depende dos controles do sistema operacional, aplicação e infraestrutura.</td>
+</tr>
+<tr>
+<td>Pode possuir validação específica, como FIPS 140-3.</td>
+<td>Uma biblioteca não é automaticamente um módulo validado.</td>
+</tr>
+</tbody>
+</table></div>
+<p class="peg"><strong>Pegadinha:</strong> usar OpenSSL ou outra biblioteca criptográfica não transforma o servidor em HSM. O software pode ser componente de uma solução, mas não substitui as propriedades de um módulo dedicado.</p>
+<h3>3.1.2. HSM versus TPM, Secure Element e KMS</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tecnologia</th>
+<th>Característica principal</th>
+<th>Uso típico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HSM</td>
+<td>Módulo criptográfico especializado, com capacidade e controles voltados a operações e custódia de chaves.</td>
+<td>PKI, assinatura, pagamentos, proteção de chaves de alto valor.</td>
+</tr>
+<tr>
+<td>TPM (<em>Trusted Platform Module</em>)</td>
+<td>Raiz de confiança vinculada a um dispositivo, com armazenamento protegido e funções de medição/atestado, conforme versão e implementação.</td>
+<td>Inicialização segura, proteção de credenciais e integridade de endpoint/servidor.</td>
+</tr>
+<tr>
+<td>Secure Element</td>
+<td>Componente resistente a adulteração, geralmente integrado a cartões, celulares ou dispositivos.</td>
+<td>Pagamentos, SIM, credenciais e autenticação.</td>
+</tr>
+<tr>
+<td>KMS (<em>Key Management Service/System</em>)</td>
+<td>Serviço ou sistema que administra políticas, ciclo de vida, metadados e operações de chaves; pode usar HSM como raiz de proteção.</td>
+<td>Gestão centralizada de chaves em datacenter ou nuvem.</td>
+</tr>
+</tbody>
+</table></div>
+<p class="ex"><strong>Exemplo:</strong> um KMS pode oferecer uma interface central para criar e rotacionar chaves, enquanto utiliza HSMs para proteger as chaves mestras.</p>
+<p class="peg"><strong>Pegadinha:</strong> <mark>KMS e HSM não são sinônimos</mark>. KMS descreve a função/serviço de gestão; HSM descreve um módulo criptográfico de hardware. Um KMS pode ser apoiado por HSM.</p>
+<h3>3.2. Arquitetura de HSM (6.5)</h3>
+<p>A arquitetura pode variar conforme o fabricante, o modelo e o modo de implantação, mas costuma conter os seguintes elementos.</p>
+<h3>3.2.1. Componentes físicos e lógicos</h3>
+<ol>
+<li><strong>Módulo criptográfico:</strong> componente que executa operações e protege parâmetros sensíveis.</li>
+<li><strong>Processador e firmware:</strong> implementam funções, mecanismos e controles do módulo.</li>
+<li><strong>Memória protegida:</strong> mantém objetos criptográficos e parâmetros sensíveis conforme a arquitetura.</li>
+<li><strong>Interfaces de comunicação:</strong> conexões de rede, PCIe, USB ou interfaces específicas.</li>
+<li><strong>Biblioteca ou middleware cliente:</strong> permite que aplicações solicitem serviços criptográficos.</li>
+<li><strong>Interface administrativa:</strong> permite configurar o equipamento, usuários, papéis, políticas e auditoria.</li>
+<li><strong>Mecanismos de autenticação:</strong> credenciais, tokens, smart cards, quórum ou outros fatores.</li>
+<li><strong>Mecanismos de proteção física:</strong> detecção de violação, invólucro protegido e respostas a eventos, conforme o modelo.</li>
+<li><strong>Mecanismos de backup e recuperação:</strong> protegem cópias e permitem restaurar material criptográfico sob condições controladas.</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> uma aplicação conecta-se à biblioteca cliente do HSM pela rede. O middleware encaminha a solicitação de assinatura ao módulo; a chave privada permanece protegida e o resultado da assinatura retorna à aplicação.</p>
+<h3>3.2.2. HSM de rede, PCIe e serviço gerenciado</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Característica</th>
+<th>Vantagem/limitação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HSM de rede</td>
+<td>Appliance acessado por rede, normalmente por clientes autorizados.</td>
+<td>Compartilhamento entre sistemas; exige proteção da rede, autenticação e planejamento de latência/disponibilidade.</td>
+</tr>
+<tr>
+<td>HSM PCIe</td>
+<td>Cartão instalado diretamente no servidor.</td>
+<td>Proximidade com a aplicação; pode criar dependência do servidor e limitar compartilhamento.</td>
+</tr>
+<tr>
+<td>HSM USB ou portátil</td>
+<td>Dispositivo conectado diretamente.</td>
+<td>Pode atender cenários específicos, mas exige cuidado com disponibilidade e custódia física.</td>
+</tr>
+<tr>
+<td>HSM como serviço</td>
+<td>Capacidade de HSM oferecida por provedor, sob modelo gerenciado ou dedicado.</td>
+<td>Reduz operação física própria, mas exige análise de responsabilidade, localização, acesso, auditoria e dependência do fornecedor.</td>
+</tr>
+</tbody>
+</table></div>
+<p class="peg"><strong>Pegadinha:</strong> HSM em nuvem não significa que as chaves estejam necessariamente acessíveis ao provedor em texto claro. Isso depende do modelo, da arquitetura, dos controles e das garantias técnicas e contratuais.</p>
+<h3>3.2.3. Domínio de segurança e partições</h3>
+<ul>
+<li><strong>Domínio de segurança:</strong> conjunto de componentes, usuários, políticas e chaves submetidos a uma mesma fronteira de confiança.</li>
+<li><strong>Partição (<em>partition</em>):</strong> divisão lógica ou criptográfica de recursos do HSM, quando suportada, para separar aplicações, clientes ou ambientes.</li>
+<li><strong>Token:</strong> representação lógica do dispositivo ou de uma partição em interfaces como PKCS #11.</li>
+<li><strong>Sessão:</strong> conexão lógica temporária entre a aplicação e o token.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> produção e homologação utilizam partições separadas, com credenciais, políticas e chaves distintas.</p>
+<p class="peg"><strong>Pegadinha:</strong> separação lógica não equivale necessariamente a isolamento físico completo. É preciso compreender o modelo de isolamento efetivamente oferecido pelo fabricante.</p>
+<h3>3.2.4. Alta disponibilidade e redundância</h3>
+<p>Uma arquitetura de HSM pode utilizar:</p>
+<ul>
+<li>cluster ou grupo de equipamentos;</li>
+<li>balanceamento de carga;</li>
+<li>replicação ou sincronização de objetos, quando suportada;</li>
+<li>caminhos de rede redundantes;</li>
+<li>fontes de energia e conectividade redundantes;</li>
+<li>equipamentos de contingência;</li>
+<li>backup e recuperação independentes.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> dois HSMs em locais distintos atendem operações de assinatura. A perda de um deles não deve impedir a continuidade, desde que a arquitetura, as chaves, as políticas e a capacidade tenham sido preparadas para essa situação.</p>
+<p class="at"><strong>Atenção:</strong> alta disponibilidade, replicação e backup são conceitos diferentes:</p>
+<ul>
+<li><strong>Alta disponibilidade:</strong> mantém o serviço operacional diante de falhas.</li>
+<li><strong>Replicação:</strong> mantém cópias sincronizadas ou consistentes de determinados dados/objetos.</li>
+<li><strong>Backup:</strong> cria cópia destinada à recuperação.</li>
+<li><strong>Disaster Recovery (DR):</strong> estratégia mais ampla de recuperação de serviços e infraestrutura após desastre.</li>
+</ul>
+<p>Uma cópia replicada pode reproduzir exclusões ou corrupção. Por isso, <mark>replicação não elimina a necessidade de backup protegido</mark>.</p>
+<h3>3.3. Funcionamento de HSM (6.5)</h3>
+<h3>3.3.1. Fluxo típico de uma operação</h3><figure><figcaption>O HSM executa a operação? Desmarque uma condição e veja</figcaption><div id="gate"><label><input type="checkbox" checked data-f="identidade não comprovada"> Aplicação autenticada</label><label><input type="checkbox" checked data-f="sem permissão sobre a chave"> Autorizada para esta chave</label><label><input type="checkbox" checked data-f="finalidade não permitida"> Atributo da chave permite a operação</label><label><input type="checkbox" checked data-f="chave suspensa, revogada ou destruída"> Chave no estado ativo</label><p class="res" aria-live="polite"></p></div></figure>
+<ol>
+<li>A aplicação inicializa a biblioteca cliente.</li>
+<li>A aplicação localiza o HSM, slot ou token.</li>
+<li>A aplicação abre uma sessão.</li>
+<li>A aplicação autentica-se, se a operação exigir.</li>
+<li>A aplicação identifica a chave por atributo, identificador ou referência.</li>
+<li>A aplicação solicita uma operação (por exemplo, assinar ou decifrar).</li>
+<li>O HSM verifica permissões, atributos, política e parâmetros.</li>
+<li>O HSM executa a operação internamente.</li>
+<li>O HSM devolve o resultado e registra eventos conforme configuração.</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> um sistema de notas fiscais solicita ao HSM uma assinatura digital. A chave privada é selecionada no módulo; o sistema recebe apenas a assinatura.</p>
+<h3>3.3.2. Chaves não exportáveis e operações internas</h3>
+<p>Um atributo de segurança importante é impedir que uma chave privada ou secreta seja exportada em formato utilizável fora do módulo.</p>
+<ul>
+<li><strong>Chave não exportável:</strong> não pode ser extraída pelo caminho normal de exportação em claro, conforme as garantias e a configuração do HSM.</li>
+<li><strong>Operação interna:</strong> o módulo usa a chave dentro de sua fronteira de segurança e retorna apenas o resultado.</li>
+<li><strong>Exportação protegida/wrapping:</strong> em cenários autorizados, uma chave pode ser exportada cifrada sob uma chave de transporte ou wrapping, sem exposição em claro, conforme política e suporte.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma chave de assinatura permanece não exportável; a aplicação solicita assinaturas, mas não recebe o segredo.</p>
+<p class="peg"><strong>Pegadinha:</strong> “não exportável” não significa “impossível de comprometer em qualquer circunstância”. Credenciais administrativas, firmware, falhas de implementação, configuração, interfaces e processos de backup também precisam ser protegidos.</p>
+<h3>3.3.3. Papéis, autenticação e segregação de funções</h3>
+<p>Um HSM pode distinguir papéis como:</p>
+<ul>
+<li>administrador de segurança;</li>
+<li>administrador de usuários;</li>
+<li>operador;</li>
+<li>usuário criptográfico;</li>
+<li>custodiante de componentes ou de material de recuperação;</li>
+<li>auditor.</li>
+</ul>
+<p>Os nomes e capacidades variam por produto. O importante é separar responsabilidades e aplicar o menor privilégio.</p>
+<p class="ex"><strong>Exemplo:</strong> o administrador configura o módulo, mas não pode, sozinho, autorizar uma exportação protegida de chaves de alto valor. Uma segunda pessoa precisa participar, conforme política de quórum.</p>
+<p class="peg"><strong>Pegadinha:</strong> autenticar-se no HSM não significa automaticamente ter autorização para todas as operações. <mark>Autenticação comprova identidade; autorização determina</mark> o que essa identidade pode fazer.</p>
+<h3>3.3.4. M-of-N e controle por quórum</h3><figure><figcaption>Quórum 3 de 5: toque nos custodiantes</figcaption><div id="quorum"><button aria-pressed="false">Custodiante A</button><button aria-pressed="false">Custodiante B</button><button aria-pressed="false">Custodiante C</button><button aria-pressed="false">Custodiante D</button><button aria-pressed="false">Custodiante E</button><p class="res" aria-live="polite"></p></div></figure>
+<p class="def"><strong>Definição:</strong> mecanismo em que uma operação sensível exige a participação de pelo menos M pessoas ou componentes dentre N possíveis.</p>
+<p class="ex"><strong>Exemplo:</strong> para recuperar uma chave mestra, são necessárias 3 participações entre 5 custodiantes designados.</p>
+<p class="peg"><strong>Não confundir:</strong> M-of-N não é necessariamente MFA. MFA exige fatores de autenticação distintos; M-of-N exige participação de múltiplos custodiantes ou componentes. Um sistema pode combinar os dois.</p>
+<h3>3.4. Validação e níveis de segurança</h3>
+<p>O padrão NIST FIPS 140-3 estabelece requisitos para módulos criptográficos, abrangendo especificação, interfaces, papéis e autenticação, segurança de software/firmware, segurança física, gestão de parâmetros sensíveis, autotestes e garantia do ciclo de vida.</p>
+<p>O padrão contempla quatro níveis qualitativos de segurança. A escolha do nível depende do risco e do ambiente de uso; nível mais alto não substitui análise arquitetural.</p>
+<p class="at"><strong>Atenção:</strong></p>
+<ul>
+<li>Um equipamento ser chamado comercialmente de “HSM” não prova que possua validação FIPS 140-3.</li>
+<li>Validação de um módulo não significa que todo o sistema que o utiliza esteja seguro.</li>
+<li>É necessário conferir o certificado, o modelo exato, a versão de firmware, a configuração validada e o escopo da validação.</li>
+<li>Certificação/validação de módulo não equivale a certificação de toda a aplicação ou serviço.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma organização que exige módulo validado deve verificar se o modelo e a versão efetivamente implantados correspondem ao certificado aplicável, e não apenas aceitar uma declaração genérica do fornecedor.</p>
+<div class="pn"><a href="#c2">Anterior: Migração pós-quântica</a><a href="#c4">Próximo: Ciclo de vida</a></div></section><section id="c4"><h2>4. Gestão do ciclo de vida de chaves criptográficas (6.6)</h2><h3>4.1. Conceito e objetivos</h3>
+<p><strong>Gestão do ciclo de vida de chaves criptográficas:</strong> conjunto de políticas, processos, controles e tecnologias usados para administrar chaves e informações relacionadas desde a geração até a destruição, incluindo armazenamento, proteção, distribuição, uso, backup, recuperação, rotação, revogação e arquivamento.</p>
+<p>Objetivos:</p>
+<ul>
+<li>preservar confidencialidade, integridade, autenticidade e disponibilidade;</li>
+<li>evitar uso não autorizado;</li>
+<li>garantir que a chave seja adequada à finalidade;</li>
+<li>controlar quem pode criar, usar, administrar e destruir chaves;</li>
+<li>reduzir o impacto de comprometimento;</li>
+<li>assegurar rastreabilidade e continuidade operacional.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma chave AES usada para cifrar dados de uma base é criada por gerador aprovado, armazenada em HSM ou KMS protegido, utilizada apenas pelo serviço autorizado, rotacionada segundo política e destruída quando não for mais necessária, observadas as necessidades de recuperação e retenção.</p>
+<p><strong>Referência central:</strong> NIST SP 800-57 Part 1 Rev. 5, que trata da proteção e das funções de gestão de material criptográfico ao longo do ciclo de vida.</p>
+<h3>4.2. Geração de chaves criptográficas (6.6)</h3>
+<h3>4.2.1. Geração segura</h3>
+<p class="def"><strong>Definição:</strong> criação de chaves por processo criptograficamente adequado, com algoritmo, tamanho, parâmetros e fonte de aleatoriedade compatíveis com a finalidade e com a política de segurança.</p>
+<p>Requisitos importantes:</p>
+<ul>
+<li>gerador de números aleatórios criptograficamente seguro (CSPRNG);</li>
+<li>entropia suficiente;</li>
+<li>algoritmos e parâmetros aprovados para o uso pretendido;</li>
+<li>implementação testada e confiável;</li>
+<li>geração em ambiente protegido, quando o risco exigir;</li>
+<li>identificação, registro e associação da chave ao seu proprietário e finalidade.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma chave simétrica AES é gerada dentro do HSM por um gerador aprovado, em vez de ser escolhida manualmente por um administrador.</p>
+<p class="peg"><strong>Pegadinha:</strong> uma sequência aleatória em aparência não é necessariamente criptograficamente segura. Aleatoriedade estatística superficial não substitui CSPRNG e entropia adequados.</p>
+<h3>4.2.2. Geração dentro ou fora do HSM</h3>
+<ul>
+<li><strong>Geração dentro do HSM:</strong> o material secreto nasce dentro da fronteira de segurança, reduzindo sua exposição.</li>
+<li><strong>Geração externa:</strong> a chave é criada fora e depois importada; exige canal, procedimento e proteção adequados.</li>
+<li><strong>Geração distribuída ou cerimônia de chaves:</strong> pode envolver múltiplos participantes, componentes ou contribuições, de acordo com o modelo criptográfico.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> para uma chave privada de autoridade certificadora, pode ser exigida cerimônia formal de geração dentro de HSM, com testemunhas, registros e controle por quórum.</p>
+<p class="at"><strong>Atenção:</strong> a geração no HSM reduz a exposição do material, mas não elimina riscos de configuração inadequada, credenciais comprometidas ou falhas do próprio módulo.</p>
+<h3>4.2.3. Par de chaves e chaves simétricas</h3>
+<ul>
+<li><strong>Chave simétrica:</strong> uma chave secreta compartilhada é utilizada pelas partes autorizadas.</li>
+<li><strong>Par assimétrico:</strong> contém chave pública e chave privada; a privada exige proteção reforçada, enquanto a pública pode ser distribuída.</li>
+<li><strong>Chave de assinatura:</strong> chave privada usada para assinar; a correspondente chave pública verifica.</li>
+<li><strong>Chave de acordo/estabelecimento:</strong> participa do estabelecimento de um segredo compartilhado.</li>
+<li><strong>Chave de cifragem de dados (DEK):</strong> protege diretamente os dados.</li>
+<li><strong>Chave de cifragem de chaves (KEK):</strong> protege outras chaves, por exemplo, por wrapping.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> certificado digital não é a chave privada. O certificado normalmente contém a chave pública e dados de identidade; a chave privada correspondente deve permanecer sob custódia adequada.</p>
+<h3>4.3. Armazenamento de chaves criptográficas (6.6)</h3>
+<p class="def"><strong>Definição:</strong> manutenção do material criptográfico em meio persistente ou temporário, de modo que possa ser recuperado e utilizado por entidades autorizadas sem exposição indevida.</p>
+<p>Formas comuns:</p>
+<ul>
+<li>dentro do HSM;</li>
+<li>em KMS apoiado por HSM;</li>
+<li>em armazenamento cifrado por uma KEK;</li>
+<li>em dispositivo seguro ou smart card;</li>
+<li>em mídia de backup protegida;</li>
+<li>em memória volátil durante uso, conforme necessidade.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma aplicação armazena um identificador de chave no banco de dados, mas o segredo correspondente permanece no HSM. A aplicação referencia a chave sem armazená-la em seu próprio banco.</p>
+<h3>4.3.1. Armazenamento em claro versus armazenamento protegido</h3>
+<ul>
+<li><strong>Em claro:</strong> material secreto pode ser lido diretamente por quem obtiver acesso ao meio.</li>
+<li><strong>Cifrado/wrapped:</strong> material é armazenado sob proteção de outra chave, com controles para impedir uso não autorizado.</li>
+<li><strong>Não exportável:</strong> a chave permanece dentro do módulo, sem exportação normal em formato utilizável.</li>
+<li><strong>Em memória volátil:</strong> pode existir temporariamente durante uma operação, mas precisa de proteção contra leitura indevida e exposição.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> cifrar uma chave para armazená-la não resolve automaticamente a gestão. É necessário proteger também a KEK, os mecanismos de desbloqueio, o backup, o acesso e a recuperação.</p>
+<h3>4.3.2. Envelope encryption</h3><figure><figcaption>Envelope encryption</figcaption><p>Para cifrar</p><div class="flow "><span>Gera a DEK</span><span>DEK cifra os dados</span><span>KEK (no HSM) protege a DEK</span><span>Armazena dados cifrados + DEK protegida</span></div><p>Para decifrar</p><div class="flow "><span>Autorização para usar a KEK</span><span>Recupera a DEK</span><span>DEK decifra os dados</span></div></figure>
+<p class="def"><strong>Definição:</strong> técnica em que uma chave de dados (DEK) cifra os dados, enquanto uma chave de proteção (KEK) cifra ou encapsula a DEK.</p>
+<p>Fluxo simplificado:</p>
+<ol>
+<li>gerar uma DEK;</li>
+<li>cifrar os dados com a DEK;</li>
+<li>proteger a DEK com uma KEK;</li>
+<li>armazenar os dados cifrados e a DEK protegida;</li>
+<li>para decifrar, obter autorização para usar a KEK, recuperar a DEK e então decifrar os dados.</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> um banco de dados armazena registros cifrados com DEKs; cada DEK é protegida por uma KEK mantida em HSM.</p>
+<p><strong>Vantagens:</strong> reduz a necessidade de usar diretamente a chave mestra em todas as operações de dados e facilita a gestão centralizada.</p>
+<p class="peg"><strong>Pegadinha:</strong> a KEK não cifra necessariamente o conteúdo de negócio; normalmente protege as DEKs. <mark>A DEK é que cifra os dados</mark>.</p>
+<h3>4.4. Proteção de chaves criptográficas (6.6)</h3>
+<p>A proteção deve acompanhar a sensibilidade e a finalidade da chave.</p>
+<h3>4.4.1. Controles técnicos</h3>
+<ul>
+<li>HSM ou módulo seguro apropriado;</li>
+<li>criptografia de chaves em repouso e em trânsito;</li>
+<li>controle de exportação e atributos de não exportabilidade;</li>
+<li>autenticação forte;</li>
+<li>autorização baseada em papéis e menor privilégio;</li>
+<li>segregação entre administração e uso;</li>
+<li>quórum para operações críticas;</li>
+<li>rotação e revogação;</li>
+<li>backup protegido e testado;</li>
+<li>logging e monitoramento;</li>
+<li>proteção contra cópia, extração e uso indevido;</li>
+<li>isolamento entre ambientes de produção, teste e desenvolvimento.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma chave de assinatura de produção só pode ser usada por uma aplicação autenticada e autorizada, não pode ser exportada e tem eventos de uso auditados.</p>
+<h3>4.4.2. Controles administrativos e físicos</h3>
+<ul>
+<li>política de gestão de chaves;</li>
+<li>inventário e classificação;</li>
+<li>designação de proprietário e custodiante;</li>
+<li>dupla custódia e segregação de funções;</li>
+<li>cerimônias formais para chaves críticas;</li>
+<li>controle de acesso físico;</li>
+<li>registro de manutenção e movimentação;</li>
+<li>gestão de fornecedores;</li>
+<li>procedimentos de incidente, recuperação e descarte.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> a ativação de uma chave raiz exige presença de custodiantes autorizados, registro da cerimônia e evidência de aprovação.</p>
+<h3>4.4.3. Princípio do menor privilégio</h3>
+<p class="def"><strong>Definição:</strong> cada identidade recebe apenas as permissões estritamente necessárias para cumprir sua função.</p>
+<p class="ex"><strong>Exemplo:</strong> uma aplicação pode executar operações de assinatura com uma chave específica, mas não pode criar administradores, exportar outras chaves ou alterar a política do HSM.</p>
+<p class="peg"><strong>Não confundir:</strong> acesso ao HSM não é autorização irrestrita. Permissões devem ser específicas por identidade, objeto, operação e contexto.</p>
+<h3>4.4.4. Separação de funções e dupla custódia</h3>
+<ul>
+<li><strong>Segregação de funções:</strong> distribui atividades incompatíveis entre pessoas ou papéis diferentes.</li>
+<li><strong>Dupla custódia:</strong> exige participação de duas ou mais pessoas para controlar determinado material ou operação.</li>
+<li><strong>Quórum M-of-N:</strong> exige um número mínimo de participantes dentre um conjunto definido.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> o operador solicita a restauração de uma chave; dois custodiantes autorizam a operação, e um auditor verifica os registros.</p>
+<p class="peg"><strong>Pegadinha:</strong> dupla custódia não significa necessariamente que duas pessoas conheçam a chave completa. O objetivo pode ser impedir que uma pessoa controle sozinha o processo.</p>
+<h3>4.5. Etapas do ciclo de vida de chaves</h3><figure><figcaption>Ciclo de vida da chave</figcaption><div class="flow "><span>Planejamento</span><span>Geração</span><span>Registro</span><span>Distribuição</span><span>Armazenamento</span><span>Ativação</span><span>Uso</span><span>Rotação</span><span>Suspensão</span><span>Revogação</span><span>Arquivamento</span><span>Destruição</span></div><p>Ordem didática: suspensão e revogação são desvios que dependem de um evento.</p></figure>
+<p>As etapas variam conforme o tipo de chave e o modelo de gestão. Um ciclo didático é:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>O que ocorre</th>
+<th>Exemplo</th>
+<th>Ponto de atenção</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Planejamento</td>
+<td>Definição de finalidade, algoritmo, proprietário, uso e criptoperíodo.</td>
+<td>Definir chave AES para cifragem de banco.</td>
+<td>Não escolher algoritmo sem considerar a finalidade.</td>
+</tr>
+<tr>
+<td>2. Geração</td>
+<td>Criação segura do material criptográfico.</td>
+<td>Gerar chave no HSM.</td>
+<td>Entropia e parâmetros adequados.</td>
+</tr>
+<tr>
+<td>3. Registro</td>
+<td>Cadastro de metadados e identificadores.</td>
+<td>Registrar ID, algoritmo, dono e validade.</td>
+<td>Não registrar a chave secreta em inventário.</td>
+</tr>
+<tr>
+<td>4. Distribuição/estabelecimento</td>
+<td>Entrega ou estabelecimento seguro entre entidades.</td>
+<td>Compartilhar chave por protocolo seguro ou wrapping.</td>
+<td>Não enviar segredo em canal desprotegido.</td>
+</tr>
+<tr>
+<td>5. Armazenamento</td>
+<td>Guarda durante o período de uso ou retenção.</td>
+<td>Manter chave no HSM.</td>
+<td>Proteger também cópias e backups.</td>
+</tr>
+<tr>
+<td>6. Ativação</td>
+<td>Autorização para começar a usar.</td>
+<td>Aprovar chave de produção.</td>
+<td>Separar criação e autorização, quando necessário.</td>
+</tr>
+<tr>
+<td>7. Uso</td>
+<td>Operações criptográficas autorizadas.</td>
+<td>Assinar documentos.</td>
+<td>Limitar finalidade e permissões.</td>
+</tr>
+<tr>
+<td>8. Rotação/renovação</td>
+<td>Substituição planejada por nova chave ou novo período.</td>
+<td>Substituir chave de cifragem periodicamente.</td>
+<td>Recriptografar ou manter acesso a dados antigos, conforme caso.</td>
+</tr>
+<tr>
+<td>9. Suspensão</td>
+<td>Interrupção temporária do uso, quando suportada.</td>
+<td>Bloquear chave durante investigação.</td>
+<td>Não equivale necessariamente à revogação definitiva.</td>
+</tr>
+<tr>
+<td>10. Revogação</td>
+<td>Encerrar autorização de uso antes ou no curso da validade, por motivo definido.</td>
+<td>Revogar chave comprometida e certificado associado.</td>
+<td>Atualizar sistemas dependentes e informar partes relevantes.</td>
+</tr>
+<tr>
+<td>11. Arquivamento</td>
+<td>Preservação controlada para necessidades legítimas futuras.</td>
+<td>Manter chave antiga para decifrar arquivo retido.</td>
+<td>Arquivar não significa continuar usando para novos dados.</td>
+</tr>
+<tr>
+<td>12. Destruição</td>
+<td>Eliminação segura de todas as cópias não mais necessárias.</td>
+<td>Destruir chave privada após fim da retenção.</td>
+<td>Considerar réplicas, backups, caches e cópias exportadas.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.5.1. Rotação, renovação, revogação, suspensão e destruição</h3><figure><figcaption>O que fazer com a chave?</figcaption><div class="tree"><b>Qual é a situação?</b><ul><li><em>Troca planejada pela política</em><span><b>Rotação</b> (a antiga não é necessariamente destruída)</span></li><li><em>Dúvida em investigação</em><span><b>Suspensão</b> temporária</span></li><li><em>Comprometimento ou fim antecipado da confiança</em><span><b>Revogação</b> (não apaga o segredo)</span></li><li><em>Ainda preciso ler ou verificar dados antigos</em><span><b>Arquivamento</b>, sem uso em dados novos</span></li><li><em>Sem retenção ou necessidade de decifrar, e com autorização formal</em><span><b>Destruição</b> de todas as cópias</span></li></ul></div></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Termo</th>
+<th>Significado</th>
+<th>Exemplo</th>
+<th>Pegadinha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rotação (<em>rotation</em>)</td>
+<td>Substituição operacional por uma nova chave, conforme política.</td>
+<td>Nova DEK passa a cifrar novos registros.</td>
+<td>Não implica que a chave antiga foi destruída.</td>
+</tr>
+<tr>
+<td>Renovação (<em>renewal</em>)</td>
+<td>Em contexto de certificados, emissão de novo certificado ou extensão/substituição de validade conforme política.</td>
+<td>Renovar certificado TLS.</td>
+<td>Renovar certificado não significa necessariamente gerar novo par de chaves.</td>
+</tr>
+<tr>
+<td>Revogação</td>
+<td>Retirada da confiança ou autorização de uso antes do fim esperado.</td>
+<td>Revogar certificado após suspeita de comprometimento.</td>
+<td>Revogar não apaga automaticamente o material secreto.</td>
+</tr>
+<tr>
+<td>Suspensão</td>
+<td>Bloqueio temporário, quando o sistema prevê esse estado.</td>
+<td>Suspender credencial durante investigação.</td>
+<td>Não é sinônimo de revogação definitiva.</td>
+</tr>
+<tr>
+<td>Arquivamento</td>
+<td>Retenção controlada para uso futuro autorizado, normalmente leitura, verificação ou recuperação.</td>
+<td>Guardar chave antiga para decifrar dados históricos.</td>
+<td>Arquivo não deve ser confundido com chave ativa.</td>
+</tr>
+<tr>
+<td>Destruição</td>
+<td>Eliminação segura do material secreto e de cópias não necessárias.</td>
+<td>Destruir a chave após o fim da retenção.</td>
+<td>Excluir um registro de banco pode não eliminar todas as cópias.</td>
+</tr>
+</tbody>
+</table></div>
+<p class="ex"><strong>Exemplo integrado:</strong> ao rotacionar a chave de cifragem de uma base, a organização pode passar a cifrar novos dados com a nova chave e manter a antiga, em acesso restrito, para decifrar registros anteriores. Quando os dados antigos forem migrados ou deixarem de exigir retenção, a chave antiga poderá ser destruída segundo procedimento aprovado.</p>
+<h3>4.5.2. Criptoperíodo</h3>
+<p class="def"><strong>Definição:</strong> período durante o qual uma chave pode ser utilizada para uma finalidade específica, conforme política de segurança.</p>
+<p>O criptoperíodo depende de fatores como:</p>
+<ul>
+<li>algoritmo e tamanho da chave;</li>
+<li>finalidade;</li>
+<li>volume de dados ou quantidade de operações;</li>
+<li>exposição e ambiente;</li>
+<li>sensibilidade da informação;</li>
+<li>requisitos normativos e contratuais;</li>
+<li>consequências de comprometimento.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma chave de sessão pode durar minutos ou horas; uma chave raiz de PKI pode ter período de uso muito maior, com controles e procedimentos especiais.</p>
+<p class="peg"><strong>Pegadinha:</strong> <mark>não existe um único prazo universal</mark> de rotação aplicável a todas as chaves. O prazo deve ser definido conforme tipo, finalidade, risco e orientação normativa aplicável.</p>
+<h3>4.5.3. Backup e recuperação</h3>
+<p class="def"><strong>Definição:</strong> criação e restauração controladas de cópias necessárias à continuidade, sem comprometer a confidencialidade e a integridade do material criptográfico.</p>
+<p>Boas práticas:</p>
+<ul>
+<li>proteger backups com mecanismos criptográficos apropriados;</li>
+<li>restringir custodiantes e operadores;</li>
+<li>manter cópias em locais adequados;</li>
+<li>testar restauração;</li>
+<li>registrar operações;</li>
+<li>proteger componentes necessários à recuperação;</li>
+<li>garantir compatibilidade de versões e políticas;</li>
+<li>evitar que o backup se torne caminho alternativo de extração.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> a organização mantém backup protegido de objetos de chave do HSM e testa periodicamente a recuperação em equipamento compatível, com participação de custodiantes autorizados.</p>
+<p class="peg"><strong>Pegadinha:</strong> backup não é simplesmente copiar o arquivo de chave. Em muitos HSMs, a exportação e a restauração seguem formatos e procedimentos próprios, vinculados a domínios de backup ou chaves de wrapping.</p>
+<h3>4.5.4. Destruição segura</h3>
+<p>A destruição deve impedir recuperação do material secreto, considerando:</p>
+<ul>
+<li>cópias primárias;</li>
+<li>réplicas;</li>
+<li>backups;</li>
+<li>exportações protegidas;</li>
+<li>memória e caches;</li>
+<li>dispositivos desativados;</li>
+<li>registros e mídias removíveis.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> ao desativar um HSM, a organização executa procedimento documentado para destruir ou tornar inacessíveis as chaves, observando retenção, recuperação e evidências de auditoria.</p>
+<p class="at"><strong>Ponto de atenção:</strong> <mark>destruir a chave pode tornar dados cifrados permanentemente inacessíveis</mark>. Antes da destruição, verificar requisitos legais de retenção, necessidade de decifração futura e autorização formal.</p>
+<h3>4.6. Inventário e metadados de chaves</h3>
+<p>O inventário deve conter metadados úteis, como:</p>
+<ul>
+<li>identificador único;</li>
+<li>tipo e algoritmo;</li>
+<li>tamanho/parâmetros;</li>
+<li>finalidade e sistema consumidor;</li>
+<li>proprietário e custodiante;</li>
+<li>localização lógica (HSM, KMS, aplicação);</li>
+<li>data de criação e ativação;</li>
+<li>criptoperíodo;</li>
+<li>estado (ativa, suspensa, revogada, arquivada, destruída);</li>
+<li>dependências e certificados relacionados;</li>
+<li>política de backup e recuperação;</li>
+<li>histórico de operações relevantes.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> o registro de uma chave contém seu identificador, algoritmo, aplicação autorizada, data de ativação e data prevista de rotação, mas não o valor secreto da chave.</p>
+<div class="pn"><a href="#c3">Anterior: HSM</a><a href="#c5">Próximo: Integração</a></div></section><section id="c5"><h2>5. Integração de HSMs com aplicações e serviços (6.7)</h2><h3>5.1. Princípio geral da integração</h3><figure><figcaption>Quem fala com quem</figcaption><div class="flow "><span>Aplicação (só a referência da chave)</span><span>API ou middleware</span><span>Canal autenticado</span><span>HSM (a chave fica aqui)</span></div><p>O resultado volta à aplicação. Metadados, políticas e auditoria acompanham todo o caminho.</p></figure>
+<p>A aplicação deve consumir serviços criptográficos do HSM por uma interface autorizada, sem precisar conhecer ou armazenar o segredo em claro.</p>
+<p>A arquitetura típica contém:</p>
+<ol>
+<li>aplicação ou serviço consumidor;</li>
+<li>API, biblioteca ou middleware;</li>
+<li>canal autenticado e protegido;</li>
+<li>HSM ou cluster de HSM;</li>
+<li>repositório de metadados e políticas;</li>
+<li>monitoramento e auditoria.</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> um sistema de gestão documental envia ao HSM o resumo criptográfico de um documento e recebe a assinatura. A chave privada permanece no módulo.</p>
+<h3>5.2. Interfaces e padrões de integração</h3>
+<h3>5.2.1. PKCS #11 / Cryptoki</h3>
+<p class="def"><strong>Definição:</strong> padrão de interface de programação para acesso a dispositivos que armazenam informações criptográficas e executam funções criptográficas. A API é conhecida como <em>Cryptoki</em>.</p>
+<p>Conceitos:</p>
+<ul>
+<li><strong>slot:</strong> posição lógica que pode conter um token;</li>
+<li><strong>token:</strong> visão lógica do dispositivo ou partição;</li>
+<li><strong>sessão:</strong> conexão lógica da aplicação com o token;</li>
+<li><strong>objeto:</strong> representação de chave, certificado ou dado;</li>
+<li><strong>atributo:</strong> propriedade do objeto, como identificador, finalidade ou possibilidade de exportação;</li>
+<li><strong>mecanismo:</strong> operação ou algoritmo criptográfico disponível.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma aplicação usa PKCS #11 para localizar uma chave privada no token, abrir sessão, autenticar-se e solicitar uma assinatura.</p>
+<p class="peg"><strong>Pegadinha:</strong> PKCS #11 é uma interface/API, não um algoritmo criptográfico e nem o próprio HSM. Implementações podem variar quanto aos mecanismos e extensões suportados.</p>
+<h3>5.2.2. JCE/JCA, CNG e interfaces de fabricante</h3>
+<ul>
+<li><strong>JCA (<em>Java Cryptography Architecture</em>):</strong> arquitetura de provedores criptográficos do Java.</li>
+<li><strong>JCE (<em>Java Cryptography Extension</em>):</strong> conjunto de APIs e serviços criptográficos do ecossistema Java, integrado à arquitetura de provedores.</li>
+<li><strong>CNG (<em>Cryptography API: Next Generation</em>):</strong> arquitetura de APIs criptográficas do Windows.</li>
+<li><strong>SDK/API de fabricante:</strong> interfaces específicas disponibilizadas por determinado fornecedor de HSM.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma aplicação Java utiliza um provedor que encaminha operações criptográficas ao HSM. Uma aplicação Windows pode utilizar um provedor CNG compatível.</p>
+<p class="at"><strong>Atenção:</strong> a existência da API não garante suporte a todos os algoritmos ou funções. Deve-se verificar a matriz de compatibilidade entre versão da aplicação, sistema operacional, middleware, firmware e modelo de HSM.</p>
+<h3>5.2.3. KMIP</h3>
+<p class="def"><strong>Definição:</strong> <em>Key Management Interoperability Protocol</em>, protocolo padronizado para interoperabilidade de operações de gestão de objetos criptográficos entre clientes e servidores de gestão de chaves.</p>
+<p>Pode apoiar operações como criação, consulta, localização, registro, obtenção, revogação e destruição de objetos, conforme versão e implementação.</p>
+<p class="ex"><strong>Exemplo:</strong> uma aplicação de armazenamento solicita a um servidor de gestão de chaves uma chave ou operação de gestão por meio de KMIP.</p>
+<p class="peg"><strong>Pegadinha:</strong> KMIP não é a mesma coisa que PKCS #11:</p>
+<ul>
+<li>PKCS #11 fornece uma API de acesso a tokens e operações criptográficas;</li>
+<li>KMIP define um protocolo de comunicação para interoperabilidade de gestão de objetos criptográficos.</li>
+<li>Um serviço KMIP pode integrar-se a uma infraestrutura que utiliza HSM, mas não é o HSM.</li>
+</ul>
+<h3>5.3. Integração com aplicações</h3>
+<h3>5.3.1. Padrão de uso por referência</h3>
+<p>Uma boa prática é a aplicação trabalhar com identificadores ou referências de chave, e não com o conteúdo secreto.</p>
+<p>Fluxo:</p>
+<ol>
+<li>a aplicação recebe configuração ou referência da chave;</li>
+<li>autentica-se no serviço/HSM;</li>
+<li>solicita operação específica;</li>
+<li>o HSM valida a autorização;</li>
+<li>executa a operação;</li>
+<li>devolve resultado e identificador de auditoria, conforme implementação.</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> a aplicação conhece <code>chave-assinatura-producao-01</code>, mas não conhece a chave privada em si.</p>
+<p class="peg"><strong>Pegadinha:</strong> ocultar o valor da chave na interface da aplicação não basta se a aplicação puder solicitar qualquer operação. A autorização deve limitar operações, chaves e contextos.</p>
+<h3>5.3.2. Assinatura digital</h3>
+<p><strong>Fluxo típico:</strong></p>
+<ol>
+<li>a aplicação prepara o documento;</li>
+<li>calcula o resumo criptográfico conforme o esquema de assinatura;</li>
+<li>envia ao HSM os dados ou o resumo, conforme a API e o mecanismo;</li>
+<li>o HSM executa a assinatura com a chave privada;</li>
+<li>a aplicação recebe a assinatura;</li>
+<li>sistemas validadores verificam a assinatura com a chave pública/certificado.</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> um sistema de publicação assina um pacote de software; o HSM protege a chave privada de assinatura.</p>
+<p class="at"><strong>Ponto de atenção:</strong> a aplicação precisa preparar os dados e parâmetros de forma compatível com o mecanismo de assinatura. Pré-hash, codificação e padding incorretos podem gerar assinaturas inválidas ou inseguras.</p>
+<h3>5.3.3. Cifragem e decifragem</h3>
+<p>A aplicação pode solicitar ao HSM operações de cifragem e decifragem, ou usar o HSM para proteger chaves de dados em uma arquitetura de envelope encryption.</p>
+<p class="ex"><strong>Exemplo:</strong> a DEK cifra os arquivos; a KEK protegida pelo HSM encapsula a DEK. O HSM participa da operação de proteção/desproteção da DEK.</p>
+<p class="at"><strong>Atenção:</strong> não é necessariamente eficiente enviar grandes volumes de dados ao HSM para cifragem. Em muitos desenhos, o HSM protege as chaves e a aplicação executa a cifragem de dados com uma DEK, de acordo com a arquitetura aprovada.</p>
+<h3>5.3.4. Autenticação de aplicações</h3>
+<p>A aplicação deve ser identificada de forma confiável. Podem ser utilizados:</p>
+<ul>
+<li>certificados de cliente;</li>
+<li>credenciais específicas;</li>
+<li>autenticação mútua TLS (mTLS);</li>
+<li>identidade de workload;</li>
+<li>mecanismos próprios do fornecedor;</li>
+<li>autorização por partição, token, objeto ou operação.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> apenas a identidade de serviço do sistema de assinatura pode usar determinada chave no HSM de produção.</p>
+<p class="peg"><strong>Pegadinha:</strong> mTLS autentica os extremos do canal, mas não substitui a autorização para usar uma chave específica.</p>
+<h3>5.4. Integração com serviços (6.7)</h3>
+<h3>5.4.1. Serviços de PKI e autoridade certificadora</h3>
+<p>HSMs são frequentemente usados para proteger chaves privadas de:</p>
+<ul>
+<li>autoridade certificadora raiz;</li>
+<li>autoridade certificadora intermediária;</li>
+<li>serviços de emissão e assinatura;</li>
+<li>carimbo do tempo;</li>
+<li>validação e assinatura de artefatos.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> a chave privada da autoridade certificadora intermediária fica no HSM; o serviço de emissão solicita a assinatura de certificados sem extrair a chave.</p>
+<h3>5.4.2. TLS, VPN e serviços de rede</h3>
+<p>Um HSM pode proteger chaves privadas utilizadas na autenticação de servidores, gateways e serviços de rede, conforme suporte do produto e da aplicação.</p>
+<p class="ex"><strong>Exemplo:</strong> o servidor TLS solicita ao HSM a operação de assinatura necessária ao estabelecimento da conexão.</p>
+<p class="at"><strong>Atenção:</strong> a integração depende do protocolo, da biblioteca TLS, do provedor criptográfico e dos algoritmos suportados. A presença de HSM não torna automaticamente todo o tráfego pós-quântico.</p>
+<h3>5.4.3. Bancos de dados e armazenamento</h3>
+<p>O HSM/KMS pode proteger chaves mestras ou KEKs utilizadas por:</p>
+<ul>
+<li>cifragem transparente de banco de dados;</li>
+<li>cifragem em nível de coluna ou aplicação;</li>
+<li>armazenamento de arquivos;</li>
+<li>backups;</li>
+<li>sistemas de gestão documental.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> o banco armazena dados cifrados e a chave de dados protegida; a KEK é mantida sob proteção do HSM.</p>
+<h3>5.4.4. Pagamentos e serviços financeiros</h3>
+<p>HSMs são utilizados em ambientes de pagamento para operações como:</p>
+<ul>
+<li>geração e verificação de PIN;</li>
+<li>autenticação de mensagens;</li>
+<li>operações com chaves de pagamento;</li>
+<li>geração de criptogramas;</li>
+<li>processamento de transações, conforme padrões do setor.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> um processador de pagamentos utiliza HSM para executar operações de verificação de PIN sem expor a chave de proteção no sistema de aplicação.</p>
+<p class="at"><strong>Atenção:</strong> operações de pagamento possuem padrões e requisitos específicos. A validação FIPS 140-3, quando aplicável, não substitui automaticamente certificações ou requisitos setoriais.</p>
+<h3>5.4.5. Nuvem e serviços gerenciados</h3>
+<p>Modelos possíveis:</p>
+<ul>
+<li>HSM dedicado em datacenter do cliente;</li>
+<li>HSM dedicado hospedado por provedor;</li>
+<li>serviço de KMS com apoio de HSM;</li>
+<li>HSM compartilhado com isolamento lógico, se suportado;</li>
+<li>integração híbrida entre datacenter e nuvem.</li>
+</ul>
+<p>Avaliar:</p>
+<ul>
+<li>custódia e controle efetivo das chaves;</li>
+<li>isolamento entre clientes;</li>
+<li>localização e jurisdição;</li>
+<li>acesso administrativo do provedor;</li>
+<li>logs e evidências;</li>
+<li>disponibilidade e recuperação;</li>
+<li>dependência tecnológica e portabilidade;</li>
+<li>suporte a algoritmos e padrões;</li>
+<li>responsabilidades contratuais e resposta a incidentes.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma aplicação em nuvem usa KMS para solicitar operações com uma chave protegida por HSM gerenciado. A organização deve verificar quais operações o provedor pode realizar, quais controles permanecem sob seu domínio e como ocorre a recuperação.</p>
+<h3>5.5. Requisitos não funcionais da integração</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Requisito</th>
+<th>Pergunta de avaliação</th>
+<th>Exemplo de controle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Segurança</td>
+<td>Como impedir uso indevido das chaves?</td>
+<td>Menor privilégio, autenticação forte e não exportabilidade.</td>
+</tr>
+<tr>
+<td>Disponibilidade</td>
+<td>O que ocorre se o HSM ficar indisponível?</td>
+<td>Cluster, redundância e contingência testada.</td>
+</tr>
+<tr>
+<td>Desempenho</td>
+<td>O módulo suporta o volume de operações?</td>
+<td>Testes de carga, latência e capacidade.</td>
+</tr>
+<tr>
+<td>Escalabilidade</td>
+<td>Como crescer sem perder segregação?</td>
+<td>Partições, clusters e dimensionamento.</td>
+</tr>
+<tr>
+<td>Interoperabilidade</td>
+<td>A aplicação e o HSM falam a mesma interface?</td>
+<td>Testes de PKCS #11, JCE/CNG ou API.</td>
+</tr>
+<tr>
+<td>Auditabilidade</td>
+<td>É possível atribuir operações a identidades?</td>
+<td>Logs, correlação e proteção dos registros.</td>
+</tr>
+<tr>
+<td>Recuperabilidade</td>
+<td>É possível restaurar chaves e serviço?</td>
+<td>Backup protegido e testes de recuperação.</td>
+</tr>
+<tr>
+<td>Portabilidade</td>
+<td>É possível trocar fornecedor ou ambiente?</td>
+<td>Abstração de API e plano de saída.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.6. Erros comuns de integração e medidas preventivas</h3>
+<ol>
+<li><strong>Chave armazenada no código-fonte:</strong> utilizar referência de chave e serviço de gestão apropriado.</li>
+<li><strong>Credenciais compartilhadas entre aplicações:</strong> criar identidades distintas e limitar permissões.</li>
+<li><strong>Aplicação com privilégio administrativo:</strong> separar administração do uso criptográfico.</li>
+<li><strong>Ausência de redundância:</strong> planejar continuidade e capacidade.</li>
+<li><strong>Backup nunca testado:</strong> realizar exercícios periódicos de restauração.</li>
+<li><strong>Dependência de API proprietária sem plano de saída:</strong> avaliar abstração, interoperabilidade e portabilidade.</li>
+<li><strong>Logs insuficientes:</strong> registrar identidade, operação, objeto e resultado, sem registrar segredos.</li>
+<li><strong>Excesso de operações remotas:</strong> avaliar latência, cache seguro e desenho de envelope encryption.</li>
+<li><strong>Ambientes compartilhando chaves:</strong> separar produção, teste e desenvolvimento.</li>
+<li><strong>Suporte pós-quântico presumido:</strong> validar algoritmos, parâmetros, firmware, APIs e interoperabilidade concretamente.</li>
+</ol>
+<div class="pn"><a href="#c4">Anterior: Ciclo de vida</a><a href="#c6">Próximo: Cenários</a></div></section><section id="c6"><h2>6. Relações entre os tópicos e cenários integrados</h2><h3>6.1. Cenário: assinatura digital institucional</h3>
+<p><strong>Situação:</strong> uma instituição assina documentos eletrônicos.</p>
+<ul>
+<li>A chave privada é gerada em ambiente protegido.</li>
+<li>O HSM armazena e utiliza a chave.</li>
+<li>A aplicação solicita a assinatura por API.</li>
+<li>O certificado disponibiliza a chave pública para validação.</li>
+<li>O uso é registrado e auditado.</li>
+<li>A rotação, renovação ou revogação segue política.</li>
+<li>Na migração pós-quântica, são avaliados ML-DSA ou SLH-DSA, o suporte do HSM, a PKI, os formatos de certificado e todos os validadores.</li>
+</ul>
+<p class="at"><strong>Ponto de atenção:</strong> migrar apenas o HSM não resolve a transição. Os sistemas que emitem, transportam, validam e confiam nas assinaturas também precisam ser compatíveis.</p>
+<h3>6.2. Cenário: cifragem de banco de dados</h3>
+<p><strong>Situação:</strong> uma aplicação protege informações sensíveis armazenadas.</p>
+<ul>
+<li>Uma DEK cifra os dados.</li>
+<li>Uma KEK protege a DEK.</li>
+<li>O HSM protege a KEK ou realiza operações de wrapping.</li>
+<li>A aplicação recebe autorização para usar a chave.</li>
+<li>O inventário registra dependências e metadados.</li>
+<li>A rotação é planejada para não tornar os dados inacessíveis.</li>
+<li>Backups e recuperação são testados.</li>
+</ul>
+<p class="at"><strong>Ponto de atenção:</strong> a migração pós-quântica não implica necessariamente substituir AES por um algoritmo pós-quântico. Deve-se examinar principalmente os mecanismos de chave pública utilizados para estabelecer, transportar ou proteger chaves, além dos parâmetros simétricos.</p>
+<h3>6.3. Cenário: migração de protocolo</h3>
+<p><strong>Situação:</strong> serviços usam TLS com mecanismos clássicos de troca de chaves e assinatura.</p>
+<ul>
+<li>Inventariar versões, certificados, bibliotecas e equipamentos.</li>
+<li>Avaliar o risco de captura de tráfego e confidencialidade futura.</li>
+<li>Verificar suporte dos clientes, servidores, proxies, HSMs e fornecedores.</li>
+<li>Planejar implantação híbrida ou pós-quântica conforme padrões disponíveis.</li>
+<li>Testar latência, tamanho de mensagens, compatibilidade e fallback.</li>
+<li>Monitorar e retirar mecanismos vulneráveis conforme cronograma.</li>
+</ul>
+<p class="at"><strong>Ponto de atenção:</strong> a proteção pós-quântica do estabelecimento de chaves não resolve, isoladamente, problemas de autenticação, assinatura, certificados ou gestão de chaves.</p>
+<div class="pn"><a href="#c5">Anterior: Integração</a><a href="#c7">Próximo: Revisão e quiz</a></div></section><section id="c7"><h2>7. Quadros de revisão e pegadinhas</h2><h3>7.1. Distinções de alta incidência</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Conceitos que podem ser confundidos</th>
+<th>Diferença essencial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PQC × criptografia quântica</td>
+<td>PQC usa algoritmos clássicos resistentes a ataques quânticos; criptografia quântica explora fenômenos quânticos.</td>
+</tr>
+<tr>
+<td>ML-KEM × ML-DSA</td>
+<td>ML-KEM estabelece segredo compartilhado; ML-DSA assina digitalmente.</td>
+</tr>
+<tr>
+<td>Algoritmo × chave</td>
+<td>Algoritmo define o procedimento; chave é o parâmetro que controla a operação.</td>
+</tr>
+<tr>
+<td>HSM × KMS</td>
+<td>HSM é módulo criptográfico; KMS é sistema/serviço de gestão de chaves.</td>
+</tr>
+<tr>
+<td>HSM × TPM</td>
+<td>HSM atende operações criptográficas especializadas; TPM é raiz de confiança vinculada a dispositivo.</td>
+</tr>
+<tr>
+<td>PKCS #11 × KMIP</td>
+<td>PKCS #11 é API de acesso a tokens; KMIP é protocolo de interoperabilidade para gestão de objetos criptográficos.</td>
+</tr>
+<tr>
+<td>Autenticação × autorização</td>
+<td>Autenticação verifica identidade; autorização determina permissões.</td>
+</tr>
+<tr>
+<td>Não exportável × impossível de comprometer</td>
+<td>Não exportável restringe extração normal; não elimina todos os vetores de comprometimento.</td>
+</tr>
+<tr>
+<td>Armazenamento × proteção</td>
+<td>Armazenar é guardar; proteger é impedir acesso, alteração ou uso indevido.</td>
+</tr>
+<tr>
+<td>DEK × KEK</td>
+<td>DEK cifra dados; KEK protege outras chaves.</td>
+</tr>
+<tr>
+<td>Rotação × revogação</td>
+<td>Rotação substitui planejadamente; revogação encerra autorização por motivo específico.</td>
+</tr>
+<tr>
+<td>Revogação × destruição</td>
+<td>Revogar retira confiança/uso; destruir elimina material secreto.</td>
+</tr>
+<tr>
+<td>Backup × replicação</td>
+<td>Backup é cópia para recuperação; replicação mantém cópias sincronizadas.</td>
+</tr>
+<tr>
+<td>Alta disponibilidade × recuperação de desastre</td>
+<td>HA reduz interrupção; DR recupera serviço após evento grave.</td>
+</tr>
+<tr>
+<td>Dupla custódia × MFA</td>
+<td>Dupla custódia exige múltiplos participantes; MFA exige fatores de autenticação distintos.</td>
+</tr>
+<tr>
+<td>Validação FIPS × segurança total</td>
+<td>Validação cobre o módulo no escopo certificado; não certifica toda a solução.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>7.2. Afirmações para julgar (certo ou errado)</h3><div id="quiz"><p id="score" aria-live="polite"></p><div class="q" data-a="Errado"><p>1. A criptografia pós-quântica exige o uso de computadores quânticos.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Errado.</b> Em geral, os algoritmos PQC são executados em computadores convencionais.</p></div><div class="q" data-a="Errado"><p>2. ML-KEM é um algoritmo de assinatura digital.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Errado.</b> É um mecanismo de encapsulamento/estabelecimento de chave.</p></div><div class="q" data-a="Certo"><p>3. ML-DSA e SLH-DSA são padrões de assinatura digital.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Certo.</b> </p></div><div class="q" data-a="Errado"><p>4. A computação quântica ameaça todos os algoritmos simétricos da mesma forma que ameaça RSA.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Errado.</b> Os impactos são diferentes; Grover representa aceleração quadrática de busca, não a quebra de RSA por Shor.</p></div><div class="q" data-a="Errado"><p>5. HSM é apenas um repositório físico de chaves.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Errado.</b> Também executa operações criptográficas e aplica controles.</p></div><div class="q" data-a="Errado"><p>6. Uma aplicação integrada a um HSM sempre precisa receber a chave privada.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Errado.</b> Pode solicitar a operação e receber apenas o resultado.</p></div><div class="q" data-a="Certo"><p>7. Um KMS pode utilizar HSM como componente de proteção.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Certo.</b> </p></div><div class="q" data-a="Errado"><p>8. PKCS #11 é um algoritmo de cifragem.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Errado.</b> É uma interface/API.</p></div><div class="q" data-a="Errado"><p>9. A autenticação de uma aplicação no HSM garante acesso a todos os objetos.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Errado.</b> Autorização e atributos limitam o uso.</p></div><div class="q" data-a="Errado"><p>10. A rotação de uma chave implica necessariamente a destruição imediata da chave anterior.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Errado.</b> Pode ser necessário manter a chave antiga para decifrar ou verificar dados históricos.</p></div><div class="q" data-a="Errado"><p>11. Revogar um certificado apaga automaticamente a chave privada.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Errado.</b> Revogação e destruição são processos distintos.</p></div><div class="q" data-a="Certo"><p>12. O backup de chaves deve ser protegido e submetido a testes de restauração.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Certo.</b> </p></div><div class="q" data-a="Errado"><p>13. Replicação elimina a necessidade de backup.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Errado.</b> </p></div><div class="q" data-a="Errado"><p>14. A validação FIPS 140-3 de um HSM garante que a aplicação que o utiliza seja segura.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Errado.</b> </p></div><div class="q" data-a="Certo"><p>15. A migração pós-quântica deve considerar certificados, protocolos, aplicações, fornecedores e HSMs.</p><button>Certo</button> <button>Errado</button><p class="fb" hidden><b>Gabarito: Certo.</b> </p></div></div>
+<h3>7.3. Checklist consultivo para uma organização</h3>
+<h3>Migração pós-quântica</h3>
+<ul>
+<li><label><input type="checkbox" data-k="1"> Existe inventário criptográfico atualizado?</label></li>
+<li><label><input type="checkbox" data-k="2"> Foram identificados algoritmos de chave pública vulneráveis?</label></li>
+<li><label><input type="checkbox" data-k="3"> A organização conhece o prazo de confidencialidade dos dados?</label></li>
+<li><label><input type="checkbox" data-k="4"> Os riscos foram priorizados por criticidade e exposição?</label></li>
+<li><label><input type="checkbox" data-k="5"> Há roteiro de migração e responsáveis definidos?</label></li>
+<li><label><input type="checkbox" data-k="6"> Fornecedores apresentaram roadmap verificável?</label></li>
+<li><label><input type="checkbox" data-k="7"> Foram avaliados HSMs, PKI, protocolos e aplicações?</label></li>
+<li><label><input type="checkbox" data-k="8"> Há plano de testes, implantação gradual e contingência?</label></li>
+</ul>
+<h3>HSM</h3>
+<ul>
+<li><label><input type="checkbox" data-k="9"> O modelo e a versão atendem aos requisitos de segurança?</label></li>
+<li><label><input type="checkbox" data-k="10"> O escopo de eventual validação foi conferido?</label></li>
+<li><label><input type="checkbox" data-k="11"> Há segregação de papéis e menor privilégio?</label></li>
+<li><label><input type="checkbox" data-k="12"> Chaves críticas são não exportáveis quando apropriado?</label></li>
+<li><label><input type="checkbox" data-k="13"> Existem controles físicos, lógicos e de auditoria?</label></li>
+<li><label><input type="checkbox" data-k="14"> Há redundância e capacidade dimensionada?</label></li>
+<li><label><input type="checkbox" data-k="15"> Backup e recuperação foram testados?</label></li>
+</ul>
+<h3>Ciclo de vida de chaves</h3>
+<ul>
+<li><label><input type="checkbox" data-k="16"> Cada chave possui finalidade, proprietário e criptoperíodo?</label></li>
+<li><label><input type="checkbox" data-k="17"> A geração utiliza fonte adequada de aleatoriedade?</label></li>
+<li><label><input type="checkbox" data-k="18"> Armazenamento e distribuição são protegidos?</label></li>
+<li><label><input type="checkbox" data-k="19"> Há política de rotação, revogação e destruição?</label></li>
+<li><label><input type="checkbox" data-k="20"> O inventário contém metadados e estados?</label></li>
+<li><label><input type="checkbox" data-k="21"> Cópias e backups estão sob controle?</label></li>
+<li><label><input type="checkbox" data-k="22"> Há procedimento de comprometimento e resposta emergencial?</label></li>
+</ul>
+<h3>Integração</h3>
+<ul>
+<li><label><input type="checkbox" data-k="23"> A aplicação usa API e mecanismos suportados?</label></li>
+<li><label><input type="checkbox" data-k="24"> As identidades de aplicação são individualizadas?</label></li>
+<li><label><input type="checkbox" data-k="25"> O acesso é limitado por chave e operação?</label></li>
+<li><label><input type="checkbox" data-k="26"> Segredos não são registrados em logs?</label></li>
+<li><label><input type="checkbox" data-k="27"> Latência, capacidade e disponibilidade foram testadas?</label></li>
+<li><label><input type="checkbox" data-k="28"> A integração possui monitoramento e trilha de auditoria?</label></li>
+<li><label><input type="checkbox" data-k="29"> Existe plano para atualização ou substituição do fornecedor?</label></li>
+</ul>
+<div class="pn"><a href="#c6">Anterior: Cenários</a><a href="#c8">Próximo: Referências</a></div></section><section id="c8"><h2>8. Referências teóricas e normativas</h2><p>As referências abaixo fundamentam os conceitos apresentados. Normas estrangeiras são referências técnicas; sua aplicabilidade obrigatória depende do contexto regulatório, contratual e institucional.</p>
+<h3>8.1. Criptografia pós-quântica e migração</h3>
+<ol>
+<li><strong>NIST FIPS 203 — Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM), 2024.</strong> Padrão para estabelecimento de chaves resistente a ataques quânticos.<br />
+<a href="https://doi.org/10.6028/NIST.FIPS.203">https://doi.org/10.6028/NIST.FIPS.203</a></li>
+<li><strong>NIST FIPS 204 — Module-Lattice-Based Digital Signature Standard (ML-DSA), 2024.</strong> Padrão de assinatura digital baseado em reticulados.<br />
+<a href="https://doi.org/10.6028/NIST.FIPS.204">https://doi.org/10.6028/NIST.FIPS.204</a></li>
+<li><strong>NIST FIPS 205 — Stateless Hash-Based Digital Signature Standard (SLH-DSA), 2024.</strong> Padrão de assinatura digital baseado em hash.<br />
+<a href="https://doi.org/10.6028/NIST.FIPS.205">https://doi.org/10.6028/NIST.FIPS.205</a></li>
+<li><strong>NIST IR 8547 — Transition to Post-Quantum Cryptography Standards, 2026.</strong> Referência central para planejamento e transição dos algoritmos vulneráveis para PQC.<br />
+<a href="https://doi.org/10.6028/NIST.IR.8547">https://doi.org/10.6028/NIST.IR.8547</a></li>
+<li><strong>CISA, NSA e NIST — Quantum-Readiness: Migration to Post-Quantum Cryptography.</strong> Orientações de preparação, inventário, avaliação de risco e contato com fornecedores.<br />
+<a href="https://www.cisa.gov/sites/default/files/2023-08/Quantum%20Readiness_Final_CLEAR_508c%20%283%29.pdf">https://www.cisa.gov/sites/default/files/2023-08/Quantum Readiness_Final_CLEAR_508c (3).pdf</a></li>
+<li><strong>NIST — Post-Quantum Cryptography Project.</strong> Visão geral dos padrões e do processo de padronização.<br />
+<a href="https://csrc.nist.gov/projects/post-quantum-cryptography">https://csrc.nist.gov/projects/post-quantum-cryptography</a></li>
+</ol>
+<h3>8.2. Módulos criptográficos e HSM</h3>
+<ol start="7">
+<li><strong>NIST FIPS 140-3 — Security Requirements for Cryptographic Modules, 2019.</strong> Requisitos de segurança para módulos criptográficos, incluindo interfaces, autenticação, segurança física e gestão de parâmetros sensíveis.<br />
+<a href="https://doi.org/10.6028/NIST.FIPS.140-3">https://doi.org/10.6028/NIST.FIPS.140-3</a></li>
+<li><strong>NIST Cryptographic Module Validation Program (CMVP).</strong> Consulta de módulos e certificados validados.<br />
+<a href="https://csrc.nist.gov/projects/cryptographic-module-validation-program">https://csrc.nist.gov/projects/cryptographic-module-validation-program</a></li>
+<li><strong>OASIS — PKCS #11 Cryptographic Token Interface Specification.</strong> Referência para API Cryptoki, tokens, sessões, objetos e mecanismos.<br />
+<a href="https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.1/os/pkcs11-spec-v3.1-os.html">https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.1/os/pkcs11-spec-v3.1-os.html</a></li>
+<li><strong>OASIS — Key Management Interoperability Protocol (KMIP).</strong> Referência para interoperabilidade de gestão de objetos criptográficos.<br />
+<a href="https://www.oasis-open.org/standard/kmip/">https://www.oasis-open.org/standard/kmip/</a></li>
+</ol>
+<h3>8.3. Gestão do ciclo de vida de chaves</h3>
+<ol start="11">
+<li><strong>NIST SP 800-57 Part 1 Rev. 5 — Recommendation for Key Management: Part 1 – General, 2020.</strong> Referência principal para tipos de chave, proteção, funções de gestão e ciclo de vida.<br />
+<a href="https://doi.org/10.6028/NIST.SP.800-57pt1r5">https://doi.org/10.6028/NIST.SP.800-57pt1r5</a></li>
+<li><strong>NIST SP 800-57 — Key Management Guidelines.</strong> Página de orientação e atualizações do projeto de gestão de chaves.<br />
+<a href="https://csrc.nist.gov/projects/key-management">https://csrc.nist.gov/projects/key-management</a></li>
+<li><strong>NIST SP 800-131A — Transitioning the Use of Cryptographic Algorithms and Key Lengths.</strong> Referência para transições de algoritmos e tamanhos de chave; verificar sempre versões e orientações mais recentes do NIST.<br />
+<a href="https://csrc.nist.gov/pubs/sp/800/131/a/r2/final">https://csrc.nist.gov/pubs/sp/800/131/a/r2/final</a></li>
+</ol>
+<h3>8.4. Como utilizar as referências</h3>
+<ul>
+<li>Para <strong>definições e etapas de gestão de chaves</strong>, priorizar NIST SP 800-57.</li>
+<li>Para <strong>requisitos de módulos criptográficos</strong>, consultar FIPS 140-3 e o certificado específico no CMVP.</li>
+<li>Para <strong>integração de aplicações com tokens/HSM</strong>, consultar a especificação PKCS #11 e a documentação da implementação do fabricante.</li>
+<li>Para <strong>interoperabilidade de gestão de chaves</strong>, consultar KMIP.</li>
+<li>Para <strong>PQC e migração</strong>, utilizar FIPS 203, 204 e 205, além do NIST IR 8547 e das atualizações oficiais do projeto PQC.</li>
+<li>Em ambiente brasileiro, verificar também normas setoriais, políticas institucionais, requisitos de contratação, proteção de dados e orientações dos órgãos competentes. Não presumir que prazos ou obrigações do governo dos Estados Unidos sejam automaticamente aplicáveis no Brasil.</li>
+</ul>
+<div class="pn"><a href="#c7">Anterior: Revisão e quiz</a><a href="#c9">Próximo: Síntese</a></div></section><section id="c9"><h2>9. Síntese final</h2><p>A segurança criptográfica exige uma cadeia de confiança completa:</p>
+<ol>
+<li><strong>Escolher mecanismos adequados</strong>, inclusive resistentes a ataques quânticos quando necessário.</li>
+<li><strong>Gerar chaves corretamente</strong>, com aleatoriedade e parâmetros apropriados.</li>
+<li><strong>Proteger as chaves</strong>, utilizando HSM, KMS e controles compatíveis com o risco.</li>
+<li><strong>Governar todo o ciclo de vida</strong>, incluindo uso, backup, rotação, revogação, arquivamento e destruição.</li>
+<li><strong>Integrar aplicações e serviços de forma segura</strong>, preferencialmente por referências e operações realizadas dentro do módulo.</li>
+<li><strong>Auditar, testar e revisar continuamente</strong>, considerando novas ameaças, mudanças de tecnologia e dependências externas.</li>
+</ol>
+<p>A ideia central para memorizar é: <strong>o algoritmo protege a operação; a chave controla a operação; o HSM protege e executa operações com a chave; a gestão do ciclo de vida governa a chave; e a arquitetura de integração determina como aplicações e serviços utilizam essa proteção sem enfraquecê-la.</strong></p>
+<div class="pn"><a href="#c8">Anterior: Referências</a></div></section></main></div><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function route(){const h=/^#c[1-9]$/.test(location.hash)?location.hash:'#c1';$$('section').forEach(s=>s.classList.toggle('on','#'+s.id==h));$$('nav a').forEach(a=>a.classList.toggle('on',a.hash==h));if(location.hash)$(h).scrollIntoView()}
+addEventListener('hashchange',route);route();
+$$('[data-t]').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',document.body.classList.toggle(b.dataset.t)));
+const mo=()=>{const r=$$('#mosca input'),[x,y,z]=r.map(i=>+i.value),m=Math.max(x+y,z);r.forEach(i=>i.previousElementSibling.value=i.value);const b=$$('.bar i');b[0].style.width=x/m*100+'%';b[1].style.width=y/m*100+'%';$('.bar u').style.left=`calc(${z/m*100}% - 4px)`;const p=$('#mosca .res'),risk=x+y>=z;p.classList.toggle('no',risk);p.textContent=`X + Y = ${x+y} ${risk?'≥':'<'} Z = ${z}: ${risk?'risco, a migração precisa ser antecipada.':'há margem, mas Z é apenas uma estimativa.'}`};$('#mosca').oninput=mo;mo();
+const ga=()=>{const f=$$('#gate input').filter(i=>!i.checked),p=$('#gate .res');p.classList.toggle('no',!!f.length);p.textContent=f.length?'Operação negada: '+f.map(i=>i.dataset.f).join('; ')+'.':'Operação executada dentro do HSM; só o resultado retorna.'};$('#gate').onchange=ga;ga();
+const qu=()=>{const n=$$('#quorum [aria-pressed=true]').length,p=$('#quorum .res');p.classList.toggle('no',n<3);p.textContent=`${n} de 5: ${n<3?'operação bloqueada':'quórum atingido, operação liberada'}`};$$('#quorum button').forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');qu()});qu();
+const sc=()=>$('#score').textContent=`Acertos: ${$$('.q.ok').length} de ${$$('.q.ok,.q.err').length} respondidas`;
+$$('.q button').forEach(b=>b.onclick=()=>{const q=b.parentNode;q.classList.remove('ok','err');q.classList.add(b.textContent==q.dataset.a?'ok':'err');q.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o==b));q.querySelector('.fb').hidden=false;sc()});sc();
+let st={};try{st=JSON.parse(localStorage.getItem('pqc-ck'))||{}}catch(e){}
+$$('[data-k]').forEach(c=>{c.checked=!!st[c.dataset.k];c.onchange=()=>{st[c.dataset.k]=c.checked;try{localStorage.setItem('pqc-ck',JSON.stringify(st))}catch(e){}}});
+</script></body></html>

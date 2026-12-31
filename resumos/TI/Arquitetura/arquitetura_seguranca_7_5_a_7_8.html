@@ -1,0 +1,1277 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Controles de segurança: 7.5 a 7.8</title><style>
+:root{--bg:#f3f6f8;--card:#fff;--tx:#17232f;--ac:#0b6e75;--ln:#cdd8e0;--mk:#ffe58a;--r:#c4374a;--y:#b97900;--g:#23804f;color-scheme:light}
+.dk{--bg:#101a22;--card:#17242f;--tx:#e3ebf0;--ac:#59c9cf;--ln:#304352;--mk:#665300;--r:#f07484;--y:#e8b64a;--g:#62c791;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,sans-serif;overflow-wrap:break-word}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--ln);padding:8px 12px;display:flex;gap:8px;z-index:2}
+select{flex:1;min-width:0}select,button{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--ln);background:var(--bg);color:var(--tx)}
+button[aria-pressed=true]{background:var(--mk)}
+#pr{position:absolute;left:0;bottom:-1px;height:3px;background:var(--ac);width:0}
+main{max-width:800px;margin:auto;padding:16px}
+.hero{font:700 1.9rem/1.2 Georgia,serif;border-left:8px solid var(--ac);padding-left:14px}
+h1,h2,h3,h4{font-family:Georgia,serif;line-height:1.3}
+h1{margin-top:2.5em;border-bottom:3px solid var(--ac);color:var(--ac)}h2{margin-top:1.8em}
+mark{background:var(--mk);color:inherit}
+.ex,.pg,.at{padding:8px 12px;border-left:4px solid var(--ac);background:var(--card);border-radius:0 8px 8px 0}
+.pg{border-color:var(--r)}.at{border-color:var(--y)}li.ex,li.pg,li.at{margin:6px 0}
+.tb{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card);font-size:.9rem}td,th{border:1px solid var(--ln);padding:7px;min-width:110px;vertical-align:top}th{background:var(--ac);color:var(--card);text-align:left}
+figure{margin:24px 0;padding:14px;background:var(--card);border:2px solid var(--ac);border-radius:12px;text-align:center}figcaption{font-weight:700;margin-bottom:10px}
+.fl>b{display:block;color:var(--ac)}.n{border:2px solid var(--ln);border-radius:8px;padding:8px}.n small{display:block;font-weight:700}
+.br{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.br>.n{flex:1 1 140px}.r{border-color:var(--r)}.y{border-color:var(--y)}.g{border-color:var(--g)}
+.bar{display:flex;font-size:.7rem;margin:8px 0}.bar i{border:2px solid var(--r);padding:4px 0;min-width:34px}.bar .y{border-color:var(--y)}.bar .g{border-color:var(--g)}
+.f{display:flex;gap:8px;align-items:center;justify-content:center;background:var(--card);padding:12px;border-radius:8px}.fr{display:grid;text-align:center}.fr span+span{border-top:2px solid}
+details{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:10px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+.foco main>:not(h1,h2,h3,.pg,.at,figure,.hero),.foco main>ul:has(.pg,.at){display:none}
+.foco main>ul:has(.pg,.at){display:block}.foco li:not(.pg,.at){display:none}
+@media print{header{display:none}}
+</style></head><body><header><select id="nav" aria-label="Ir para a seção"><option value="s1">1. Visão integrada dos assuntos</option><option value="s2">2. Investimentos em segurança cibernética</option><option value="s11">3. Indicadores de segurança</option><option value="s32">4. Melhoria contínua</option><option value="s42">5. Requisitos operacionais e soluções tecnológicas</option><option value="s61">6. Quadro comparativo: conceitos que costumam ser confundidos</option><option value="s62">7. Roteiro prático para uma organização</option><option value="s63">8. Referências bibliográficas e normativas</option><option value="s68">9. Revisão rápida</option></select><button id="fc" aria-pressed="false">Só alertas</button><button id="tm" aria-label="Alternar tema">◐</button><div id="pr"></div></header><main><p class="hero">Arquitetura, planejamento e avaliação de controles de segurança<br><small>Tópicos 7.5 a 7.8</small></p><h1 id="s1">1. Visão integrada dos assuntos</h1>
+<p>Os quatro tópicos formam um ciclo de gestão:</p>
+<ol>
+<li><strong>Investir:</strong> decidir onde alocar recursos para <mark>reduzir riscos e sustentar objetivos institucionais</mark>.</li>
+<li><strong>Medir:</strong> definir indicadores que permitam verificar exposição, desempenho e efetividade dos controles.</li>
+<li><strong>Melhorar:</strong> interpretar os resultados, identificar lacunas e planejar ações corretivas ou de evolução.</li>
+<li><strong>Selecionar e implantar soluções:</strong> traduzir necessidades operacionais em requisitos e escolher tecnologias que atendam a esses requisitos.</li>
+</ol>
+<figure><figcaption>O ciclo de gestão</figcaption><div class="fl"><div class="n "><strong>Investir</strong> onde reduzir riscos</div><b>↓</b><div class="n "><strong>Medir</strong> exposição e efetividade</div><b>↓</b><div class="n "><strong>Melhorar</strong> o que tem lacunas</div><b>↓</b><div class="n "><strong>Selecionar e implantar</strong> por requisitos</div></div><p>↻ Os resultados da operação retroalimentam o planejamento.</p></figure><p>O ciclo não é linear nem termina com a compra de uma ferramenta. Indicadores podem revelar novos riscos; uma melhoria pode exigir investimento; uma solução implantada pode criar novos requisitos operacionais; e os resultados da operação devem retroalimentar o planejamento.</p>
+<p class="ex"><strong>Exemplo integrado:</strong> uma organização identifica que contas privilegiadas estão excessivamente expostas. Compara alternativas de mitigação, prioriza a implantação de autenticação multifator (MFA) e gestão de contas privilegiadas, define indicadores de cobertura e de uso, acompanha os resultados e planeja correções para sistemas legados que ainda não suportam os controles.</p>
+<p class="at"><strong>Distinção importante:</strong> comprar uma solução <mark>não equivale, por si só, a reduzir o risco</mark>. O benefício depende de configuração adequada, integração, operação, monitoramento, manutenção, capacitação e resposta a alertas.</p>
+<hr />
+<h1 id="s2">2. Investimentos em segurança cibernética</h1>
+<h2 id="s3">2.1. Conceito e finalidade</h2>
+<p><strong>Investimento em segurança cibernética</strong> é a alocação planejada de recursos — financeiros, humanos, tecnológicos e organizacionais — para prevenir, detectar, responder ou recuperar-se de eventos que possam comprometer a confidencialidade, a integridade ou a disponibilidade de informações e serviços.</p>
+<p>O investimento pode abranger:</p>
+<ul>
+<li>aquisição, licenciamento e manutenção de tecnologias;</li>
+<li>contratação de serviços especializados;</li>
+<li>capacitação e conscientização;</li>
+<li>estruturação de equipes e processos;</li>
+<li>avaliação de riscos, auditorias e testes;</li>
+<li>redundância, continuidade e recuperação;</li>
+<li>atualização, substituição ou correção de ativos.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> contratar serviço de monitoramento de segurança, capacitar a equipe para tratar alertas e implantar um processo de resposta a incidentes são investimentos complementares. A contratação isolada de uma ferramenta de monitoramento não assegura que os alertas serão analisados e tratados.</p>
+<h3 id="s4">Não confundir</h3>
+<ul>
+<li><strong>Despesa de segurança:</strong> gasto associado à operação ou à manutenção. Na gestão orçamentária e contábil, a classificação como despesa ou investimento depende das regras aplicáveis; no uso gerencial, ambos podem contribuir para a segurança.</li>
+<li><strong>Aquisição de tecnologia:</strong> compra de um produto ou serviço. É apenas uma possível forma de investimento.</li>
+<li><strong>Controle de segurança:</strong> medida administrativa, técnica ou física que modifica o risco. O investimento é o recurso alocado para implementar, operar ou aprimorar controles.</li>
+<li><strong>Custo:</strong> recurso consumido. <strong>Benefício:</strong> resultado positivo esperado, como redução de perdas, maior disponibilidade ou conformidade.</li>
+<li><strong>Investimento:</strong> decisão de alocação de recursos orientada a resultados, <mark>não sinônimo de compra</mark>.</li>
+</ul>
+<h2 id="s5">2.2. Priorização de investimentos</h2>
+<p><strong>Priorização de investimentos em segurança cibernética</strong> é o processo de ordenar iniciativas concorrentes para alocar recursos primeiro às ações que oferecem maior contribuição para o tratamento dos riscos e para os objetivos organizacionais, considerando restrições de orçamento, prazo, capacidade e dependências.</p>
+<p>A prioridade não deve ser definida apenas pelo preço da solução, pela popularidade da tecnologia ou pela gravidade abstrata de uma ameaça. Deve decorrer de uma <mark>avaliação fundamentada do risco e do contexto institucional</mark>.</p>
+<h3 id="s6">Critérios usuais de priorização</h3>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Pergunta orientadora</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Risco inerente</td>
+<td>Qual é o risco antes dos controles considerados?</td>
+<td>Um sistema exposto à internet armazena dados sensíveis e sustenta serviço essencial.</td>
+</tr>
+<tr>
+<td>Risco residual</td>
+<td>Quanto risco permanece após os controles existentes?</td>
+<td>Há MFA, mas contas de serviço continuam sem gestão adequada.</td>
+</tr>
+<tr>
+<td>Impacto</td>
+<td>Qual seria a consequência para a organização e para terceiros?</td>
+<td>A indisponibilidade interromperia atendimento público.</td>
+</tr>
+<tr>
+<td>Probabilidade/possibilidade</td>
+<td>Quão plausível é a ocorrência no contexto analisado?</td>
+<td>Vulnerabilidade explorável em ativo exposto e sem correção.</td>
+</tr>
+<tr>
+<td>Criticidade do ativo ou serviço</td>
+<td>O que depende do ativo e qual sua importância?</td>
+<td>Sistema que autentica usuários de diversos serviços.</td>
+</tr>
+<tr>
+<td>Urgência e janela de oportunidade</td>
+<td>Existe prazo legal, ameaça ativa ou janela limitada?</td>
+<td>Vulnerabilidade crítica com exploração conhecida.</td>
+</tr>
+<tr>
+<td>Custo total</td>
+<td>Quanto custa implantar e manter ao longo do ciclo de vida?</td>
+<td>Licenças, infraestrutura, pessoal, suporte e treinamento.</td>
+</tr>
+<tr>
+<td>Viabilidade</td>
+<td>A organização consegue implantar e operar a medida?</td>
+<td>Falta equipe para administrar uma plataforma complexa.</td>
+</tr>
+<tr>
+<td>Eficácia esperada</td>
+<td>Quanto a iniciativa reduz o risco ou melhora a capacidade?</td>
+<td>MFA reduz a possibilidade de uso de credenciais roubadas.</td>
+</tr>
+<tr>
+<td>Dependências</td>
+<td>Há pré-requisitos ou iniciativas que precisam ocorrer antes?</td>
+<td>Inventário e classificação dos ativos antecedem a implantação de controles por criticidade.</td>
+</tr>
+<tr>
+<td>Conformidade</td>
+<td>Há obrigação legal, regulatória ou contratual?</td>
+<td>Requisito de proteção de dados ou obrigação setorial.</td>
+</tr>
+<tr>
+<td>Alinhamento estratégico</td>
+<td>A iniciativa apoia objetivos institucionais?</td>
+<td>Proteger a disponibilidade de um serviço digital prioritário.</td>
+</tr>
+</tbody>
+</table></div>
+<p class="ex"><strong>Exemplo concreto:</strong> suponha três propostas: (A) substituir um firewall antigo que já não recebe atualizações; (B) implantar uma ferramenta avançada de análise comportamental; (C) corrigir uma vulnerabilidade crítica explorada em um servidor exposto. Mesmo que B seja tecnologicamente mais sofisticada, C pode receber prioridade imediata por urgência e risco; A pode vir em seguida por obsolescência e exposição; B pode ser planejada após avaliação de custo, capacidade e benefício marginal.</p>
+<figure><figcaption>Esquema didático: o que entra na fila primeiro?</figcaption><div class="fl"><div class="n ">Vulnerabilidade explorada <em>E</em> ativo exposto?</div><b>↓</b><div class="br"><div class="n r"><small>Sim</small>Prioridade imediata (proposta C)</div><div class="n "><small>Não</small>Segue a pergunta abaixo</div></div><b>↓</b><div class="n ">Obsoleto <em>E</em> exposto, <em>OU</em> obrigação legal, <em>OU</em> serviço essencial?</div><b>↓</b><div class="br"><div class="n y"><small>Sim</small>Próximo da fila (proposta A)</div><div class="n g"><small>Não</small>Planejar: custo, capacidade, benefício marginal (proposta B)</div></div></div><p>Em qualquer ramo, confira dependências e viabilidade.</p></figure><h3 id="s7">2.2.1. Métodos e instrumentos de priorização</h3>
+<p><strong>a) Avaliação de riscos</strong></p>
+<p>Identifica ativos, ameaças, vulnerabilidades, impactos, probabilidade e controles existentes. O risco resultante orienta a seleção de tratamentos.</p>
+<ul>
+<li class="ex"><strong>Exemplo:</strong> a avaliação aponta risco elevado de indisponibilidade de um sistema crítico por falha de componente único. A organização prioriza redundância e testes de recuperação.</li>
+<li class="at"><strong>Atenção:</strong> uma matriz de risco é apoio à decisão, não uma medição científica exata. Escalas qualitativas precisam de critérios consistentes.</li>
+</ul>
+<p><strong>b) Análise custo-benefício</strong></p>
+<p>Compara custos de implantação e operação com benefícios esperados, inclusive os não financeiros.</p>
+<ul>
+<li class="ex"><strong>Exemplo:</strong> um serviço gerenciado pode custar mais que uma ferramenta autoadministrada, mas reduzir a necessidade de contratar e manter uma equipe especializada.</li>
+<li class="at"><strong>Atenção:</strong> nem todo benefício de segurança é facilmente monetizável. Conformidade, confiança, proteção de direitos e continuidade podem ser relevantes mesmo sem valor financeiro preciso.</li>
+</ul>
+<p><strong>c) Custo total de propriedade (TCO — Total Cost of Ownership)</strong></p>
+<p>Considera o custo durante todo o ciclo de vida, <mark>não apenas o preço inicial</mark>.</p>
+<p>Pode incluir aquisição, implantação, integração, migração, treinamento, suporte, atualização, infraestrutura, pessoal, consumo, renovação e desativação.</p>
+<ul>
+<li class="ex"><strong>Exemplo:</strong> uma solução com licença inicial barata pode exigir muitos servidores e profissionais especializados, tornando seu TCO superior ao de uma alternativa em nuvem.</li>
+<li class="pg"><strong>Pegadinha:</strong> menor preço de aquisição não significa menor custo total.</li>
+</ul>
+<p><strong>d) Retorno sobre investimento (ROI — Return on Investment)</strong></p>
+<p>Indicador financeiro que relaciona o ganho líquido atribuível ao investimento ao valor investido. Uma forma simplificada é:</p>
+<div class="f">ROI =<span class="fr"><span>benefícios financeiros − custos do investimento</span><span>custos do investimento</span></span> × 100%</div>
+
+<ul>
+<li class="ex"><strong>Exemplo:</strong> se uma iniciativa custa R$ 100 mil e gera benefício financeiro estimado de R$ 130 mil no período analisado, o ROI simplificado é 30%.</li>
+<li class="at"><strong>Atenção:</strong> estimar perdas evitadas envolve incerteza. ROI não deve ser usado isoladamente para rejeitar controles necessários à conformidade ou à proteção de serviços essenciais.</li>
+</ul>
+<p><strong>e) Custo de não agir</strong></p>
+<p>Estima consequências de manter a situação atual, como incidentes, indisponibilidade, multas, retrabalho, perda de confiança e recuperação.</p>
+<ul>
+<li class="ex"><strong>Exemplo:</strong> adiar a correção de uma vulnerabilidade pode parecer economizar recursos, mas manter exposição a um incidente de alto impacto.</li>
+<li class="pg"><strong>Pegadinha:</strong> o custo de não agir também é uma consideração econômica, ainda que não apareça como despesa imediata.</li>
+</ul>
+<p><strong>f) Análise de cenários e decisão multicritério</strong></p>
+<p>Compara alternativas usando vários critérios e pesos explícitos.</p>
+<ul>
+<li class="ex"><strong>Exemplo:</strong> uma comissão pontua alternativas segundo redução de risco, custo, prazo, integração, escalabilidade e capacidade de operação.</li>
+<li class="at"><strong>Atenção:</strong> a pontuação não elimina julgamento. Pesos, escalas e evidências precisam ser documentados para evitar falsa precisão.</li>
+</ul>
+<h3 id="s8">2.2.2. Tratamento de riscos e investimento</h3>
+<p>As opções clássicas de tratamento incluem:</p>
+<ul>
+<li><strong>Mitigar/reduzir:</strong> implementar controles para reduzir probabilidade e/ou impacto. Ex.: MFA, segmentação e correção de vulnerabilidades.</li>
+<li><strong>Evitar:</strong> deixar de realizar a atividade que gera o risco. Ex.: descontinuar uma aplicação insegura que não seja necessária.</li>
+<li><strong>Compartilhar/transferir:</strong> distribuir parte das consequências por contrato, seguro ou serviço terceirizado. Ex.: contratar seguro cibernético.</li>
+<li><strong>Aceitar/reter:</strong> reconhecer e manter o risco dentro dos critérios de aceitação, com autoridade competente e registro.</li>
+</ul>
+<p class="pg"><strong>Pegadinha:</strong> terceirizar um serviço ou contratar seguro não elimina automaticamente o risco nem transfere toda a responsabilidade. A organização continua responsável por governança, supervisão e riscos que permanecem sob seu controle.</p>
+<h2 id="s9">2.3. Portfólio, orçamento e governança dos investimentos</h2>
+<p>Os investimentos devem ser tratados como um <strong>portfólio de iniciativas</strong>, equilibrando necessidades imediatas e capacidades estruturantes.</p>
+<p>Exemplos de categorias:</p>
+<ol>
+<li><strong>Redução de riscos críticos:</strong> correções urgentes, MFA, proteção de perímetro e mitigação de exposição.</li>
+<li><strong>Capacidades estruturantes:</strong> inventário, gestão de identidades, gestão de vulnerabilidades, arquitetura e monitoramento.</li>
+<li><strong>Resiliência:</strong> backup, redundância, continuidade e recuperação.</li>
+<li><strong>Pessoas e processos:</strong> capacitação, procedimentos, exercícios e governança.</li>
+<li><strong>Modernização:</strong> substituição de tecnologias obsoletas e redução de dívida técnica.</li>
+</ol>
+<p>A governança deve definir quem propõe, avalia, aprova, financia, executa e acompanha cada iniciativa. Decisões relevantes devem registrar justificativa, risco tratado, benefício esperado, custo, responsável, prazo e critérios de sucesso.</p>
+<p class="ex"><strong>Exemplo:</strong> um comitê de segurança aprova um programa de gestão de identidades em fases. Cada fase tem entregas, orçamento, riscos dependentes e indicadores; a continuidade do financiamento é revista com base nos resultados.</p>
+<h3 id="s10">Pontos de atenção para prova</h3>
+<ul>
+<li class="at">Priorizar não é simplesmente escolher o risco de maior pontuação: urgência, dependências, obrigação legal, viabilidade e impacto institucional também importam.</li>
+<li class="at">Risco <strong>inerente</strong> é avaliado antes de considerar os controles; risco <strong>residual</strong> é o que permanece após considerar os controles existentes.</li>
+<li class="at">ROI, TCO e análise de risco respondem a perguntas diferentes: retorno financeiro, custo de ciclo de vida e exposição ao risco.</li>
+<li class="at">Um investimento pode ser prioritário mesmo sem ROI financeiro positivo, por exemplo, quando é necessário para cumprir obrigação legal ou manter serviço essencial.</li>
+<li class="at">A aceitação do risco deve ser explícita, informada, documentada e feita por autoridade compatível com o nível de risco.</li>
+</ul>
+<p><strong>Referências teóricas principais:</strong> ISO/IEC 27001 (gestão de riscos e melhoria do sistema de gestão); ISO/IEC 27005 (gestão de riscos de segurança da informação); NIST Cybersecurity Framework 2.0 (Govern, Identify, Protect, Detect, Respond e Recover); NIST SP 800-30 (avaliação de riscos); NIST SP 800-37 (Risk Management Framework); COBIT 2019 (governança, objetivos e gestão de recursos e riscos).</p>
+<hr />
+<h1 id="s11">3. Indicadores de segurança</h1>
+<h2 id="s12">3.1. Conceito e finalidade</h2>
+<p><strong>Indicador de segurança</strong> é uma medida quantitativa ou qualitativa utilizada para acompanhar uma condição, atividade, capacidade, resultado ou tendência relacionada à segurança da informação e à cibersegurança.</p>
+<p>Indicadores apoiam decisões como:</p>
+<ul>
+<li>verificar se controles estão implementados e operando;</li>
+<li>acompanhar exposição e evolução dos riscos;</li>
+<li>identificar desvios e tendências;</li>
+<li>avaliar o desempenho de processos;</li>
+<li>demonstrar resultados à gestão;</li>
+<li>orientar investimentos e ações de melhoria.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> percentual de servidores críticos com correções de segurança aplicadas dentro do prazo definido. O indicador permite acompanhar a disciplina do processo de correção e identificar ativos fora do padrão.</p>
+<p><strong>Não confundir:</strong></p>
+<ul>
+<li><strong>Métrica:</strong> medida ou dado observado. Ex.: quantidade de vulnerabilidades críticas abertas.</li>
+<li><strong>Indicador:</strong> <mark>medida contextualizada</mark>, interpretada em relação a um objetivo, meta, limite ou tendência. Ex.: percentual de vulnerabilidades críticas corrigidas no prazo.</li>
+<li><strong>KPI (Key Performance Indicator):</strong> indicador-chave de desempenho, selecionado por sua relevância para avaliar um objetivo importante.</li>
+<li><strong>KRI (Key Risk Indicator):</strong> indicador-chave de risco, usado para sinalizar exposição ou mudança no nível de risco.</li>
+<li><strong>KCI (Key Control Indicator):</strong> indicador-chave de controle, voltado à operação ou efetividade de um controle. A terminologia pode variar entre organizações e referenciais.</li>
+</ul>
+<p>Uma métrica pode ser usada como indicador, mas nem todo dado isolado é um bom indicador. <mark>O contexto e a relação com uma decisão são essenciais</mark>.</p>
+<h2 id="s13">3.2. Classificação semântica dos indicadores</h2>
+<h3 id="s14">3.2.1. Indicadores de entrada ou capacidade</h3>
+<p>Medem recursos disponíveis para executar atividades.</p>
+<ul>
+<li class="ex"><strong>Exemplo:</strong> percentual do orçamento de segurança executado; quantidade de profissionais capacitados; cobertura de ativos inventariados.</li>
+<li><strong>Uso:</strong> avaliar capacidade e disponibilidade de recursos.</li>
+<li class="at"><strong>Limite:</strong> mais recursos não significam necessariamente melhor segurança.</li>
+</ul>
+<h3 id="s15">3.2.2. Indicadores de processo ou atividade</h3>
+<p>Medem a execução de atividades e a conformidade com procedimentos.</p>
+<ul>
+<li class="ex"><strong>Exemplo:</strong> percentual de alterações em produção submetidas a avaliação de segurança; percentual de alertas triados dentro do SLA.</li>
+<li><strong>Uso:</strong> verificar se processos estão sendo realizados conforme planejado.</li>
+<li class="at"><strong>Limite:</strong> cumprir etapas não prova, por si só, que o risco foi reduzido.</li>
+</ul>
+<h3 id="s16">3.2.3. Indicadores de saída (output)</h3>
+<p>Medem entregas imediatas de uma atividade.</p>
+<ul>
+<li class="ex"><strong>Exemplo:</strong> número de sistemas submetidos a teste de segurança durante o trimestre.</li>
+<li><strong>Uso:</strong> acompanhar volume de entregas.</li>
+<li class="at"><strong>Limite:</strong> quantidade de testes não informa necessariamente a qualidade dos testes nem a correção das falhas.</li>
+</ul>
+<h3 id="s17">3.2.4. Indicadores de resultado (outcome)</h3>
+<p>Medem mudanças ou efeitos produzidos pelos controles e processos.</p>
+<ul>
+<li class="ex"><strong>Exemplo:</strong> redução do percentual de ativos críticos vulneráveis além do prazo de correção.</li>
+<li><strong>Uso:</strong> verificar se a atuação está produzindo o efeito esperado.</li>
+<li class="at"><strong>Limite:</strong> resultados podem depender de fatores externos e precisam de interpretação.</li>
+</ul>
+<h3 id="s18">3.2.5. Indicadores de risco (KRI)</h3>
+<p>Sinalizam exposição, tendência ou aproximação de limites de risco.</p>
+<ul>
+<li class="ex"><strong>Exemplo:</strong> quantidade de sistemas críticos expostos à internet com vulnerabilidades de severidade alta ainda não tratadas.</li>
+<li><strong>Uso:</strong> alertar sobre aumento da exposição antes que ocorra um incidente.</li>
+<li class="at"><strong>Limite:</strong> KRI não é necessariamente uma medida de desempenho do processo; ele sinaliza risco.</li>
+</ul>
+<h3 id="s19">3.2.6. Indicadores de controle (KCI)</h3>
+<p>Acompanham desenho, implementação, funcionamento ou efetividade de controles.</p>
+<ul>
+<li class="ex"><strong>Exemplo:</strong> percentual de contas privilegiadas cobertas por MFA e revisadas periodicamente.</li>
+<li><strong>Uso:</strong> verificar se o controle existe e opera como esperado.</li>
+<li class="at"><strong>Limite:</strong> cobertura declarada não garante que o controle esteja corretamente configurado ou seja resistente a todas as ameaças.</li>
+</ul>
+<h2 id="s20">3.3. Como definir um indicador</h2>
+<p>Um indicador útil precisa ser <mark>compreensível, relevante, mensurável, verificável e acionável</mark>. Recomenda-se documentar uma ficha técnica.</p>
+<h3 id="s21">Ficha técnica recomendada</h3>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>O que registrar</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nome</td>
+<td>Denominação clara</td>
+<td>Correção tempestiva de vulnerabilidades críticas</td>
+</tr>
+<tr>
+<td>Objetivo</td>
+<td>O que se pretende acompanhar</td>
+<td>Reduzir exposição prolongada a vulnerabilidades críticas</td>
+</tr>
+<tr>
+<td>Tipo</td>
+<td>KPI, KRI, KCI; processo, resultado etc.</td>
+<td>KCI / resultado de processo</td>
+</tr>
+<tr>
+<td>Definição operacional</td>
+<td>Regra precisa de cálculo</td>
+<td>Percentual corrigido dentro do prazo</td>
+</tr>
+<tr>
+<td>Fórmula</td>
+<td>Numerador, denominador e operação</td>
+<td>(Vulnerabilidades corrigidas no prazo ÷ vulnerabilidades críticas com prazo vencido ou concluído no período) × 100</td>
+</tr>
+<tr>
+<td>Unidade</td>
+<td>%, dias, quantidade, taxa</td>
+<td>Percentual</td>
+</tr>
+<tr>
+<td>Escopo</td>
+<td>Ativos, áreas e sistemas abrangidos</td>
+<td>Servidores de produção classificados como críticos</td>
+</tr>
+<tr>
+<td>Fonte de dados</td>
+<td>Sistema que fornece os dados</td>
+<td>Plataforma de gestão de vulnerabilidades</td>
+</tr>
+<tr>
+<td>Frequência</td>
+<td>Periodicidade de coleta e análise</td>
+<td>Semanal, com consolidação mensal</td>
+</tr>
+<tr>
+<td>Responsável</td>
+<td>Quem coleta, valida e analisa</td>
+<td>Equipe de gestão de vulnerabilidades</td>
+</tr>
+<tr>
+<td>Linha de base</td>
+<td>Situação inicial</td>
+<td>62%</td>
+</tr>
+<tr>
+<td>Meta</td>
+<td>Resultado desejado</td>
+<td>95%</td>
+</tr>
+<tr>
+<td>Limites/alertas</td>
+<td>Faixas de atenção e ação</td>
+<td>Abaixo de 90% exige plano de correção</td>
+</tr>
+<tr>
+<td>Segmentação</td>
+<td>Recortes relevantes</td>
+<td>Por unidade, criticidade e tecnologia</td>
+</tr>
+<tr>
+<td>Limitações</td>
+<td>O que a medida não captura</td>
+<td>Não mede diretamente a explorabilidade de cada falha</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s22">3.3.1. Fórmulas e denominadores</h3>
+<p>A fórmula deve ser inequívoca. É necessário definir período, população, exclusões, tratamento de duplicidades e momento de corte.</p>
+<p class="ex"><strong>Exemplo:</strong> “percentual de contas privilegiadas com MFA”:</p>
+<div class="f"><span class="fr"><span>Contas privilegiadas elegíveis com MFA efetivamente habilitado</span><span>Total de contas privilegiadas elegíveis</span></span> × 100</div>
+
+<p>Se houver 180 contas cobertas entre 200 elegíveis, o resultado será 90%.</p>
+<p class="pg"><strong>Pegadinha:</strong> não se deve contar apenas contas humanas se contas de serviço ou contas técnicas também fizerem parte do escopo definido. O denominador precisa refletir a população que o indicador pretende representar.</p>
+<h3 id="s23">3.3.2. Linha de base, meta e limite</h3>
+<ul>
+<li><strong>Linha de base (baseline):</strong> valor de referência que representa a situação inicial ou um período de comparação.</li>
+<li><strong>Meta:</strong> resultado desejado até determinado prazo.</li>
+<li><strong>Limite ou limiar:</strong> valor que, quando atingido ou ultrapassado, exige atenção, escalonamento ou ação.</li>
+<li><strong>Tolerância/apetite a risco:</strong> nível de risco que a organização está disposta a aceitar ou manter, conforme sua governança. Não é sinônimo automático de meta de indicador.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> a linha de base de cobertura de MFA é 70%; a meta é 98% até o fim do semestre; o limite de alerta é 90%. Abaixo do limite, o responsável deve explicar o desvio e propor medidas.</p>
+<p class="at"><strong>Atenção:</strong> <mark>meta e limite não são necessariamente iguais</mark>. A meta expressa o resultado pretendido; o limite pode funcionar como gatilho de intervenção.</p>
+<figure><figcaption>Linha de base, limite e meta (cobertura de MFA)</figcaption><div class="bar"><i style="flex:70">até 70%</i><i style="flex:20" class="y">70–90%</i><i style="flex:8" class="y">90–98%</i><i style="flex:5" class="g">98+</i></div><div class="br"><div class="n r"><small>Abaixo de 90% (limite)</small>Explicar desvio e propor medidas</div><div class="n y"><small>De 90% até antes de 98%</small>Sem alerta, mas meta não atingida</div><div class="n g"><small>98% ou mais</small>Meta atingida</div></div><p>Linha de base: 70%. Barra fora de escala.</p></figure><h2 id="s24">3.4. Características de bons indicadores</h2>
+<p>Um bom conjunto de indicadores deve buscar:</p>
+<ul>
+<li><strong>Relevância:</strong> relacionado a risco ou objetivo importante.</li>
+<li><strong>Clareza:</strong> definição compreendida por quem produz e utiliza o dado.</li>
+<li><strong>Confiabilidade:</strong> dados consistentes e verificáveis.</li>
+<li><strong>Validade:</strong> mede o fenômeno que afirma medir.</li>
+<li><strong>Tempestividade:</strong> chega a tempo de apoiar decisões.</li>
+<li><strong>Comparabilidade:</strong> permite comparação ao longo do tempo ou entre unidades, respeitadas as diferenças de contexto.</li>
+<li><strong>Sensibilidade:</strong> reage a mudanças relevantes.</li>
+<li><strong>Acionabilidade:</strong> pode orientar uma decisão ou ação.</li>
+<li><strong>Custo proporcional:</strong> esforço de coleta compatível com o valor da informação.</li>
+</ul>
+<h3 id="s25">Indicadores antecedentes e posteriores</h3>
+<ul>
+<li><strong>Antecedente (leading):</strong> sinaliza condições que podem influenciar resultados futuros. Ex.: percentual de sistemas críticos sem correção dentro do prazo.</li>
+<li><strong>Posterior (lagging):</strong> registra eventos ou consequências já ocorridos. Ex.: número de incidentes confirmados ou horas de indisponibilidade.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> acompanhar a quantidade de vulnerabilidades críticas vencidas pode antecipar exposição; acompanhar incidentes causados por exploração dessas vulnerabilidades registra uma consequência.</p>
+<p class="pg"><strong>Pegadinha:</strong> indicador antecedente não é previsão certa, e indicador posterior não é inútil. Os dois são complementares.</p>
+<h2 id="s26">3.5. Acompanhamento de indicadores</h2>
+<p><strong>Acompanhamento de indicadores</strong> é a coleta periódica, validação, análise, comunicação e utilização das medidas para verificar tendências, desvios e necessidade de intervenção.</p>
+<p>Etapas recomendadas:</p>
+<ol>
+<li><strong>Coletar:</strong> obter dados das fontes definidas.</li>
+<li><strong>Validar:</strong> verificar completude, consistência, atualidade e possíveis duplicidades.</li>
+<li><strong>Calcular:</strong> aplicar a fórmula documentada.</li>
+<li><strong>Comparar:</strong> confrontar resultado com linha de base, meta, limite e períodos anteriores.</li>
+<li><strong>Segmentar:</strong> analisar por unidade, sistema, criticidade, tipo de ativo ou processo.</li>
+<li><strong>Interpretar:</strong> investigar causas e contexto.</li>
+<li><strong>Comunicar:</strong> apresentar informação adequada a cada público.</li>
+<li><strong>Agir:</strong> abrir ação corretiva, aceitar justificadamente o desvio ou rever o indicador.</li>
+<li><strong>Reavaliar:</strong> verificar se a ação produziu o efeito esperado.</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> o indicador de correção de vulnerabilidades cai de 96% para 78%. A análise por unidade revela que a queda está concentrada em sistemas legados. A organização investiga incompatibilidades, define controles compensatórios e cria plano de atualização.</p>
+<h3 id="s27">3.5.1. Dashboards e relatórios</h3>
+<ul>
+<li><strong>Dashboard:</strong> visualização sintética e recorrente de indicadores, frequentemente com filtros e alertas.</li>
+<li><strong>Relatório analítico:</strong> apresenta interpretação, causas, contexto, riscos, decisões e recomendações.</li>
+<li><strong>Painel executivo:</strong> destaca exposição, tendências, decisões necessárias e resultados relevantes para a alta administração.</li>
+<li><strong>Painel operacional:</strong> permite que equipes acompanhem filas, alertas, prazos e atividades detalhadas.</li>
+</ul>
+<p class="pg"><strong>Pegadinha:</strong> um painel visualmente sofisticado não garante dados confiáveis nem boa gestão. A visualização é meio de comunicação, não o próprio controle.</p>
+<h3 id="s28">3.5.2. Frequência e escalonamento</h3>
+<p>A periodicidade deve acompanhar a velocidade de mudança do risco e a necessidade de decisão.</p>
+<ul>
+<li>Vulnerabilidades críticas em ativos expostos: acompanhamento frequente, possivelmente diário.</li>
+<li>Cobertura de treinamento: acompanhamento mensal ou trimestral.</li>
+<li>Maturidade de processos: avaliação periódica, por exemplo, semestral ou anual.</li>
+<li>Indicadores estratégicos: consolidação periódica para instâncias de governança.</li>
+</ul>
+<p>Defina previamente quem deve ser informado, em quanto tempo e quais ações são esperadas quando um limite for ultrapassado.</p>
+<h3 id="s29">3.5.3. Riscos de medir mal</h3>
+<ul>
+<li><strong>Vaidade métrica:</strong> medir números que parecem positivos, mas não orientam decisões.</li>
+<li><strong>Gaming:</strong> comportamento que melhora artificialmente o indicador sem melhorar o resultado real.</li>
+<li><strong>Lei de Goodhart:</strong> quando uma medida se torna alvo de controle, pode deixar de ser uma boa medida; pessoas podem otimizar o número em vez do objetivo.</li>
+<li><strong>Viés de agregação:</strong> uma média geral pode ocultar uma unidade ou sistema em situação crítica.</li>
+<li><strong>Falsa precisão:</strong> atribuir exatidão indevida a estimativas qualitativas.</li>
+<li><strong>Indicador sem responsável:</strong> ninguém responde pela análise ou pela ação.</li>
+<li><strong>Indicador sem contexto:</strong> comparar períodos com escopos ou métodos diferentes.</li>
+</ul>
+<p class="ex"><strong>Exemplo de gaming:</strong> uma equipe reduz o tempo médio de tratamento de alertas encerrando rapidamente alertas sem investigação suficiente. O indicador melhora, mas a capacidade de detectar incidentes piora. Uma contramedida é combinar tempo de triagem com qualidade da classificação, reabertura, falsos negativos identificados e auditoria por amostragem.</p>
+<h2 id="s30">3.6. Exemplos de indicadores de segurança</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Dimensão</th>
+<th>Indicador possível</th>
+<th>O que informa</th>
+<th>Cuidado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vulnerabilidades</td>
+<td>Percentual de vulnerabilidades críticas corrigidas no prazo</td>
+<td>Disciplina e resultado do processo de correção</td>
+<td>Definir criticidade, prazo e população</td>
+</tr>
+<tr>
+<td>Identidades</td>
+<td>Percentual de contas privilegiadas com MFA</td>
+<td>Cobertura de controle de autenticação</td>
+<td>Verificar configuração e exceções</td>
+</tr>
+<tr>
+<td>Acessos</td>
+<td>Percentual de revisões de acesso concluídas no prazo</td>
+<td>Execução da recertificação</td>
+<td>Conclusão formal não garante revisão criteriosa</td>
+</tr>
+<tr>
+<td>Incidentes</td>
+<td>Tempo médio para detectar (MTTD)</td>
+<td>Velocidade média de detecção</td>
+<td>Definir início e fim da medição</td>
+</tr>
+<tr>
+<td>Incidentes</td>
+<td>Tempo médio para responder/conter (MTTR)</td>
+<td>Agilidade de resposta, conforme definição adotada</td>
+<td>MTTR pode significar reparar, recuperar ou resolver; explicitar a convenção</td>
+</tr>
+<tr>
+<td>Continuidade</td>
+<td>Percentual de testes de restauração bem-sucedidos</td>
+<td>Capacidade de recuperar dados</td>
+<td>Teste precisa verificar integridade e prazo, não apenas execução</td>
+</tr>
+<tr>
+<td>Backup</td>
+<td>Percentual de ativos críticos com backup dentro da política</td>
+<td>Cobertura do processo de backup</td>
+<td>Cobertura não prova restaurabilidade</td>
+</tr>
+<tr>
+<td>Conscientização</td>
+<td>Taxa de reporte de mensagens suspeitas</td>
+<td>Engajamento na identificação e reporte</td>
+<td>Mais relatos podem significar maior conscientização, não necessariamente mais ataques</td>
+</tr>
+<tr>
+<td>Configuração</td>
+<td>Percentual de ativos em conformidade com baseline</td>
+<td>Aderência à configuração segura</td>
+<td>Baseline precisa ser adequado ao contexto</td>
+</tr>
+<tr>
+<td>Terceiros</td>
+<td>Percentual de fornecedores críticos avaliados</td>
+<td>Cobertura da avaliação de terceiros</td>
+<td>Avaliar não significa tratar as lacunas identificadas</td>
+</tr>
+<tr>
+<td>Disponibilidade</td>
+<td>Disponibilidade do serviço crítico</td>
+<td>Continuidade percebida do serviço</td>
+<td>Definir janela, exclusões e método</td>
+</tr>
+<tr>
+<td>Testes</td>
+<td>Percentual de achados críticos de teste corrigidos</td>
+<td>Tratamento das falhas identificadas</td>
+<td>Considerar reteste e risco residual</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s31">Pontos de atenção para prova</h3>
+<ul>
+<li class="at">KPI mede desempenho em relação a objetivo; KRI sinaliza risco; KCI acompanha controle. A nomenclatura pode variar, então observe a finalidade descrita.</li>
+<li class="at">Número absoluto e percentual podem contar histórias diferentes. Sempre verifique o denominador.</li>
+<li class="at">Meta, limite, baseline e apetite a risco não são sinônimos.</li>
+<li class="at">MTTD mede tempo de detecção; tempo de resposta, contenção, recuperação e resolução são etapas diferentes.</li>
+<li class="at">Indicadores devem gerar análise e decisão, não apenas ser coletados e exibidos.</li>
+<li class="at">Um aumento de notificações ou incidentes reportados pode indicar melhoria da capacidade de detecção e reporte, e não necessariamente piora da segurança.</li>
+</ul>
+<p><strong>Referências teóricas principais:</strong> NIST SP 800-55 Rev. 1 (Performance Measurement Guide for Information Security); ISO/IEC 27004 (monitoramento, medição, análise e avaliação); ISO/IEC 27001, cláusula 9 (avaliação de desempenho); NIST CSF 2.0 (medição e governança de resultados); COBIT 2019 (metas e métricas de desempenho).</p>
+<hr />
+<h1 id="s32">4. Melhoria contínua</h1>
+<h2 id="s33">4.1. Conceito</h2>
+<p><strong>Melhoria contínua</strong> é a atividade recorrente de aprimorar a adequação, suficiência, eficácia e eficiência de processos, controles e do sistema de gestão de segurança, com base em evidências, mudanças de contexto, riscos, resultados de monitoramento, auditorias e lições aprendidas.</p>
+<p>A melhoria contínua <mark>não significa alterar tudo o tempo todo</mark>. Significa identificar oportunidades e problemas, priorizar mudanças, implementá-las e verificar se produziram o resultado pretendido.</p>
+<p class="ex"><strong>Exemplo:</strong> após um incidente de phishing, a organização identifica que o processo de reporte era confuso. Atualiza o canal de denúncia, simplifica o procedimento, capacita usuários e acompanha a taxa e o tempo de reporte para verificar se a mudança funcionou.</p>
+<h3 id="s34">Não confundir</h3>
+<ul>
+<li><strong>Correção:</strong> elimina uma não conformidade ou falha identificada no caso concreto. Ex.: corrigir uma configuração incorreta.</li>
+<li><strong>Ação corretiva:</strong> elimina a causa de uma não conformidade para evitar sua recorrência. Ex.: alterar o processo de mudança que repetidamente permite configurações inseguras.</li>
+<li><strong>Ação preventiva:</strong> expressão tradicional para ação destinada a evitar uma não conformidade potencial. Em sistemas baseados na ISO 27001:2022, riscos e oportunidades são tratados de forma integrada; não se deve presumir que a norma mantenha a mesma estrutura formal de “ação preventiva” de edições anteriores.</li>
+<li><strong>Melhoria contínua:</strong> processo mais amplo, que inclui correções, ações corretivas, otimizações e inovações.</li>
+<li><strong>Maturidade:</strong> grau de desenvolvimento e institucionalização de uma capacidade. Melhorar continuamente pode elevar a maturidade, mas os conceitos não são equivalentes.</li>
+</ul>
+<h2 id="s35">4.2. Fontes de oportunidades de melhoria</h2>
+<p>As oportunidades podem surgir de:</p>
+<ol>
+<li><strong>Incidentes e quase incidentes:</strong> revelam falhas de controle, processo ou coordenação.</li>
+<li><strong>Auditorias e avaliações:</strong> identificam não conformidades, lacunas e oportunidades.</li>
+<li><strong>Indicadores:</strong> apontam desvios, tendências ou desempenho insuficiente.</li>
+<li><strong>Testes técnicos:</strong> pentests, varreduras, exercícios de resposta e testes de recuperação.</li>
+<li><strong>Mudanças tecnológicas:</strong> novas arquiteturas, ameaças, serviços ou dependências.</li>
+<li><strong>Mudanças legais e contratuais:</strong> novos requisitos de proteção, retenção, reporte ou continuidade.</li>
+<li><strong>Lições aprendidas:</strong> conhecimento obtido após exercícios e eventos reais.</li>
+<li><strong>Feedback de usuários e equipes:</strong> dificuldades operacionais, excesso de atrito ou controles contornados.</li>
+<li><strong>Avaliação de fornecedores:</strong> falhas de desempenho ou mudanças na cadeia de suprimentos.</li>
+<li><strong>Revisão de riscos:</strong> alterações na probabilidade, impacto ou contexto de ameaças.</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> os testes mostram que backups são concluídos, mas a restauração demora além do RTO. A oportunidade de melhoria não é apenas “aumentar o sucesso do backup”; é rever arquitetura, capacidade, procedimento, pessoal e frequência de testes de restauração.</p>
+<h2 id="s36">4.3. Planejamento de ações de melhoria</h2>
+<p><strong>Planejamento de ações de melhoria</strong> é a definição estruturada do que será alterado, por que, com qual prioridade, por quem, em que prazo, com quais recursos e como será verificado o resultado.</p>
+<p>Uma ação bem planejada deve conter:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Pergunta</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Problema/oportunidade</td>
+<td>O que foi observado?</td>
+<td>30% dos servidores críticos estão fora do baseline</td>
+</tr>
+<tr>
+<td>Evidência</td>
+<td>Como sabemos?</td>
+<td>Relatório de conformidade da ferramenta de configuração</td>
+</tr>
+<tr>
+<td>Causa</td>
+<td>Por que ocorre?</td>
+<td>Imagens antigas e ausência de processo de atualização</td>
+</tr>
+<tr>
+<td>Risco/impacto</td>
+<td>O que pode acontecer?</td>
+<td>Exposição a configurações inseguras</td>
+</tr>
+<tr>
+<td>Objetivo</td>
+<td>Qual condição se pretende alcançar?</td>
+<td>95% de conformidade em 90 dias</td>
+</tr>
+<tr>
+<td>Ação</td>
+<td>O que será feito?</td>
+<td>Atualizar imagens, automatizar baseline e tratar exceções</td>
+</tr>
+<tr>
+<td>Responsável</td>
+<td>Quem responde pela entrega?</td>
+<td>Gestão de infraestrutura</td>
+</tr>
+<tr>
+<td>Recursos</td>
+<td>O que será necessário?</td>
+<td>Horas de equipe, ambiente de testes e automação</td>
+</tr>
+<tr>
+<td>Prazo/marcos</td>
+<td>Quando será feito?</td>
+<td>Piloto em 30 dias; expansão em 60; conclusão em 90</td>
+</tr>
+<tr>
+<td>Dependências</td>
+<td>O que precisa ocorrer antes?</td>
+<td>Homologação das imagens</td>
+</tr>
+<tr>
+<td>Riscos da mudança</td>
+<td>O que pode dar errado?</td>
+<td>Indisponibilidade por incompatibilidade</td>
+</tr>
+<tr>
+<td>Indicador de sucesso</td>
+<td>Como será medido?</td>
+<td>Percentual de conformidade validado</td>
+</tr>
+<tr>
+<td>Critério de encerramento</td>
+<td>Quando a ação será considerada concluída?</td>
+<td>Meta atingida, evidência registrada e exceções aprovadas</td>
+</tr>
+<tr>
+<td>Verificação de eficácia</td>
+<td>Como saber se resolveu a causa?</td>
+<td>Auditoria posterior e análise de recorrência</td>
+</tr>
+</tbody>
+</table></div>
+<p class="pg"><strong>Pegadinha:</strong> concluir a tarefa não significa que a melhoria foi eficaz. É necessário verificar o resultado e, quando cabível, a não recorrência da causa.</p>
+<h2 id="s37">4.4. Ciclo PDCA</h2>
+<p>O ciclo <strong>PDCA (Plan–Do–Check–Act)</strong> é um modelo clássico de melhoria:</p>
+<ol>
+<li><strong>Plan (Planejar):</strong> definir problema, objetivo, causas, ações, responsáveis, recursos, prazos e critérios de avaliação.</li>
+<li><strong>Do (Executar):</strong> implementar a ação, preferencialmente de forma controlada quando houver incerteza.</li>
+<li><strong>Check (Verificar):</strong> medir resultados e comparar com o planejado.</li>
+<li><strong>Act (Agir):</strong> padronizar o que funcionou, corrigir desvios, ajustar a solução e iniciar novo ciclo.</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> para reduzir falhas de configuração:</p>
+<ul>
+<li>Planejar: identificar causas e definir baseline.</li>
+<li>Executar: aplicar baseline em um grupo-piloto.</li>
+<li>Verificar: comparar conformidade, incidentes e impacto operacional.</li>
+<li>Agir: ajustar parâmetros, expandir a implantação e institucionalizar o processo.</li>
+</ul>
+<p><strong>Não confundir:</strong> PDCA não é apenas uma sequência de tarefas. A etapa de verificação compara resultados com objetivos; a etapa de ação incorpora aprendizado e decide padronização ou novo ajuste.</p>
+<figure><figcaption>PDCA e a saída do “Check”</figcaption><div class="fl"><div class="n "><strong>Plan</strong>: problema, causa, meta</div><b>↓</b><div class="n "><strong>Do</strong>: executar (piloto)</div><b>↓</b><div class="n "><strong>Check</strong>: atingiu o objetivo <em>E</em> sem efeito colateral inaceitável?</div><b>↓</b><div class="br"><div class="n g"><small>Sim</small><strong>Act</strong>: padronizar e expandir</div><div class="n y"><small>Não</small><strong>Act</strong>: ajustar e novo ciclo</div></div></div></figure><h2 id="s38">4.5. Análise de causa raiz</h2>
+<p>A melhoria sustentável exige <mark>distinguir o sintoma da causa</mark>.</p>
+<p>Técnicas comuns:</p>
+<ul>
+<li><strong>5 porquês:</strong> perguntar sucessivamente por que o problema ocorreu, evitando parar na explicação superficial.</li>
+<li><strong>Diagrama de Ishikawa:</strong> organizar causas possíveis por categorias, como pessoas, processos, tecnologia, ambiente e gestão.</li>
+<li><strong>Análise de árvore de falhas (FTA):</strong> modelar combinações de eventos que podem produzir uma falha.</li>
+<li><strong>Análise de modos e efeitos de falha (FMEA):</strong> identificar modos de falha, efeitos e prioridades de tratamento.</li>
+<li><strong>Análise pós-incidente:</strong> reconstruir fatos, decisões, controles e fatores contribuintes sem reduzir a investigação à busca de culpados.</li>
+</ul>
+<p class="ex"><strong>Exemplo — 5 porquês:</strong></p>
+<ol>
+<li>Por que uma conta permaneceu ativa após desligamento? Porque o acesso não foi revogado.</li>
+<li>Por que não foi revogado? Porque o chamado não chegou à equipe de identidade.</li>
+<li>Por que não chegou? Porque o fluxo de desligamento não integra RH e TI.</li>
+<li>Por que não integra? Porque os sistemas e responsáveis não foram mapeados.</li>
+<li>Por que não foram mapeados? Porque não há governança do ciclo de vida de identidades.</li>
+</ol>
+<p>A ação sustentável pode ser integrar o fluxo de RH e TI e definir responsáveis e prazos, em vez de apenas revogar aquela conta.</p>
+<p class="at"><strong>Atenção:</strong> a técnica dos 5 porquês não exige exatamente cinco perguntas. O número é heurístico; deve-se aprofundar até alcançar causas tratáveis e sustentadas por evidências.</p>
+<h2 id="s39">4.6. Priorização e gestão das ações</h2>
+<p>As ações de melhoria também precisam ser priorizadas. Critérios típicos:</p>
+<ul>
+<li>risco que será reduzido;</li>
+<li>gravidade e abrangência da não conformidade;</li>
+<li>recorrência;</li>
+<li>urgência;</li>
+<li>obrigação legal ou contratual;</li>
+<li>esforço, custo e capacidade;</li>
+<li>dependências;</li>
+<li>impacto operacional da mudança;</li>
+<li>benefício esperado e possibilidade de verificação.</li>
+</ul>
+<p>Uma ação pode ser:</p>
+<ul>
+<li><strong>imediata</strong>, quando há exposição crítica;</li>
+<li><strong>estruturante</strong>, quando corrige uma causa sistêmica;</li>
+<li><strong>incremental</strong>, quando otimiza processo já funcional;</li>
+<li><strong>compensatória</strong>, quando a solução definitiva não é viável no curto prazo.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> enquanto um sistema legado não pode ser atualizado, a organização restringe acesso, segmenta a rede, monitora eventos e documenta a exceção. Esses controles compensatórios reduzem exposição, mas não devem ser tratados como equivalentes automáticos à correção definitiva.</p>
+<h2 id="s40">4.7. Gestão da mudança e validação</h2>
+<p>A implantação de uma melhoria pode introduzir riscos. Por isso, deve considerar:</p>
+<ul>
+<li>análise de impacto;</li>
+<li>testes e homologação;</li>
+<li>plano de implantação e reversão;</li>
+<li>comunicação aos envolvidos;</li>
+<li>capacitação;</li>
+<li>controle de acesso e segregação de funções;</li>
+<li>monitoramento após a mudança;</li>
+<li>documentação e atualização de procedimentos.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma nova regra de firewall pode bloquear tráfego malicioso, mas também interromper integração legítima. A mudança deve ser testada, aprovada, monitorada e acompanhada de plano de reversão.</p>
+<h2 id="s41">4.8. Evidências e encerramento</h2>
+<p>Uma ação deve ser encerrada com evidências suficientes, tais como:</p>
+<ul>
+<li>registro da causa analisada;</li>
+<li>aprovação e execução;</li>
+<li>resultados dos testes;</li>
+<li>indicadores antes e depois;</li>
+<li>evidência de atualização de procedimento ou configuração;</li>
+<li>validação do responsável;</li>
+<li>avaliação de eficácia em período posterior;</li>
+<li>registro de risco residual ou exceção, se houver.</li>
+</ul>
+<p class="pg"><strong>Pegadinha:</strong> “ação implementada” descreve execução; “ação eficaz” descreve resultado comprovado. São estados diferentes.</p>
+<p><strong>Referências teóricas principais:</strong> ISO/IEC 27001:2022 (cláusula 10 — melhoria; tratamento de não conformidades e melhoria contínua); ISO 9001 (ciclo PDCA e abordagem de processos); ISO 31000 (gestão de riscos); NIST SP 800-61 (resposta a incidentes e lições aprendidas); NIST CSF 2.0 (Govern e melhoria das capacidades de segurança).</p>
+<hr />
+<h1 id="s42">5. Requisitos operacionais e soluções tecnológicas</h1>
+<h2 id="s43">5.1. Análise de requisitos operacionais</h2>
+<p><strong>Requisitos operacionais</strong> descrevem as condições, capacidades, restrições e resultados necessários para que um processo, serviço ou sistema funcione de maneira adequada no ambiente real da organização.</p>
+<p>Na segurança cibernética, a análise de requisitos operacionais identifica o que precisa ser protegido, como a solução será utilizada e administrada, quais níveis de serviço são necessários e quais limitações devem ser respeitadas.</p>
+<p class="ex"><strong>Exemplo:</strong> antes de selecionar uma solução de gestão de identidades, a organização identifica os sistemas que precisam ser integrados, os tipos de usuário, os processos de admissão e desligamento, os requisitos de autenticação, a disponibilidade necessária e a equipe que administrará a plataforma.</p>
+<h3 id="s44">Não confundir</h3>
+<ul>
+<li><strong>Requisito de negócio:</strong> necessidade ou resultado institucional. Ex.: permitir que cidadãos acessem um serviço digital com segurança.</li>
+<li><strong>Requisito operacional:</strong> condição necessária à operação do serviço. Ex.: autenticar usuários, atender ao volume previsto e manter disponibilidade definida.</li>
+<li><strong>Requisito funcional:</strong> descreve o que o sistema deve fazer. Ex.: bloquear uma conta após determinado número de tentativas inválidas.</li>
+<li><strong>Requisito não funcional:</strong> descreve qualidade ou restrição de funcionamento. Ex.: tempo de resposta, disponibilidade, escalabilidade, usabilidade e interoperabilidade.</li>
+<li><strong>Requisito de segurança:</strong> propriedade ou capacidade necessária para proteger ativos e reduzir riscos. Ex.: MFA, criptografia, registro de eventos e segregação de funções.</li>
+<li><strong>Especificação técnica:</strong> traduz requisitos em características verificáveis de implementação. Ex.: protocolos, padrões de criptografia, interfaces e formatos.</li>
+<li><strong>Solução tecnológica:</strong> produto, serviço, arquitetura ou combinação de componentes escolhida para atender aos requisitos.</li>
+</ul>
+<h2 id="s45">5.2. Levantamento e compreensão do contexto</h2>
+<p>Antes de especificar uma solução, é necessário entender:</p>
+<ol>
+<li><strong>Processos e serviços:</strong> quais atividades serão apoiadas e quais são essenciais.</li>
+<li><strong>Ativos e informações:</strong> dados, aplicações, infraestrutura, identidades e integrações envolvidos.</li>
+<li><strong>Usuários e perfis:</strong> administradores, operadores, usuários finais, terceiros e contas técnicas.</li>
+<li><strong>Ambiente tecnológico:</strong> sistemas legados, nuvem, redes, dispositivos, APIs e ferramentas existentes.</li>
+<li><strong>Ameaças e riscos:</strong> cenários de abuso, falhas, exposição e consequências.</li>
+<li><strong>Obrigações:</strong> legislação, regulação, contratos, políticas e normas internas.</li>
+<li><strong>Capacidade operacional:</strong> equipe, competências, orçamento, suporte e maturidade.</li>
+<li><strong>Dependências externas:</strong> fornecedores, conectividade, serviços em nuvem e cadeia de suprimentos.</li>
+<li><strong>Continuidade:</strong> tolerância à indisponibilidade, recuperação e contingência.</li>
+<li><strong>Evolução:</strong> crescimento, novas integrações, mudanças de arquitetura e escalabilidade.</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> uma solução de proteção de endpoints precisa ser analisada considerando sistemas operacionais suportados, dispositivos fora da rede, largura de banda, integração com diretório, capacidade do SOC, requisitos de privacidade e procedimentos de resposta.</p>
+<h2 id="s46">5.3. Requisitos funcionais e não funcionais</h2>
+<h3 id="s47">5.3.1. Requisitos funcionais</h3>
+<p>Definem funcionalidades ou comportamentos que a solução deve oferecer.</p>
+<p>Exemplos:</p>
+<ul>
+<li>autenticar usuários e aplicar MFA;</li>
+<li>registrar e consultar eventos;</li>
+<li>detectar e alertar sobre comportamento suspeito;</li>
+<li>bloquear ou isolar endpoint mediante regra aprovada;</li>
+<li>integrar-se a diretórios e sistemas de chamados;</li>
+<li>executar cópias de segurança e restauração;</li>
+<li>aprovar e registrar solicitações de acesso.</li>
+</ul>
+<h3 id="s48">5.3.2. Requisitos não funcionais</h3>
+<p>Definem atributos de qualidade, níveis de serviço ou restrições.</p>
+<p>Exemplos:</p>
+<ul>
+<li>disponibilidade mensal mínima;</li>
+<li>capacidade de processar determinado volume de eventos;</li>
+<li>latência máxima;</li>
+<li>escalabilidade;</li>
+<li>interoperabilidade;</li>
+<li>usabilidade e acessibilidade;</li>
+<li>facilidade de manutenção;</li>
+<li>portabilidade;</li>
+<li>auditabilidade;</li>
+<li>capacidade de recuperação;</li>
+<li>desempenho sob carga.</li>
+</ul>
+<p class="pg"><strong>Pegadinha:</strong> “a solução deve gerar alertas” é funcional; “os alertas devem ser disponibilizados em até 30 segundos, com disponibilidade mensal de 99,9%” estabelece requisitos de desempenho e disponibilidade, portanto não funcionais.</p>
+<h2 id="s49">5.4. Requisitos de segurança e de operação</h2>
+<p>Requisitos de segurança devem ser <mark>incorporados desde a concepção</mark> e não adicionados apenas depois da escolha da tecnologia.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Área</th>
+<th>Requisitos que podem ser especificados</th>
+<th>Exemplo concreto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identidade e acesso</td>
+<td>MFA, SSO, RBAC/ABAC, ciclo de vida de contas, privilégio mínimo</td>
+<td>Administradores devem usar MFA resistente a phishing</td>
+</tr>
+<tr>
+<td>Proteção de dados</td>
+<td>Criptografia, classificação, retenção, descarte, localização e controle de acesso</td>
+<td>Dados sensíveis criptografados em trânsito e em repouso</td>
+</tr>
+<tr>
+<td>Registro e auditoria</td>
+<td>Logs, integridade, retenção, sincronização de tempo e rastreabilidade</td>
+<td>Ações administrativas registradas e protegidas contra alteração</td>
+</tr>
+<tr>
+<td>Detecção e resposta</td>
+<td>Alertas, integração com SIEM/SOAR, contenção e investigação</td>
+<td>Endpoint suspeito pode ser isolado conforme procedimento aprovado</td>
+</tr>
+<tr>
+<td>Disponibilidade</td>
+<td>Redundância, tolerância a falhas, backup e recuperação</td>
+<td>Serviço crítico deve atender ao RTO estabelecido</td>
+</tr>
+<tr>
+<td>Configuração</td>
+<td>Baselines, hardening, atualização e gestão de mudanças</td>
+<td>Configurações divergentes devem gerar alerta</td>
+</tr>
+<tr>
+<td>Integração</td>
+<td>APIs, padrões, autenticação entre sistemas e formatos</td>
+<td>Eventos enviados ao SIEM em formato padronizado</td>
+</tr>
+<tr>
+<td>Administração</td>
+<td>Perfis, segregação de funções, delegação e trilhas de auditoria</td>
+<td>Quem aprova acesso não deve ser o único responsável por concedê-lo</td>
+</tr>
+<tr>
+<td>Privacidade</td>
+<td>Minimização, finalidade, transparência e controles sobre dados pessoais</td>
+<td>Coletar somente telemetria necessária e autorizada</td>
+</tr>
+<tr>
+<td>Terceiros</td>
+<td>SLA, suporte, auditoria, subcontratação, notificação e saída</td>
+<td>Contrato define prazo de comunicação de incidente</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s50">5.5. Requisitos de serviço e continuidade</h2>
+<p>Requisitos operacionais devem estabelecer níveis aceitáveis de serviço.</p>
+<p>Conceitos relacionados:</p>
+<ul>
+<li><strong>SLA (Service Level Agreement):</strong> acordo de nível de serviço, normalmente contratual, que define compromissos mensuráveis entre prestador e cliente.</li>
+<li><strong>SLI (Service Level Indicator):</strong> medida usada para observar o nível real de serviço. Ex.: disponibilidade observada.</li>
+<li><strong>SLO (Service Level Objective):</strong> objetivo estabelecido para um indicador. Ex.: disponibilidade-alvo de 99,9%.</li>
+<li><strong>RTO (Recovery Time Objective):</strong> tempo-alvo para restaurar um serviço ou recurso após interrupção.</li>
+<li><strong>RPO (Recovery Point Objective):</strong> perda máxima de dados, expressa como intervalo de tempo, que se admite após uma interrupção.</li>
+<li><strong>MTTR:</strong> sigla que pode designar tempo médio de reparo, recuperação ou resolução; é necessário explicitar a definição adotada.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> um sistema possui RTO de quatro horas e RPO de quinze minutos. Isso significa que a organização pretende restabelecê-lo em até quatro horas e limitar a perda de dados ao equivalente a, no máximo, quinze minutos de atualizações, conforme a estratégia de recuperação.</p>
+<p class="pg"><strong>Pegadinha:</strong> RTO não é o tempo real de recuperação; é um objetivo. RPO não é o tempo para restaurar o serviço; refere-se ao ponto de recuperação e à perda de dados tolerada.</p>
+<figure><figcaption>RPO olha para trás, RTO para a frente</figcaption><div class="fl"><div class="n ">Último ponto recuperável</div><b>↓</b><div class="n y"><em>RPO</em>: até 15 min de dados perdidos</div><b>↓</b><div class="n r"><strong>Interrupção</strong></div><b>↓</b><div class="n y"><em>RTO</em>: até 4 h para restaurar</div><b>↓</b><div class="n g">Serviço restabelecido</div></div></figure><h2 id="s51">5.6. Requisitos mensuráveis e verificáveis</h2>
+<p>Evite requisitos vagos como “a solução deve ser segura”, “rápida”, “robusta” ou “fácil de usar”. Converta-os em critérios verificáveis.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Vago</th>
+<th>Melhor formulado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deve ser altamente disponível</td>
+<td>Deve atender a 99,9% de disponibilidade mensal, segundo método de cálculo definido</td>
+</tr>
+<tr>
+<td>Deve responder rapidamente</td>
+<td>95% das consultas devem ser concluídas em até 2 segundos sob carga especificada</td>
+</tr>
+<tr>
+<td>Deve proteger os dados</td>
+<td>Deve criptografar dados em trânsito e em repouso, com gestão de chaves definida</td>
+</tr>
+<tr>
+<td>Deve suportar muitos usuários</td>
+<td>Deve suportar 5.000 usuários simultâneos no perfil de carga especificado</td>
+</tr>
+<tr>
+<td>Deve integrar-se aos sistemas</td>
+<td>Deve oferecer API documentada e integração testável com os sistemas identificados</td>
+</tr>
+<tr>
+<td>Deve permitir auditoria</td>
+<td>Deve registrar ações administrativas com identidade, data, hora, origem e resultado, protegendo os registros contra alteração não autorizada</td>
+</tr>
+</tbody>
+</table></div>
+<p class="at"><strong>Atenção:</strong> valores numéricos são exemplos ilustrativos, não parâmetros universais. Devem ser derivados da análise de negócio, risco, arquitetura e capacidade.</p>
+<h2 id="s52">5.7. Seleção de soluções tecnológicas</h2>
+<p><strong>Seleção de soluções tecnológicas</strong> é o processo de comparar e escolher produtos, serviços ou arquiteturas capazes de atender aos requisitos definidos, considerando eficácia de segurança, adequação operacional, custo total, integração, riscos e sustentabilidade.</p>
+<p>A seleção deve <mark>começar pelos requisitos e riscos</mark>, não por uma marca ou ferramenta previamente escolhida.</p>
+<h3 id="s53">Etapas recomendadas</h3>
+<ol>
+<li><strong>Definir o problema e o objetivo:</strong> qual risco ou necessidade será tratado?</li>
+<li><strong>Mapear requisitos:</strong> separar requisitos obrigatórios, desejáveis e restrições.</li>
+<li><strong>Definir critérios de avaliação:</strong> estabelecer pesos, evidências e método de pontuação.</li>
+<li><strong>Identificar alternativas:</strong> considerar soluções comerciais, serviços gerenciados, desenvolvimento próprio ou combinação.</li>
+<li><strong>Verificar aderência:</strong> analisar funcionalidades, segurança, arquitetura e operação.</li>
+<li><strong>Avaliar fornecedores:</strong> capacidade, reputação, suporte, cadeia de suprimentos e sustentabilidade.</li>
+<li><strong>Realizar prova de conceito (PoC), piloto ou testes:</strong> validar em ambiente representativo.</li>
+<li><strong>Avaliar custo total e riscos:</strong> licenciamento, implantação, integração, operação, dependência e saída.</li>
+<li><strong>Decidir e justificar:</strong> documentar pontuação, exceções, riscos residuais e aprovação.</li>
+<li><strong>Implantar e acompanhar:</strong> verificar se a solução atende aos requisitos em produção.</li>
+</ol>
+<h2 id="s54">5.8. Critérios de seleção</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>O que avaliar</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aderência funcional</td>
+<td>Atendimento às funções necessárias</td>
+<td>Detecta e permite investigar os eventos previstos</td>
+</tr>
+<tr>
+<td>Eficácia de segurança</td>
+<td>Capacidade de reduzir o risco</td>
+<td>Protege contra os cenários de ameaça identificados</td>
+</tr>
+<tr>
+<td>Integração</td>
+<td>Compatibilidade com ambiente existente</td>
+<td>Integra com diretório, SIEM e sistema de chamados</td>
+</tr>
+<tr>
+<td>Interoperabilidade</td>
+<td>Uso de padrões e interfaces</td>
+<td>Exporta eventos em formato documentado</td>
+</tr>
+<tr>
+<td>Desempenho</td>
+<td>Capacidade e latência</td>
+<td>Processa o volume de logs previsto</td>
+</tr>
+<tr>
+<td>Disponibilidade e resiliência</td>
+<td>Redundância e recuperação</td>
+<td>Possui arquitetura tolerante a falhas</td>
+</tr>
+<tr>
+<td>Escalabilidade</td>
+<td>Capacidade de acompanhar crescimento</td>
+<td>Suporta aumento de ativos sem redesenho completo</td>
+</tr>
+<tr>
+<td>Usabilidade</td>
+<td>Facilidade de uso e risco de erro</td>
+<td>Operadores conseguem investigar sem fluxos excessivamente complexos</td>
+</tr>
+<tr>
+<td>Operabilidade</td>
+<td>Facilidade de administrar e manter</td>
+<td>Equipe consegue atualizar regras e tratar alertas</td>
+</tr>
+<tr>
+<td>Suporte</td>
+<td>SLA, atendimento e conhecimento</td>
+<td>Suporte compatível com a criticidade do serviço</td>
+</tr>
+<tr>
+<td>Custo total</td>
+<td>Custos diretos e indiretos no ciclo de vida</td>
+<td>Licença, infraestrutura, pessoal, treinamento e renovação</td>
+</tr>
+<tr>
+<td>Conformidade</td>
+<td>Atendimento a leis, normas e contratos</td>
+<td>Requisitos de privacidade e retenção atendidos</td>
+</tr>
+<tr>
+<td>Segurança do fornecedor</td>
+<td>Práticas e evidências do fornecedor</td>
+<td>Gestão de vulnerabilidades e notificação de incidentes</td>
+</tr>
+<tr>
+<td>Portabilidade e saída</td>
+<td>Capacidade de migrar e recuperar dados</td>
+<td>Exportação em formato utilizável, sem bloqueio excessivo</td>
+</tr>
+<tr>
+<td>Dependência tecnológica</td>
+<td>Risco de aprisionamento (lock-in)</td>
+<td>Custo e dificuldade de substituir a plataforma</td>
+</tr>
+<tr>
+<td>Sustentabilidade</td>
+<td>Viabilidade futura do produto e fornecedor</td>
+<td>Ciclo de vida, roadmap e continuidade de suporte</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s55">5.9. PoC, piloto, homologação e teste de aceitação</h2>
+<p>Esses termos são relacionados, mas não idênticos:</p>
+<ul>
+<li><strong>PoC (Proof of Concept / prova de conceito):</strong> verifica se uma ideia ou capacidade técnica é viável. Pode ser restrita e não representar a operação completa.</li>
+<li><strong>Piloto:</strong> implantação limitada em contexto real ou representativo para avaliar uso, integração e operação.</li>
+<li><strong>Homologação:</strong> processo formal de validação e aprovação para uso, conforme critérios organizacionais.</li>
+<li><strong>Teste de aceitação:</strong> verifica se a solução atende aos critérios de aceitação acordados.</li>
+<li><strong>Benchmark:</strong> comparação de desempenho ou características segundo metodologia definida; não substitui testes de segurança e aderência.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma PoC verifica se a ferramenta consegue coletar eventos de dois sistemas; o piloto avalia a coleta em uma unidade e a capacidade da equipe; a homologação verifica os requisitos de segurança, integração e operação; o teste de aceitação confirma os critérios contratuais.</p>
+<p class="pg"><strong>Pegadinha:</strong> uma PoC bem-sucedida não prova que a solução está pronta para produção, é escalável, segura, suportável ou economicamente adequada.</p>
+<h2 id="s56">5.10. Avaliação de fornecedores e cadeia de suprimentos</h2>
+<p>A solução pode introduzir riscos por meio do fornecedor, de componentes, atualizações, subcontratados ou serviços externos.</p>
+<p>Avaliar, conforme a criticidade:</p>
+<ul>
+<li>histórico e capacidade financeira e operacional;</li>
+<li>práticas de desenvolvimento seguro;</li>
+<li>gestão de vulnerabilidades e correções;</li>
+<li>política de notificação e resposta a incidentes;</li>
+<li>controles de acesso e segregação;</li>
+<li>localização e tratamento de dados;</li>
+<li>subcontratados e dependências;</li>
+<li>auditorias, certificações e evidências;</li>
+<li>continuidade e recuperação do fornecedor;</li>
+<li>condições de encerramento, exportação e eliminação de dados;</li>
+<li>transparência sobre componentes e atualizações.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> ao contratar serviço de nuvem, a organização avalia não apenas a disponibilidade anunciada, mas também responsabilidade compartilhada, localização dos dados, gestão de chaves, trilhas de auditoria, subcontratação e plano de saída.</p>
+<p class="at"><strong>Atenção:</strong> certificação do fornecedor pode ser evidência útil, mas não garante que o serviço contratado esteja configurado corretamente nem que todos os riscos específicos estejam cobertos.</p>
+<h2 id="s57">5.11. Arquitetura, integração e responsabilidade compartilhada</h2>
+<p>A escolha deve considerar a arquitetura completa, e não apenas as funções isoladas do produto.</p>
+<p>Pontos de análise:</p>
+<ul>
+<li>onde a solução será instalada ou executada;</li>
+<li>quais dados coleta, processa e armazena;</li>
+<li>quais identidades e privilégios utiliza;</li>
+<li>quais sistemas e redes alcança;</li>
+<li>como recebe atualizações;</li>
+<li>como envia logs e alertas;</li>
+<li>como opera em falha ou indisponibilidade;</li>
+<li>como será monitorada e administrada;</li>
+<li>quem responde por cada controle.</li>
+</ul>
+<p>Em serviços em nuvem e terceirizados, a <strong>responsabilidade compartilhada</strong> distribui tarefas entre cliente e provedor. A divisão varia conforme o modelo de serviço e o contrato.</p>
+<p class="ex"><strong>Exemplo:</strong> no modelo SaaS, o provedor administra grande parte da infraestrutura e da aplicação, mas a organização cliente normalmente continua responsável por configurar usuários, permissões, dados, integrações e uso adequado do serviço.</p>
+<p class="pg"><strong>Pegadinha:</strong> “está na nuvem” não significa “a segurança é responsabilidade exclusiva do provedor”.</p>
+<h2 id="s58">5.12. Matriz de avaliação e decisão</h2>
+<p>Uma matriz pode apoiar a comparação, desde que os critérios e pesos sejam definidos antes da avaliação.</p>
+<p>Exemplo ilustrativo:</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th style="text-align: right;">Peso</th>
+<th style="text-align: right;">Solução A</th>
+<th style="text-align: right;">Solução B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eficácia de segurança</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>Integração</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>Operabilidade</td>
+<td style="text-align: right;">15%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>Custo total</td>
+<td style="text-align: right;">15%</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Suporte</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Portabilidade</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Escala hipotética: 1 = muito fraco; 5 = muito forte. A nota ponderada é calculada multiplicando a nota pelo peso e somando os resultados. A matriz é apenas um exemplo: notas precisam ser apoiadas em evidências e critérios objetivos.</p>
+<p class="pg"><strong>Regra importante:</strong> requisitos obrigatórios podem funcionar como <mark>critérios eliminatórios</mark>. Uma solução que não atende a requisito legal ou de segurança indispensável não deve ser aprovada apenas porque obteve boa média nos demais critérios.</p>
+<figure><figcaption>Decisão em duas etapas</figcaption><div class="fl"><div class="n ">Atende a <em>TODOS</em> os requisitos obrigatórios?</div><b>↓</b><div class="br"><div class="n r"><small>Não (basta um)</small>Eliminada, seja qual for a média</div><div class="n g"><small>Sim</small>Calcular nota ponderada</div></div></div><p>No exemplo acima, <strong>A = 3,95 e B = 3,95</strong>: empate. A matriz não decide sozinha; A vai melhor em integração e operabilidade, B em eficácia, custo e portabilidade.</p></figure><h2 id="s59">5.13. Implantação e avaliação pós-implantação</h2>
+<p><mark>A seleção não encerra a gestão</mark>. Após a implantação, deve-se verificar:</p>
+<ul>
+<li>atendimento aos requisitos;</li>
+<li>eficácia dos controles;</li>
+<li>desempenho e disponibilidade;</li>
+<li>integração e qualidade dos dados;</li>
+<li>capacidade de operação da equipe;</li>
+<li>volume e qualidade dos alertas;</li>
+<li>custos reais;</li>
+<li>incidentes e falhas;</li>
+<li>riscos residuais;</li>
+<li>necessidade de ajustes, treinamento ou substituição.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> após implantar EDR, a organização verifica a cobertura real dos endpoints, a atualização dos agentes, a qualidade das detecções, o tempo de resposta e a capacidade do SOC. A mera contagem de licenças adquiridas não demonstra cobertura efetiva.</p>
+<h3 id="s60">Pontos de atenção para prova</h3>
+<ul>
+<li class="at">Requisitos funcionais dizem <strong>o que</strong> o sistema faz; não funcionais descrevem <strong>como</strong> deve operar ou quais qualidades/restrições deve observar.</li>
+<li class="at">Requisito de negócio, operacional, funcional, não funcional e de segurança são perspectivas distintas e podem se sobrepor.</li>
+<li class="at">A seleção deve ser orientada por requisitos e riscos, e não por marca, tendência ou quantidade de funcionalidades.</li>
+<li class="at">PoC, piloto, homologação e teste de aceitação têm finalidades diferentes.</li>
+<li class="at">Menor preço inicial não significa menor TCO.</li>
+<li class="at">Certificação e reputação do fornecedor são evidências, não garantias absolutas.</li>
+<li class="at">A terceirização não elimina a responsabilidade de governança e supervisão da organização.</li>
+<li class="at">A avaliação pós-implantação é necessária para confirmar os benefícios e identificar riscos residuais.</li>
+</ul>
+<p><strong>Referências teóricas principais:</strong> ISO/IEC 27001 e ISO/IEC 27002 (requisitos e controles de segurança); ISO/IEC 27005 (riscos); NIST SP 800-160 Vol. 1 (engenharia de sistemas seguros); NIST SP 800-161 Rev. 1 (risco de cibersegurança na cadeia de suprimentos); NIST SP 800-53 Rev. 5 (catálogo de controles); NIST CSF 2.0; ISO/IEC 20000-1 (gestão de serviços de TI); ISO/IEC 25010 (modelo de qualidade de produto de software).</p>
+<hr />
+<h1 id="s61">6. Quadro comparativo: conceitos que costumam ser confundidos</h1>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Conceitos</th>
+<th>Diferença essencial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Investimento × aquisição</td>
+<td>Investimento é alocação de recursos orientada a resultado; aquisição é uma transação ou forma de obter um recurso</td>
+</tr>
+<tr>
+<td>Risco inerente × residual</td>
+<td>Inerente considera o risco antes dos controles; residual considera os controles existentes e o risco remanescente</td>
+</tr>
+<tr>
+<td>ROI × TCO</td>
+<td>ROI relaciona benefício líquido e investimento; TCO estima custos ao longo do ciclo de vida</td>
+</tr>
+<tr>
+<td>Métrica × indicador</td>
+<td>Métrica é uma medida; indicador contextualiza a medida para acompanhar objetivo, risco ou desempenho</td>
+</tr>
+<tr>
+<td>KPI × KRI × KCI</td>
+<td>KPI acompanha desempenho; KRI sinaliza exposição ao risco; KCI acompanha o controle</td>
+</tr>
+<tr>
+<td>Baseline × meta × limite</td>
+<td>Baseline é referência inicial; meta é resultado pretendido; limite é gatilho de atenção ou ação</td>
+</tr>
+<tr>
+<td>Indicador antecedente × posterior</td>
+<td>Antecedente sinaliza condições que podem afetar o futuro; posterior registra resultado ou evento ocorrido</td>
+</tr>
+<tr>
+<td>Correção × ação corretiva</td>
+<td>Correção resolve o caso identificado; ação corretiva trata a causa para evitar recorrência</td>
+</tr>
+<tr>
+<td>Melhoria contínua × maturidade</td>
+<td>Melhoria é atividade recorrente de aprimoramento; maturidade é o grau de desenvolvimento de uma capacidade</td>
+</tr>
+<tr>
+<td>Requisito funcional × não funcional</td>
+<td>Funcional descreve uma função; não funcional descreve qualidade, desempenho ou restrição</td>
+</tr>
+<tr>
+<td>Requisito × solução</td>
+<td>Requisito expressa a necessidade verificável; solução é o meio escolhido para atendê-la</td>
+</tr>
+<tr>
+<td>PoC × piloto</td>
+<td>PoC testa viabilidade de uma ideia/capacidade; piloto avalia uso limitado em contexto representativo</td>
+</tr>
+<tr>
+<td>Homologação × teste de aceitação</td>
+<td>Homologação é aprovação formal segundo processo organizacional; teste de aceitação verifica critérios acordados</td>
+</tr>
+<tr>
+<td>RTO × RPO</td>
+<td>RTO é tempo-alvo de recuperação; RPO é perda de dados tolerável medida em tempo</td>
+</tr>
+<tr>
+<td>SLA × SLI × SLO</td>
+<td>SLA é acordo; SLI é indicador observado; SLO é objetivo para o indicador</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h1 id="s62">7. Roteiro prático para uma organização</h1>
+<p>Um fluxo mínimo para conectar os quatro tópicos pode ser:</p>
+<ol>
+<li><strong>Contextualizar:</strong> identificar serviços, ativos, dados, dependências e objetivos.</li>
+<li><strong>Avaliar riscos:</strong> identificar cenários, controles existentes e risco residual.</li>
+<li><strong>Definir requisitos:</strong> traduzir riscos e necessidades em requisitos operacionais, funcionais, não funcionais e de segurança.</li>
+<li><strong>Comparar alternativas:</strong> avaliar eficácia, integração, custo total, capacidade operacional e riscos de fornecedor.</li>
+<li><strong>Priorizar investimentos:</strong> selecionar iniciativas conforme risco, urgência, benefício, custo, dependências e estratégia.</li>
+<li><strong>Definir indicadores:</strong> estabelecer fórmulas, fontes, metas, limites, responsáveis e periodicidade.</li>
+<li><strong>Implantar e operar:</strong> testar, homologar, documentar, capacitar e monitorar.</li>
+<li><strong>Analisar resultados:</strong> comparar indicadores com metas e investigar desvios.</li>
+<li><strong>Planejar melhorias:</strong> tratar causas, atribuir responsáveis, prazos e recursos.</li>
+<li><strong>Verificar eficácia:</strong> confirmar que a mudança reduziu o risco ou melhorou o resultado.</li>
+<li><strong>Revisar o ciclo:</strong> atualizar riscos, requisitos, investimentos e indicadores diante de mudanças.</li>
+</ol>
+<p class="ex"><strong>Exemplo resumido:</strong> uma organização quer reduzir o risco de comprometimento de endpoints. Avalia a exposição, define requisitos de cobertura, integração e resposta, compara soluções EDR, estima TCO, prioriza o investimento, acompanha cobertura e tempo de contenção, identifica lacunas em dispositivos remotos e planeja melhoria de conectividade e gestão de agentes.</p>
+<hr />
+<h1 id="s63">8. Referências bibliográficas e normativas</h1>
+<p>As referências abaixo fundamentam os conceitos apresentados. Para uso consultivo, deve-se consultar a edição oficial vigente e verificar se houve revisão, substituição ou errata.</p>
+<h2 id="s64">8.1. Normas ISO/IEC</h2>
+<ul>
+<li><strong>ISO/IEC 27001:2022 — Information security, cybersecurity and privacy protection — Information security management systems — Requirements.</strong> Referência central para o sistema de gestão de segurança da informação, avaliação de desempenho, tratamento de não conformidades e melhoria.</li>
+<li><strong>ISO/IEC 27002:2022 — Information security, cybersecurity and privacy protection — Information security controls.</strong> Orientações sobre controles organizacionais, de pessoas, físicos e tecnológicos.</li>
+<li><strong>ISO/IEC 27004 — Information security, cybersecurity and privacy protection — Information security management — Monitoring, measurement, analysis and evaluation.</strong> Orientação para monitorar, medir, analisar e avaliar o desempenho da segurança.</li>
+<li><strong>ISO/IEC 27005 — Information security, cybersecurity and privacy protection — Guidance on managing information security risks.</strong> Orientações para gestão de riscos de segurança da informação.</li>
+<li><strong>ISO 31000 — Risk management — Guidelines.</strong> Princípios e diretrizes gerais de gestão de riscos.</li>
+<li><strong>ISO 9001 — Quality management systems — Requirements.</strong> Referência para abordagem de processos, avaliação e melhoria contínua.</li>
+<li><strong>ISO/IEC 20000-1 — Information technology — Service management — Part 1: Service management system requirements.</strong> Referência para gestão de serviços de TI.</li>
+<li><strong>ISO/IEC 25010 — Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model.</strong> Modelo de características de qualidade de produtos de software e sistemas.</li>
+</ul>
+<h2 id="s65">8.2. NIST</h2>
+<ul>
+<li><strong>NIST Cybersecurity Framework (CSF) 2.0 (2024).</strong> Estrutura de resultados de cibersegurança organizada nas funções Govern, Identify, Protect, Detect, Respond e Recover. Útil para alinhar riscos, objetivos, investimentos e avaliação.</li>
+<li><strong>NIST SP 800-55 Rev. 1 — Performance Measurement Guide for Information Security.</strong> Referência específica para desenvolver e utilizar medidas de desempenho em segurança da informação.</li>
+<li><strong>NIST SP 800-30 Rev. 1 — Guide for Conducting Risk Assessments.</strong> Orientações para avaliação de riscos.</li>
+<li><strong>NIST SP 800-37 Rev. 2 — Risk Management Framework for Information Systems and Organizations.</strong> Integra gestão de riscos ao ciclo de vida de sistemas e controles.</li>
+<li><strong>NIST SP 800-53 Rev. 5 — Security and Privacy Controls for Information Systems and Organizations.</strong> Catálogo de controles de segurança e privacidade.</li>
+<li><strong>NIST SP 800-61 Rev. 2 — Computer Security Incident Handling Guide.</strong> Referência tradicional para resposta a incidentes e lições aprendidas; verificar publicações mais recentes e documentos sucessores aplicáveis.</li>
+<li><strong>NIST SP 800-160 Vol. 1 Rev. 1 — Engineering Trustworthy Secure Systems.</strong> Princípios de engenharia de sistemas seguros.</li>
+<li><strong>NIST SP 800-161 Rev. 1 — Cybersecurity Supply Chain Risk Management Practices for Systems and Organizations.</strong> Gestão de riscos de cibersegurança na cadeia de suprimentos.</li>
+</ul>
+<h2 id="s66">8.3. Governança e gestão</h2>
+<ul>
+<li><strong>ISACA — COBIT 2019 Framework: Governance and Management Objectives.</strong> Referência para governança e gestão de informação e tecnologia, alinhamento de objetivos, riscos, recursos, desempenho e controles.</li>
+<li><strong>ISACA — COBIT 2019 Design Guide.</strong> Apoia o desenho de um sistema de governança adaptado ao contexto organizacional.</li>
+<li><strong>Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais (LGPD).</strong> Relevante para requisitos de tratamento e proteção de dados pessoais, conforme o contexto e as obrigações aplicáveis.</li>
+</ul>
+<h2 id="s67">8.4. Como usar as referências</h2>
+<ul>
+<li>Para <strong>priorização de investimentos</strong>, combine gestão de riscos (ISO 27005, ISO 31000, NIST SP 800-30), governança (COBIT) e resultados de segurança (NIST CSF).</li>
+<li>Para <strong>indicadores</strong>, consulte principalmente NIST SP 800-55 e ISO/IEC 27004.</li>
+<li>Para <strong>melhoria contínua</strong>, utilize ISO/IEC 27001, ISO 9001 e o ciclo PDCA, complementando com análise de incidentes e riscos.</li>
+<li>Para <strong>requisitos e seleção tecnológica</strong>, combine engenharia de sistemas seguros (NIST SP 800-160), controles (NIST SP 800-53 e ISO 27002), gestão de serviços e cadeia de suprimentos (NIST SP 800-161).</li>
+</ul>
+<hr />
+<h1 id="s68">9. Revisão rápida</h1><p>Responda mentalmente e toque na pergunta para conferir.</p><details><summary>1. Por que o menor preço de aquisição não é necessariamente a alternativa mais econômica?</summary><p>Porque o TCO inclui implantação, integração, operação, suporte, treinamento, renovação e desativação.</p></details><details><summary>2. Qual a diferença entre risco inerente e risco residual?</summary><p>Inerente é o risco antes de considerar controles; residual é o que permanece após considerar os controles.</p></details><details><summary>3. Em que situação uma iniciativa pode ser prioritária mesmo sem ROI financeiro positivo?</summary><p>Quando houver obrigação legal, risco crítico, necessidade de continuidade ou proteção de direitos e serviços essenciais.</p></details><details><summary>4. Qual é a diferença entre métrica, KPI, KRI e KCI?</summary><p>Métrica é medida; KPI acompanha desempenho de objetivo; KRI sinaliza risco; KCI acompanha controle.</p></details><details><summary>5. Por que todo indicador precisa de definição operacional e denominador claro?</summary><p>Para assegurar que o cálculo seja reproduzível e que a população medida seja conhecida.</p></details><details><summary>6. Qual a diferença entre baseline, meta e limite de alerta?</summary><p>Baseline é referência; meta é resultado desejado; limite é gatilho de atenção ou ação.</p></details><details><summary>7. Por que indicadores antecedentes e posteriores devem ser utilizados em conjunto?</summary><p>Antecedentes ajudam a sinalizar condições de risco; posteriores mostram eventos e consequências observadas.</p></details><details><summary>8. Como a Lei de Goodhart pode afetar a gestão de indicadores de segurança?</summary><p>Pode incentivar otimização artificial do número em detrimento do objetivo real.</p></details><details><summary>9. Qual a diferença entre correção e ação corretiva?</summary><p>Correção resolve a falha concreta; ação corretiva trata a causa para evitar repetição.</p></details><details><summary>10. O que diferencia a etapa Check da etapa Act no PDCA?</summary><p>Check compara resultados com critérios; Act incorpora o aprendizado e padroniza ou ajusta.</p></details><details><summary>11. Por que a análise de causa raiz é importante para evitar recorrência?</summary><p>Porque tratar apenas o sintoma tende a permitir que o problema se repita.</p></details><details><summary>12. Qual a diferença entre requisito funcional e não funcional?</summary><p>Funcional descreve o que o sistema faz; não funcional descreve qualidades, desempenho ou restrições.</p></details><details><summary>13. Por que uma PoC bem-sucedida não garante prontidão para produção?</summary><p>Porque a PoC pode não testar escala, integração completa, segurança operacional, suporte e custo de ciclo de vida.</p></details><details><summary>14. O que deve ser considerado no TCO de uma solução tecnológica?</summary><p>Aquisição, licenças, infraestrutura, integração, pessoal, treinamento, suporte, atualização, migração e saída.</p></details><details><summary>15. Por que a contratação de um serviço em nuvem não elimina a responsabilidade da organização cliente?</summary><p>Porque o cliente mantém responsabilidades sobre dados, identidades, configuração, uso, integração e supervisão, conforme o modelo.</p></details><details><summary>16. Qual a diferença entre RTO e RPO?</summary><p>RTO é o tempo-alvo para recuperar; RPO é a perda de dados tolerável, expressa como intervalo de tempo.</p></details></main><script>
+const d=document,r=d.documentElement,$=i=>d.getElementById(i);
+if(matchMedia('(prefers-color-scheme:dark)').matches)r.classList.add('dk');
+$('tm').onclick=()=>r.classList.toggle('dk');
+$('fc').onclick=e=>e.target.setAttribute('aria-pressed',d.body.classList.toggle('foco'));
+$('nav').onchange=e=>location.hash=e.target.value;
+onscroll=()=>$('pr').style.width=100*scrollY/(r.scrollHeight-innerHeight)+'%';
+</script></body></html>

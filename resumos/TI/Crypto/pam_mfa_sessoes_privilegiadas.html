@@ -1,0 +1,805 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAM, cofres, MFA e sessões privilegiadas</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Serif+4:wght@400;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#f5f7f8;--s:#fff;--i:#17262e;--m:#566a74;--l:#d5dfe3;--p:#0d5c6e;--k:#ffe28a;--g:#1f7a55;--r:#b3362c;--o:#a86400}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f191e;--s:#17252c;--i:#e3ecef;--m:#9fb2bb;--l:#2c414b;--p:#6cc5d8;--k:#6b5510;--g:#6fcf9f;--r:#ff8f84;--o:#f0b354}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--i);font:17px/1.7 "Source Serif 4",Georgia,serif}
+h1,h2,h3,h4,nav,figure,button,table{font-family:Archivo,system-ui,sans-serif}
+header{background:#0c3440;color:#fff;padding:48px 20px 36px}header>*{max-width:1080px;margin:0 auto}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.12}header p{margin-top:12px;color:#c4dde3}
+#bar{position:fixed;top:0;left:0;height:4px;background:#ffc933;z-index:9}
+.w{max-width:1120px;margin:auto;padding:20px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px}
+nav{position:sticky;top:0;height:100vh;overflow:auto;font-size:13px;line-height:1.35;padding:12px 0}nav a{display:block;color:var(--m);text-decoration:none;padding:4px 8px;border-left:3px solid transparent}nav .l2{font-weight:700;color:var(--i);margin-top:8px}nav a.on{border-color:var(--p);color:var(--p)}
+button{background:var(--s);color:var(--i);border:1px solid var(--l);border-radius:6px;padding:7px 11px;margin:0 4px 8px 0;cursor:pointer}button[aria-pressed=true]{background:var(--p);color:var(--bg)}
+main{min-width:0}h2{font-size:1.65rem;line-height:1.25;border-top:3px solid var(--p);padding-top:14px;margin-top:56px}h3{font-size:1.2rem;color:var(--p);margin-top:36px}
+mark{background:var(--k);color:inherit;padding:0 2px}.nomark mark{background:none}code{background:var(--l);padding:0 4px;border-radius:3px}
+blockquote,.c{background:var(--s);border-left:5px solid var(--p);margin:16px 0;padding:10px 16px}.ex{border-color:var(--g)}.ex strong{color:var(--g)}.peg{border-color:var(--r)}.peg strong{color:var(--r)}.at{border-color:var(--o)}.at strong{color:var(--o)}.ic{border:2px solid var(--p);font-size:1.08em}.noex .ex{display:none}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:480px;background:var(--s);font-size:14px;line-height:1.45}th,td{border:1px solid var(--l);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--p);color:var(--bg)}
+figure{margin:28px 0;padding:18px;background:var(--s);border:1px solid var(--l);border-radius:12px;font-size:14px;line-height:1.4}figcaption{font-weight:700;margin-bottom:14px}
+.n{border:2px solid var(--p);border-radius:8px;padding:8px 12px;text-align:center}.n span{display:block;color:var(--m)}.n.ok{border-color:var(--g)}.n.q{border-color:var(--o);border-style:dashed}.a{text-align:center;color:var(--m)}
+.g{display:grid;grid-template-columns:2fr 1fr;gap:10px;align-items:center}.no{color:var(--r)}.no i{font-weight:700;margin-right:4px}.no i:after{content:" →"}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.mx{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center}.mx div:not(:empty){border:2px solid;border-radius:8px;padding:10px;align-self:stretch}.mx small{display:block;font-weight:700}.bad{color:var(--r)}.mid{color:var(--o)}.good{color:var(--g)}.mx b{font-size:12px}
+label{display:inline-block;margin:0 14px 8px 0}#mr{font-weight:700;margin:6px 0 0}
+@media(max-width:800px){.w{display:block;padding:14px}nav{position:static;height:auto;max-height:45vh;border-bottom:1px solid var(--l)}.g{grid-template-columns:1fr}}
+@media print{nav,#bar{display:none}.w{display:block}}
+</style></head><body><div id="bar"></div>
+<header><h1>Gestão de acessos privilegiados, cofres, MFA e sessões</h1><p>Itens 6.8 a 6.11. Verde: exemplo. Vermelho: pegadinha. Laranja: atenção.</p></header>
+<div class="w"><nav aria-label="Sumário"><button data-c="nomark">Ocultar grifos</button><button data-c="noex">Ocultar exemplos</button><a class="l2" href="#visão-geral-o-que-é-acesso-privilegiado">1. Visão geral: o que é acesso privilegiado?</a><a class="l3" href="#por-que-o-acesso-privilegiado-merece-tratamento-especial">1.1 Por que o acesso privilegiado merece tratamento especial?</a><a class="l2" href="#gestão-de-acessos-privilegiados-privileged-access-management-pam">2. 6.8 — Gestão de acessos privilegiados (Privileged Access Management — PAM)</a><a class="l3" href="#conceito-de-pam">2.1 Conceito de PAM</a><a class="l3" href="#objetivos-típicos-de-uma-solução-pam">2.2 Objetivos típicos de uma solução PAM</a><a class="l3" href="#capacidades-e-componentes-frequentemente-associados-ao-pam">2.3 Capacidades e componentes frequentemente associados ao PAM</a><a class="l3" href="#pam-iam-iga-e-controles-de-elevação-distinções">2.4 PAM, IAM, IGA e controles de elevação: distinções</a><a class="l3" href="#acesso-permanente-temporário-e-just-in-time">2.5 Acesso permanente, temporário e just-in-time</a><a class="l3" href="#ciclo-de-vida-do-acesso-privilegiado">2.6 Ciclo de vida do acesso privilegiado</a><a class="l3" href="#contas-humanas-técnicas-e-de-emergência">2.7 Contas humanas, técnicas e de emergência</a><a class="l2" href="#cofres-de-senhas-e-credenciais">3. 6.9 — Cofres de senhas e credenciais</a><a class="l3" href="#cofre-de-senhas-password-vault">3.1 Cofre de senhas (password vault)</a><a class="l3" href="#o-que-pode-ser-armazenado">3.2 O que pode ser armazenado?</a><a class="l3" href="#propriedades-de-segurança-de-um-cofre">3.3 Propriedades de segurança de um cofre</a><a class="l3" href="#cofre-criptografia-e-gestão-de-segredos-não-confundir">3.4 Cofre, criptografia e gestão de segredos: não confundir</a><a class="l3" href="#gestão-de-credenciais-privilegiadas">3.5 Gestão de credenciais privilegiadas</a><a class="l3" href="#rotação-de-credenciais">3.6 Rotação de credenciais</a><a class="l3" href="#injeção-de-credenciais-e-acesso-sem-exposição">3.7 Injeção de credenciais e acesso sem exposição</a><a class="l3" href="#senhas-embutidas-em-código-e-segredos-de-aplicações">3.8 Senhas embutidas em código e segredos de aplicações</a><a class="l2" href="#autenticação-multifator-mfa-e-princípio-do-menor-privilégio">4. 6.10 — Autenticação multifator (MFA) e princípio do menor privilégio</a><a class="l3" href="#autenticação-multifator-multi-factor-authentication-mfa">4.1 Autenticação multifator (Multi-Factor Authentication — MFA)</a><a class="l3" href="#mfa-não-é-o-mesmo-que-duas-etapas">4.2 MFA não é o mesmo que duas etapas</a><a class="l3" href="#métodos-de-mfa-e-diferenças-de-segurança">4.3 Métodos de MFA e diferenças de segurança</a><a class="l3" href="#mfa-para-acessos-privilegiados">4.4 MFA para acessos privilegiados</a><a class="l3" href="#fatores-autenticação-autorização-e-contabilização-aaa">4.5 Fatores, autenticação, autorização e contabilização (AAA)</a><a class="l3" href="#princípio-do-menor-privilégio-principle-of-least-privilege-polp">4.6 Princípio do menor privilégio (Principle of Least Privilege — PoLP)</a><a class="l3" href="#menor-privilégio-necessidade-de-conhecer-e-negação-por-padrão">4.7 Menor privilégio, necessidade de conhecer e negação por padrão</a><a class="l3" href="#aplicação-prática-do-menor-privilégio">4.8 Aplicação prática do menor privilégio</a><a class="l3" href="#privilégio-mínimo-e-privilégio-temporário-são-complementares">4.9 Privilégio mínimo e privilégio temporário são complementares</a><a class="l2" href="#sessões-privilegiadas-controle-e-monitoramento">5. 6.11 — Sessões privilegiadas: controle e monitoramento</a><a class="l3" href="#o-que-é-uma-sessão-privilegiada">5.1 O que é uma sessão privilegiada?</a><a class="l3" href="#controle-de-sessões-privilegiadas">5.2 Controle de sessões privilegiadas</a><a class="l3" href="#monitoramento-de-sessões-privilegiadas">5.3 Monitoramento de sessões privilegiadas</a><a class="l3" href="#controle-x-monitoramento-x-gravação">5.4 Controle x monitoramento x gravação</a><a class="l3" href="#gravação-de-sessões-utilidade-e-limites">5.5 Gravação de sessões: utilidade e limites</a><a class="l3" href="#monitoramento-em-tempo-real-e-revisão-posterior">5.6 Monitoramento em tempo real e revisão posterior</a><a class="l3" href="#gateway-proxy-e-acesso-direto">5.7 Gateway, proxy e acesso direto</a><a class="l3" href="#sessões-órfãs-simultâneas-e-persistentes">5.8 Sessões órfãs, simultâneas e persistentes</a><a class="l3" href="#atribuição-individual-e-contas-compartilhadas">5.9 Atribuição individual e contas compartilhadas</a><a class="l2" href="#integração-dos-controles-como-as-peças-trabalham-juntas">6. Integração dos controles: como as peças trabalham juntas</a><a class="l3" href="#fluxo-ilustrativo-de-acesso-privilegiado">6.1 Fluxo ilustrativo de acesso privilegiado</a><a class="l3" href="#exemplo-integrado">6.2 Exemplo integrado</a><a class="l2" href="#pontos-de-atenção-e-pegadinhas-de-prova">7. Pontos de atenção e pegadinhas de prova</a><a class="l2" href="#quadro-comparativo-de-revisão-rápida">8. Quadro comparativo de revisão rápida</a><a class="l2" href="#referências-técnicas-e-teóricas">9. Referências técnicas e teóricas</a><a class="l3" href="#nist-controles-de-segurança-e-identidade">9.1 NIST — controles de segurança e identidade</a><a class="l3" href="#cisa-práticas-de-segurança">9.2 CISA — práticas de segurança</a><a class="l3" href="#cis-controls">9.3 CIS Controls</a><a class="l3" href="#isoiec">9.4 ISO/IEC</a><a class="l3" href="#documentação-técnica-de-protocolos-e-padrões">9.5 Documentação técnica de protocolos e padrões</a><a class="l3" href="#como-usar-as-referências">9.6 Como usar as referências</a><a class="l2" href="#síntese-final">10. Síntese final</a></nav><main><blockquote>
+<p><strong>Finalidade:</strong> material de estudo e consulta sobre controles de identidade e acesso privilegiado. O conteúdo combina conceitos, exemplos, distinções importantes, pontos de atenção e referências técnicas. As recomendações devem ser adaptadas ao risco, à arquitetura e às obrigações legais e regulatórias da organização.</p>
+</blockquote>
+
+<h2 id="visão-geral-o-que-é-acesso-privilegiado">1. Visão geral: o que é acesso privilegiado?</h2>
+<p>Uma <strong>conta ou identidade privilegiada</strong> é aquela que possui permissões capazes de produzir efeitos relevantes sobre sistemas, dados, configurações, usuários, serviços ou mecanismos de segurança. O privilégio pode decorrer de uma função administrativa, de uma permissão específica ou da capacidade de executar uma operação sensível.</p>
+<p>Exemplos:</p>
+<ul>
+<li>administrador de domínio capaz de criar usuários e alterar políticas;</li>
+<li>conta <code>root</code> ou <code>SYSTEM</code> em um servidor;</li>
+<li>administrador de banco de dados capaz de consultar, alterar ou excluir registros;</li>
+<li>identidade de serviço que pode ler segredos ou acessar recursos de produção;</li>
+<li>operador de nuvem com permissão para alterar redes, chaves, políticas IAM ou máquinas virtuais;</li>
+<li>conta de emergência (<em>break-glass</em>) usada para recuperar o ambiente quando os meios normais de autenticação falham.</li>
+</ul>
+<p class="c at"><strong>Atenção:</strong> <mark>privilégio não é sinônimo de cargo elevado</mark>. Um desenvolvedor sem função gerencial pode deter uma credencial de produção muito poderosa. Da mesma forma, uma conta técnica automatizada pode ser privilegiada mesmo sem uma pessoa utilizá-la diretamente.</p>
+<h3 id="por-que-o-acesso-privilegiado-merece-tratamento-especial">1.1 Por que o acesso privilegiado merece tratamento especial?</h3>
+<p>O comprometimento de uma conta comum pode afetar um usuário ou conjunto limitado de recursos. Já o comprometimento de uma conta privilegiada pode permitir:</p>
+<ul>
+<li>escalada e propagação de privilégios;</li>
+<li>alteração ou desativação de controles de segurança;</li>
+<li>criação de contas persistentes e credenciais adicionais;</li>
+<li>acesso amplo a informações sensíveis;</li>
+<li>interrupção de serviços e destruição de dados;</li>
+<li>ocultação de evidências e adulteração de registros.</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> se um invasor obtém a senha de um administrador de domínio, pode tentar criar novas contas administrativas, modificar políticas de autenticação e comprometer diversos computadores vinculados ao domínio.</p>
+<p class="c ic"><strong>Ideia central:</strong> o acesso privilegiado deve ser concedido de forma restrita, utilizado de modo controlado, monitorado, registrado e revisto. <mark>A proteção não se resume a guardar uma senha em um cofre</mark>.</p>
+
+<h2 id="gestão-de-acessos-privilegiados-privileged-access-management-pam">2. 6.8 — Gestão de acessos privilegiados (Privileged Access Management — PAM)</h2>
+<h3 id="conceito-de-pam">2.1 Conceito de PAM</h3>
+<p><strong>Privileged Access Management (PAM)</strong> é o conjunto de políticas, processos e tecnologias destinados a controlar e proteger o ciclo de vida dos acessos privilegiados: identificar contas e credenciais, autorizar seu uso, conceder privilégios de forma apropriada, controlar sessões, registrar atividades, revisar permissões e revogar acessos quando deixam de ser necessários.</p>
+<p>O PAM procura reduzir a exposição de credenciais privilegiadas e limitar o impacto de seu eventual comprometimento.</p>
+<p class="c ex"><strong>Exemplo concreto:</strong> um administrador precisa atualizar um servidor de produção. Em vez de conhecer e utilizar permanentemente a senha de administrador, solicita acesso por meio da solução PAM. A solicitação é autorizada conforme a política; o sistema disponibiliza uma sessão controlada, aplica autenticação reforçada, registra a atividade e encerra ou revoga o acesso ao final da janela aprovada.</p>
+<h3 id="objetivos-típicos-de-uma-solução-pam">2.2 Objetivos típicos de uma solução PAM</h3>
+<ol type="1">
+<li><strong>Reduzir privilégios permanentes:</strong> evitar que usuários mantenham direitos administrativos continuamente.</li>
+<li><strong>Centralizar o controle:</strong> aplicar políticas coerentes a contas privilegiadas distribuídas por servidores, bancos de dados, dispositivos de rede e ambientes de nuvem.</li>
+<li><strong>Proteger credenciais:</strong> armazenar segredos de forma segura, restringir sua visualização e automatizar sua rotação.</li>
+<li><strong>Controlar o uso:</strong> exigir aprovação, justificativa, horário ou contexto para acessos sensíveis.</li>
+<li><strong>Rastrear ações:</strong> registrar quem acessou, qual recurso foi utilizado, quando e o que ocorreu na sessão.</li>
+<li><strong>Detectar comportamentos anômalos:</strong> identificar uso fora do padrão, tentativas suspeitas ou atividades incompatíveis com a função.</li>
+<li><strong>Facilitar auditoria e conformidade:</strong> produzir evidências de autorização, utilização e revisão dos privilégios.</li>
+</ol>
+<h3 id="capacidades-e-componentes-frequentemente-associados-ao-pam">2.3 Capacidades e componentes frequentemente associados ao PAM</h3>
+<div class="tw"><table style="width:97%;">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Capacidade</th>
+<th style="text-align: left;">O que faz</th>
+<th style="text-align: left;">Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Descoberta de contas privilegiadas</td>
+<td style="text-align: left;">Localiza contas humanas, técnicas, locais, de domínio e de serviço</td>
+<td style="text-align: left;">Identifica contas administrativas locais em servidores</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cofre de credenciais</td>
+<td style="text-align: left;">Armazena senhas, chaves e outros segredos sob controles de acesso</td>
+<td style="text-align: left;">Guarda a senha de uma conta <code>root</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rotação de credenciais</td>
+<td style="text-align: left;">Altera senhas ou segredos de acordo com política ou após uso</td>
+<td style="text-align: left;">Troca a senha após uma sessão administrativa</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Acesso just-in-time (JIT)</td>
+<td style="text-align: left;">Concede privilégio temporário quando necessário</td>
+<td style="text-align: left;">Libera permissão de administrador por 30 minutos</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Elevação controlada de privilégios</td>
+<td style="text-align: left;">Permite executar tarefas específicas com direitos elevados</td>
+<td style="text-align: left;">Autoriza instalar uma atualização sem tornar o usuário administrador permanente</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Controle de sessões</td>
+<td style="text-align: left;">Intermedeia, limita e encerra conexões privilegiadas</td>
+<td style="text-align: left;">Exige que a conexão SSH passe por um gateway</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gravação e auditoria</td>
+<td style="text-align: left;">Registra comandos, eventos, telas ou fluxos de sessão</td>
+<td style="text-align: left;">Grava uma sessão RDP de manutenção</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fluxo de aprovação</td>
+<td style="text-align: left;">Exige aprovação conforme a criticidade</td>
+<td style="text-align: left;">Solicita aprovação do gestor e do responsável pelo sistema</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Análise de comportamento</td>
+<td style="text-align: left;">Identifica desvios em relação ao padrão esperado</td>
+<td style="text-align: left;">Alerta para acesso administrativo em horário incomum</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nem toda solução comercial implementa todas essas capacidades. <strong><mark>PAM é uma disciplina/arquitetura de controle</mark></strong>, não apenas um produto ou um cofre de senhas.</p>
+<h3 id="pam-iam-iga-e-controles-de-elevação-distinções">2.4 PAM, IAM, IGA e controles de elevação: distinções</h3>
+<div class="tw"><table style="width:97%;">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Conceito</th>
+<th style="text-align: left;">Foco principal</th>
+<th style="text-align: left;">Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>IAM (Identity and Access Management)</strong></td>
+<td style="text-align: left;">Gestão ampla de identidades e acessos, incluindo usuários comuns e privilegiados</td>
+<td style="text-align: left;">Criar identidade corporativa e atribuir acesso a aplicações</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>PAM</strong></td>
+<td style="text-align: left;">Proteção e controle de acessos de alto impacto</td>
+<td style="text-align: left;">Controlar acesso de administrador a servidores</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>IGA (Identity Governance and Administration)</strong></td>
+<td style="text-align: left;">Governança do ciclo de vida das identidades, solicitações, aprovações, certificações e segregação de funções</td>
+<td style="text-align: left;">Revisar periodicamente se cada empregado ainda precisa de seus acessos</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>PIM (Privileged Identity Management)</strong></td>
+<td style="text-align: left;">Em muitos produtos, gestão de ativação e atribuição temporária de papéis privilegiados; o significado pode variar conforme o fabricante</td>
+<td style="text-align: left;">Ativar uma função administrativa por tempo limitado</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>EPM (Endpoint Privilege Management)</strong></td>
+<td style="text-align: left;">Controle da elevação de privilégios em estações e endpoints</td>
+<td style="text-align: left;">Permitir que um usuário instale um aplicativo autorizado sem conceder administrador local</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>SSO (Single Sign-On)</strong></td>
+<td style="text-align: left;">Autenticação centralizada para acessar várias aplicações</td>
+<td style="text-align: left;">Entrar em várias aplicações corporativas com uma autenticação</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>IdP (Identity Provider)</strong></td>
+<td style="text-align: left;">Serviço que autentica identidades e emite afirmações ou tokens</td>
+<td style="text-align: left;">Provedor corporativo que autentica o usuário para uma aplicação</td>
+</tr>
+</tbody>
+</table></div>
+<p class="c peg"><strong>Pegadinha:</strong> <mark>IAM é mais amplo que PAM</mark>. PAM não substitui necessariamente IAM ou IGA; normalmente integra-se a eles. SSO também não equivale a PAM: autenticar uma vez em várias aplicações não significa que o uso de privilégios administrativos esteja adequadamente controlado.</p>
+<h3 id="acesso-permanente-temporário-e-just-in-time">2.5 Acesso permanente, temporário e just-in-time</h3>
+<ul>
+<li><strong>Privilégio permanente:</strong> permissão fica atribuída continuamente, ainda que seja usada raramente.</li>
+<li><strong>Privilégio temporário:</strong> permissão é concedida por período delimitado.</li>
+<li><strong>Just-in-time (JIT):</strong> privilégio é disponibilizado sob demanda, apenas quando necessário, geralmente por tempo limitado e sujeito a condições.</li>
+<li><strong>Just-enough-access (JEA):</strong> concede somente o conjunto mínimo de permissões necessário para a tarefa, em vez de liberar uma função administrativa ampla.</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> para reiniciar um serviço, um técnico recebe permissão para executar apenas essa operação durante uma janela de 15 minutos. Isso é mais restrito do que torná-lo administrador do servidor por todo o dia.</p>
+<p class="c di"><strong>Distinção importante:</strong> JIT trata principalmente de <em>quando</em> o privilégio fica disponível; JEA <mark>trata de <em>quanto</em> privilégio</mark> é disponibilizado. Podem ser usados em conjunto.</p>
+<figure><figcaption>Diagrama: quando (JIT) × quanto (JEA)</figcaption><div class="mx"><div></div><b>Escopo amplo</b><b>Escopo mínimo (JEA)</b><b>Permanente</b><div class="bad">Administrador o tempo todo.<small>Pior cenário</small></div><div class="mid">Só reinicia o serviço, mas sempre.<small>Exposto no tempo</small></div><b>Temporário (JIT)</b><div class="mid">Admin global por 20 min.<small>Excessivo no escopo</small></div><div class="good">Só reinicia o serviço por 20 min.<small>Combinação mais segura</small></div></div></figure><h3 id="ciclo-de-vida-do-acesso-privilegiado">2.6 Ciclo de vida do acesso privilegiado</h3>
+<ol type="1">
+<li><strong>Descoberta e inventário:</strong> localizar contas e caminhos de acesso privilegiado.</li>
+<li><strong>Classificação:</strong> identificar proprietário, finalidade, sistema, criticidade e tipo de credencial.</li>
+<li><strong>Solicitação e autorização:</strong> registrar necessidade, escopo, duração e aprovador.</li>
+<li><strong>Concessão:</strong> atribuir o privilégio mínimo necessário.</li>
+<li><strong>Uso controlado:</strong> autenticar, intermediar e limitar a sessão.</li>
+<li><strong>Registro e monitoramento:</strong> coletar evidências e detectar anomalias.</li>
+<li><strong>Revogação:</strong> retirar o acesso ao fim da necessidade ou do prazo.</li>
+<li><strong>Revisão e melhoria:</strong> recertificar permissões, avaliar eventos e corrigir desvios.</li>
+</ol>
+<p class="c ex"><strong>Exemplo:</strong> um fornecedor recebe acesso temporário a um equipamento de rede para manutenção. O acesso deve ter responsável interno, escopo definido, horário, autenticação forte, registro da sessão e revogação após o serviço.</p>
+<h3 id="contas-humanas-técnicas-e-de-emergência">2.7 Contas humanas, técnicas e de emergência</h3>
+<ul>
+<li><strong>Conta privilegiada humana:</strong> utilizada por uma pessoa, como uma conta administrativa individual.</li>
+<li><strong>Conta de serviço:</strong> identidade usada por aplicação, processo ou serviço para acessar recursos.</li>
+<li><strong>Conta compartilhada:</strong> credencial conhecida ou utilizada por mais de uma pessoa. Dificulta a responsabilização individual e deve ser evitada quando houver alternativa.</li>
+<li><strong>Conta de emergência (<em>break-glass</em>):</strong> mecanismo excepcional para recuperar o controle quando o fluxo normal não está disponível.</li>
+</ul>
+<p class="c at"><strong>Ponto de atenção:</strong> <mark>contas de serviço também precisam de governança</mark>. Devem ter proprietário, finalidade, permissões mínimas, segredo protegido, rotação compatível com a aplicação e monitoramento. Não se deve presumir que, por não serem usadas por pessoas, estejam fora do escopo do PAM.</p>
+<p>Contas <em>break-glass</em> devem ser raras, protegidas, monitoradas e testadas. Seu uso deve gerar alerta e revisão posterior. A existência de uma conta de emergência não justifica uma conta administrativa compartilhada e sem auditoria para uso cotidiano.</p>
+
+<h2 id="cofres-de-senhas-e-credenciais">3. 6.9 — Cofres de senhas e credenciais</h2>
+<h3 id="cofre-de-senhas-password-vault">3.1 Cofre de senhas (password vault)</h3>
+<p>Um <strong>cofre de senhas</strong> é um mecanismo seguro de armazenamento e disponibilização controlada de senhas. No contexto de PAM, pode armazenar credenciais privilegiadas e outros segredos, aplicando autenticação, autorização, criptografia, registro de acesso e políticas de rotação.</p>
+<p class="c ex"><strong>Exemplo:</strong> a senha de uma conta administrativa de banco de dados é armazenada no cofre. Um operador autorizado solicita seu uso; a solução valida a autorização e pode <mark>injetar a credencial diretamente na conexão</mark>, sem revelar a senha ao operador.</p>
+<p class="c di"><strong>Distinção:</strong> um gerenciador de senhas pessoal ou corporativo pode armazenar senhas de usuários e facilitar o preenchimento de formulários. Um cofre de credenciais privilegiadas em PAM tende a oferecer controles adicionais, como rotação automatizada, aprovação, integração com ativos, acesso mediado e gravação de sessões. Há sobreposição entre as categorias; o nome comercial, isoladamente, não define a capacidade.</p>
+<h3 id="o-que-pode-ser-armazenado">3.2 O que pode ser armazenado?</h3>
+<p>Um cofre pode proteger diferentes tipos de segredos, não apenas senhas:</p>
+<ul>
+<li>senhas de contas administrativas;</li>
+<li>chaves privadas e certificados;</li>
+<li>chaves SSH;</li>
+<li>tokens de API;</li>
+<li>segredos de aplicações;</li>
+<li>credenciais de bancos de dados;</li>
+<li><em>client secrets</em> e credenciais de integração;</li>
+<li>códigos ou materiais de recuperação, quando previstos pela política.</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> uma aplicação precisa acessar um banco de dados. Em vez de manter a senha escrita em um arquivo de configuração, obtém o segredo de um serviço de gestão de segredos mediante identidade de máquina e autorização.</p>
+<p class="c peg"><strong>Pegadinha:</strong> senha é um tipo de credencial/segredo, mas <mark>nem toda credencial é uma senha</mark>. Uma chave privada, um token ou um certificado também pode viabilizar autenticação ou acesso.</p>
+<h3 id="propriedades-de-segurança-de-um-cofre">3.3 Propriedades de segurança de um cofre</h3>
+<p>Um cofre bem projetado deve contemplar, conforme o risco:</p>
+<ul>
+<li><strong>Confidencialidade:</strong> impedir leitura por pessoas ou processos não autorizados.</li>
+<li><strong>Integridade:</strong> impedir alteração não autorizada de segredos e políticas.</li>
+<li><strong>Disponibilidade:</strong> manter acesso legítimo aos segredos quando necessário, com mecanismos de continuidade.</li>
+<li><strong>Autenticação forte:</strong> verificar a identidade de quem ou do que solicita o segredo.</li>
+<li><strong>Autorização granular:</strong> limitar quais identidades podem acessar quais segredos e em quais condições.</li>
+<li><strong>Criptografia em repouso e em trânsito:</strong> proteger dados armazenados e transmitidos.</li>
+<li><strong>Auditoria:</strong> registrar acesso, alteração, rotação, falhas e operações administrativas.</li>
+<li><strong>Separação de funções:</strong> evitar que uma única pessoa controle indevidamente todas as etapas.</li>
+<li><strong>Resiliência e recuperação:</strong> proteger contra falhas, perda, corrupção e indisponibilidade.</li>
+<li><strong>Proteção das chaves mestras:</strong> controlar cuidadosamente as chaves que protegem os dados do cofre.</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> o cofre criptografa os segredos armazenados, exige MFA para administradores, limita o acesso por função e registra toda retirada ou rotação de credencial.</p>
+<p class="c at"><strong>Atenção:</strong> criptografar o banco de dados do cofre não basta se as chaves de criptografia estiverem acessíveis no mesmo ambiente, sem controles adequados. A proteção das chaves que protegem os segredos é parte essencial da segurança do cofre.</p>
+<h3 id="cofre-criptografia-e-gestão-de-segredos-não-confundir">3.4 Cofre, criptografia e gestão de segredos: não confundir</h3>
+<div class="tw"><table style="width:97%;">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Termo</th>
+<th style="text-align: left;">Significado</th>
+<th style="text-align: left;">Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Cofre de senhas/credenciais</strong></td>
+<td style="text-align: left;">Repositório protegido com políticas de acesso e auditoria</td>
+<td style="text-align: left;">Cofre PAM que guarda senha de administrador</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Criptografia</strong></td>
+<td style="text-align: left;">Transformação de dados para que não sejam compreendidos sem a chave adequada</td>
+<td style="text-align: left;">Criptografar o segredo armazenado</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Gestão de chaves criptográficas</strong></td>
+<td style="text-align: left;">Ciclo de vida das chaves: geração, distribuição, armazenamento, uso, rotação, revogação e destruição</td>
+<td style="text-align: left;">Controlar uma chave mestra usada para proteger segredos</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Gestão de segredos (Secrets Management)</strong></td>
+<td style="text-align: left;">Gestão de segredos consumidos por aplicações, automações e serviços</td>
+<td style="text-align: left;">Entregar token de API a uma aplicação autorizada</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>HSM</strong></td>
+<td style="text-align: left;">Módulo especializado, normalmente resistente a adulteração, para proteger e executar operações com chaves criptográficas</td>
+<td style="text-align: left;">Gerar e usar uma chave privada dentro do módulo</td>
+</tr>
+</tbody>
+</table></div>
+<p class="c peg"><strong>Pegadinha:</strong> um HSM não é, por definição, um cofre de senhas de usuários. Ele protege chaves e executa operações criptográficas; pode integrar-se a cofres e plataformas de gestão de segredos.</p>
+<h3 id="gestão-de-credenciais-privilegiadas">3.5 Gestão de credenciais privilegiadas</h3>
+<p>A <strong>gestão de credenciais privilegiadas</strong> abrange o controle do ciclo de vida das credenciais associadas a contas de alto privilégio: inventário, armazenamento, distribuição, uso, rotação, revogação e auditoria.</p>
+<p>Práticas importantes:</p>
+<ol type="1">
+<li><strong>Inventariar:</strong> identificar todas as credenciais privilegiadas, inclusive as esquecidas, locais e embutidas em scripts.</li>
+<li><strong>Atribuir proprietário:</strong> cada credencial deve ter responsável e finalidade documentados.</li>
+<li><strong>Eliminar credenciais desnecessárias:</strong> desativar contas e segredos sem uso ou justificativa.</li>
+<li><strong>Armazenar com segurança:</strong> evitar planilhas, arquivos de texto, código-fonte e mensagens.</li>
+<li><strong>Restringir a visualização:</strong> preferir injeção de credenciais ou uso mediado quando possível.</li>
+<li><strong>Rotacionar:</strong> alterar segredos periodicamente ou após eventos relevantes, conforme risco e viabilidade.</li>
+<li><strong>Revogar:</strong> invalidar credenciais comprometidas ou que perderam a finalidade.</li>
+<li><strong>Monitorar:</strong> detectar uso anômalo e tentativas de acesso.</li>
+<li><strong>Auditar:</strong> verificar se as práticas e permissões continuam adequadas.</li>
+</ol>
+<p class="c ex"><strong>Exemplo:</strong> uma senha administrativa foi exposta em um repositório de código. A resposta correta não é apenas apagar o texto do repositório: é <mark>considerar a credencial comprometida</mark>, revogá-la ou rotacioná-la, investigar seu possível uso e corrigir o processo que permitiu inserir segredos no código.</p>
+<h3 id="rotação-de-credenciais">3.6 Rotação de credenciais</h3>
+<p><strong>Rotação</strong> é a substituição de uma credencial por outra, invalidando ou deixando de utilizar a anterior conforme o procedimento. Pode ser periódica, após uso, após evento de risco ou quando houver suspeita de comprometimento.</p>
+<p class="c ex"><strong>Exemplo:</strong> após uma sessão administrativa, a solução PAM altera automaticamente a senha da conta compartilhada técnica e atualiza o segredo no cofre.</p>
+<p>A rotação reduz o tempo durante o qual uma credencial exposta pode ser reutilizada. Contudo:</p>
+<ul>
+<li>rotação não corrige, por si só, permissões excessivas;</li>
+<li>a nova senha deve ser igualmente protegida;</li>
+<li>aplicações dependentes da credencial precisam ser atualizadas de modo coordenado;</li>
+<li>a frequência deve considerar risco, capacidade técnica e possibilidade de indisponibilidade;</li>
+<li>credenciais não humanas podem exigir mecanismos próprios, como identidade de workload ou tokens de curta duração.</li>
+</ul>
+<p class="c peg"><strong>Pegadinha:</strong> <mark>trocar a senha não equivale a revogar a conta</mark>. Rotação muda a credencial; revogação retira sua validade ou o direito de uso. Em incidentes, pode ser necessário fazer ambos, além de investigar persistência e sessões já abertas.</p>
+<h3 id="injeção-de-credenciais-e-acesso-sem-exposição">3.7 Injeção de credenciais e acesso sem exposição</h3>
+<p>Na <strong>injeção de credenciais</strong>, a solução disponibiliza a credencial ao sistema de destino sem necessariamente revelá-la ao usuário. O usuário inicia uma sessão autorizada, e o componente intermediário utiliza o segredo.</p>
+<p class="c ex"><strong>Exemplo:</strong> o operador seleciona um servidor e solicita conexão RDP. O PAM autentica-se no servidor com a conta privilegiada, mas o operador não visualiza nem copia a senha.</p>
+<p class="c ex"><strong>Vantagem:</strong> reduz cópia, reutilização e conhecimento humano da senha.</p>
+<p class="c at"><strong>Limite:</strong> não elimina todos os riscos. Uma sessão autorizada ainda pode ser abusada; o endpoint, o componente PAM ou a própria conta de destino podem estar comprometidos. Por isso, são necessários controles de sessão, monitoramento e privilégio mínimo.</p>
+<h3 id="senhas-embutidas-em-código-e-segredos-de-aplicações">3.8 Senhas embutidas em código e segredos de aplicações</h3>
+<p><strong>Hardcoded credentials</strong> são credenciais inseridas diretamente em código, scripts, imagens de contêiner, arquivos de configuração ou pipelines.</p>
+<p class="c ex"><strong>Exemplo:</strong> um script contém <code>password="SenhaForte123!"</code> para conectar-se a um banco de dados.</p>
+<p>Isso é arriscado porque o segredo pode ser replicado em repositórios, históricos, backups, logs e imagens. A abordagem preferível é recuperar o segredo em tempo de execução a partir de um mecanismo de gestão de segredos, usando identidade e autorização adequadas.</p>
+<p class="c at"><strong>Ponto de atenção:</strong> mover a senha para uma variável de ambiente não garante, isoladamente, proteção suficiente. Variáveis podem ser expostas por logs, diagnósticos, processos ou configurações. O método deve ser avaliado no contexto da plataforma.</p>
+
+<h2 id="autenticação-multifator-mfa-e-princípio-do-menor-privilégio">4. 6.10 — Autenticação multifator (MFA) e princípio do menor privilégio</h2>
+<h3 id="autenticação-multifator-multi-factor-authentication-mfa">4.1 Autenticação multifator (Multi-Factor Authentication — MFA)</h3>
+<p><strong>Autenticação multifator (MFA)</strong> é a autenticação que exige <mark>dois ou mais fatores de categorias distintas</mark>. As categorias clássicas são:</p>
+<ol type="1">
+<li><strong>Algo que você sabe:</strong> senha, PIN ou frase secreta.</li>
+<li><strong>Algo que você tem:</strong> token físico, dispositivo autenticador ou chave de segurança.</li>
+<li><strong>Algo que você é:</strong> característica biométrica, como impressão digital ou reconhecimento facial.</li>
+</ol>
+<p class="c ex"><strong>Exemplo:</strong> para entrar no portal administrativo, o usuário informa sua senha e confirma a autenticação com uma chave de segurança física. São usados dois fatores de categorias diferentes: conhecimento e posse.</p>
+<h3 id="mfa-não-é-o-mesmo-que-duas-etapas">4.2 MFA não é o mesmo que duas etapas</h3>
+<ul>
+<li><strong>Autenticação multifator:</strong> combina fatores de categorias distintas.</li>
+<li><strong>Autenticação em duas etapas:</strong> exige duas etapas no fluxo, mas elas podem pertencer à mesma categoria.</li>
+<li><strong>Autenticação de fator único:</strong> utiliza apenas uma categoria de fator, mesmo que haja mais de uma informação dentro dela.</li>
+</ul>
+<p class="c ex"><strong>Exemplo de duas etapas sem MFA:</strong> senha e resposta a uma pergunta secreta. Ambas são, em geral, fatores de conhecimento.</p>
+<p class="c peg"><strong>Pegadinha:</strong> dois códigos ou duas senhas não significam automaticamente dois fatores. É necessário avaliar a categoria dos fatores.</p>
+<figure><figcaption>Teste: isto é MFA? Marque o que o usuário apresenta</figcaption><label><input type="checkbox" data-f="sabe"> Senha</label><label><input type="checkbox" data-f="sabe"> Pergunta secreta</label><label><input type="checkbox" data-f="sabe"> PIN</label><label><input type="checkbox" data-f="tem"> Token físico</label><label><input type="checkbox" data-f="tem"> App autenticador</label><label><input type="checkbox" data-f="é"> Impressão digital</label><p id="mr" aria-live="polite">Nada marcado.</p></figure><h3 id="métodos-de-mfa-e-diferenças-de-segurança">4.3 Métodos de MFA e diferenças de segurança</h3>
+<div class="tw"><table style="width:97%;">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Método</th>
+<th style="text-align: left;">Categoria típica</th>
+<th style="text-align: left;">Características e atenção</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Senha + OTP por aplicativo</td>
+<td style="text-align: left;">Conhecimento + posse</td>
+<td style="text-align: left;">Código temporário gerado por aplicativo; pode ser capturado por phishing</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Senha + SMS</td>
+<td style="text-align: left;">Conhecimento + posse do telefone/número</td>
+<td style="text-align: left;">Melhor que senha isolada em muitos cenários, mas sujeito a riscos como troca fraudulenta de SIM e interceptação</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Senha + token físico OTP</td>
+<td style="text-align: left;">Conhecimento + posse</td>
+<td style="text-align: left;">Gera códigos; ainda pode ser vulnerável a phishing em tempo real</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Chave de segurança FIDO2/WebAuthn</td>
+<td style="text-align: left;">Posse, com eventual verificação local do usuário</td>
+<td style="text-align: left;">Autenticação resistente a phishing quando corretamente implementada</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Biometria + PIN local</td>
+<td style="text-align: left;">Biometria + conhecimento, conforme a arquitetura</td>
+<td style="text-align: left;">Pode desbloquear uma credencial vinculada ao dispositivo; não se deve presumir que a biometria seja enviada ao servidor</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Notificação push</td>
+<td style="text-align: left;">Posse do dispositivo</td>
+<td style="text-align: left;">Pode sofrer fadiga de MFA e aprovação indevida; número correspondente e contexto ajudam a reduzir risco</td>
+</tr>
+</tbody>
+</table></div>
+<p class="c at"><strong>Ponto de atenção:</strong> nem todo método de MFA oferece o mesmo nível de <mark>resistência a phishing</mark>. Códigos OTP podem ser capturados e retransmitidos por um atacante em uma página falsa. Métodos baseados em criptografia de chave pública e vinculados à origem, como FIDO2/WebAuthn, oferecem proteção mais forte contra phishing quando bem implantados.</p>
+<h3 id="mfa-para-acessos-privilegiados">4.4 MFA para acessos privilegiados</h3>
+<p>Contas administrativas devem receber proteção reforçada, pois o impacto de seu comprometimento é elevado. A política pode exigir:</p>
+<ul>
+<li>MFA em todo acesso privilegiado, inclusive remoto;</li>
+<li>métodos resistentes a phishing para operações críticas, quando viável;</li>
+<li>nova autenticação para ações de alto risco;</li>
+<li>autenticação contextual, considerando dispositivo, localização, risco e comportamento;</li>
+<li>proteção especial para contas de emergência;</li>
+<li>revisão de métodos de recuperação e de exceções.</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> um administrador já autenticado na rede precisa alterar uma política de segurança crítica. A organização exige nova autenticação forte antes da operação, mesmo que a sessão corporativa esteja ativa.</p>
+<p class="c peg"><strong>Pegadinha:</strong> <mark>MFA não substitui autorização</mark>. MFA ajuda a verificar a identidade; autorização determina o que essa identidade pode fazer. Um invasor que compromete uma sessão autenticada ou um dispositivo já confiável ainda pode explorar permissões excessivas.</p>
+<h3 id="fatores-autenticação-autorização-e-contabilização-aaa">4.5 Fatores, autenticação, autorização e contabilização (AAA)</h3>
+<p>O modelo <strong>AAA</strong> organiza três funções:</p>
+<ul>
+<li><strong>Authentication (autenticação):</strong> quem é o usuário ou sistema?</li>
+<li><strong>Authorization (autorização):</strong> o que ele pode fazer?</li>
+<li><strong>Accounting (contabilização/auditoria):</strong> o que foi feito, quando e por quem?</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> o administrador comprova sua identidade com MFA (autenticação); recebe permissão para reiniciar um serviço, mas não para alterar regras de firewall (autorização); a execução é registrada em log (contabilização).</p>
+<p class="c at"><strong>Atenção:</strong> MFA atua na autenticação. Não define, por si só, o escopo de permissões nem garante que as ações sejam registradas.</p>
+<figure><figcaption>Diagrama: AAA responde três perguntas diferentes</figcaption><div class="row"><div class="n "><b>Autenticação</b><span>Quem é? (MFA atua aqui)</span></div><div class="n "><b>Autorização</b><span>O que pode fazer? (menor privilégio)</span></div><div class="n "><b>Contabilização</b><span>O que fez, quando? (logs)</span></div></div></figure><h3 id="princípio-do-menor-privilégio-principle-of-least-privilege-polp">4.6 Princípio do menor privilégio (Principle of Least Privilege — PoLP)</h3>
+<p>O <strong>princípio do menor privilégio</strong> determina que cada usuário, processo, aplicação ou componente receba somente as permissões <mark>estritamente necessárias</mark> para desempenhar suas funções, pelo tempo necessário.</p>
+<p class="c ex"><strong>Exemplo:</strong> um analista precisa consultar relatórios financeiros, mas não alterar registros. Deve receber permissão de leitura, e não perfil de administrador do banco de dados.</p>
+<p>O princípio aplica-se a:</p>
+<ul>
+<li>pessoas e contas administrativas;</li>
+<li>processos e serviços;</li>
+<li>aplicações e APIs;</li>
+<li>dispositivos e componentes de infraestrutura;</li>
+<li>permissões de leitura, escrita, execução, exclusão e administração;</li>
+<li>escopo de dados, sistemas, redes e ambientes.</li>
+</ul>
+<h3 id="menor-privilégio-necessidade-de-conhecer-e-negação-por-padrão">4.7 Menor privilégio, necessidade de conhecer e negação por padrão</h3>
+<p>Conceitos relacionados, mas distintos:</p>
+<div class="tw"><table style="width:97%;">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Conceito</th>
+<th style="text-align: left;">Ideia central</th>
+<th style="text-align: left;">Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Menor privilégio</strong></td>
+<td style="text-align: left;">Conceder o mínimo de permissões necessário</td>
+<td style="text-align: left;">Usuário pode consultar, mas não alterar</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Necessidade de conhecer (need-to-know)</strong></td>
+<td style="text-align: left;">Restringir o acesso à informação a quem precisa dela para uma finalidade</td>
+<td style="text-align: left;">Analista de uma área não acessa dados de outra sem necessidade</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Negação por padrão (default deny)</strong></td>
+<td style="text-align: left;">Negar o acesso, salvo quando houver autorização explícita</td>
+<td style="text-align: left;">Uma porta de rede não permitida na política permanece bloqueada</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Separação de funções (SoD)</strong></td>
+<td style="text-align: left;">Distribuir atividades críticas para evitar concentração de poder e fraude</td>
+<td style="text-align: left;">Uma pessoa solicita pagamento e outra o aprova</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Acesso baseado em função (RBAC)</strong></td>
+<td style="text-align: left;">Atribuir permissões a papéis e associar usuários a esses papéis</td>
+<td style="text-align: left;">Papel “operador” pode reiniciar serviços</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Acesso baseado em atributos (ABAC)</strong></td>
+<td style="text-align: left;">Decidir com base em atributos do sujeito, recurso, ação e contexto</td>
+<td style="text-align: left;">Acesso permitido apenas a funcionário da equipe, em dispositivo gerenciado</td>
+</tr>
+</tbody>
+</table></div>
+<p class="c peg"><strong>Pegadinha:</strong> menor privilégio não é sinônimo de need-to-know. O primeiro limita permissões e capacidades; o segundo restringe o acesso a informações conforme a necessidade funcional. São princípios complementares.</p>
+<h3 id="aplicação-prática-do-menor-privilégio">4.8 Aplicação prática do menor privilégio</h3>
+<p>Uma implementação consistente envolve:</p>
+<ol type="1">
+<li>definir funções e tarefas;</li>
+<li>mapear permissões necessárias para cada tarefa;</li>
+<li>remover permissões não justificadas;</li>
+<li>separar contas comuns e administrativas;</li>
+<li>preferir privilégios temporários;</li>
+<li>limitar o escopo por sistema, recurso e operação;</li>
+<li>revisar permissões periodicamente;</li>
+<li>remover acessos quando a função ou vínculo mudar;</li>
+<li>testar se os controles não impedem operações legítimas essenciais.</li>
+</ol>
+<p class="c ex"><strong>Exemplo:</strong> um administrador de banco de dados de homologação não deve receber automaticamente acesso administrativo à produção. Se precisar atuar em produção, deve solicitar autorização específica e temporária.</p>
+<p class="c at"><strong>Ponto de atenção:</strong> o menor privilégio não significa conceder tão pouco acesso que a atividade legítima se torne impossível. O objetivo é encontrar o conjunto mínimo suficiente, documentado e revisável.</p>
+<h3 id="privilégio-mínimo-e-privilégio-temporário-são-complementares">4.9 Privilégio mínimo e privilégio temporário são complementares</h3>
+<p>Uma permissão pode ser mínima, mas permanente; ou temporária, mas excessivamente ampla. A combinação mais segura é conceder o escopo mínimo pelo menor período razoável.</p>
+<p class="c ex"><strong>Exemplo:</strong> conceder por 20 minutos permissão de administrador global é temporário, mas pode continuar sendo excessivo. Conceder por 20 minutos apenas a permissão para reiniciar um serviço é mais alinhado a JIT e JEA.</p>
+
+<h2 id="sessões-privilegiadas-controle-e-monitoramento">5. 6.11 — Sessões privilegiadas: controle e monitoramento</h2>
+<h3 id="o-que-é-uma-sessão-privilegiada">5.1 O que é uma sessão privilegiada?</h3>
+<p>Uma <strong>sessão privilegiada</strong> é uma conexão ou período de interação em que uma identidade utiliza permissões elevadas para acessar um sistema, recurso ou dado.</p>
+<p>Pode ocorrer por:</p>
+<ul>
+<li>SSH em servidores Unix/Linux;</li>
+<li>RDP em servidores Windows;</li>
+<li>console de administração de nuvem;</li>
+<li>ferramentas de banco de dados;</li>
+<li>interfaces web administrativas;</li>
+<li>ferramentas de gerenciamento de rede;</li>
+<li>APIs e automações que executam operações privilegiadas.</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> um administrador conecta-se por SSH a um servidor de produção com uma conta autorizada a instalar pacotes e alterar configurações. Essa conexão é uma sessão privilegiada.</p>
+<p class="c di"><strong>Distinção:</strong> a conta privilegiada é a identidade ou credencial com permissões elevadas; a sessão privilegiada é o uso efetivo dessas permissões em uma conexão ou interação. Uma conta pode existir sem estar em uso; uma sessão é um evento/estado de utilização.</p>
+<h3 id="controle-de-sessões-privilegiadas">5.2 Controle de sessões privilegiadas</h3>
+<p><strong>Controle de sessões privilegiadas</strong> é o conjunto de mecanismos que restringe e governa o estabelecimento, a duração, o escopo e as ações realizadas durante uma sessão privilegiada.</p>
+<p>Controles típicos:</p>
+<ul>
+<li>exigir solicitação e aprovação;</li>
+<li>exigir MFA;</li>
+<li>intermediar conexões por gateway ou proxy PAM;</li>
+<li>limitar recursos e comandos;</li>
+<li>definir horário e duração;</li>
+<li>impedir conexões diretas que contornem o PAM;</li>
+<li>bloquear transferência de arquivos ou clipboard quando necessário;</li>
+<li>encerrar sessões inativas ou fora da janela autorizada;</li>
+<li>aplicar restrições por origem, dispositivo e contexto;</li>
+<li>exigir justificativa e vincular a sessão a um chamado de mudança.</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> para acessar um servidor de produção, o administrador deve abrir uma solicitação vinculada a uma mudança aprovada. A conexão passa pelo gateway PAM, que permite acesso apenas ao servidor indicado e encerra a sessão ao fim da janela.</p>
+<h3 id="monitoramento-de-sessões-privilegiadas">5.3 Monitoramento de sessões privilegiadas</h3>
+<p><strong>Monitoramento de sessões privilegiadas</strong> consiste em observar e analisar atividades realizadas durante sessões de alto privilégio, com o objetivo de detectar comportamentos indevidos, apoiar resposta a incidentes e produzir evidências de auditoria.</p>
+<p>Pode incluir:</p>
+<ul>
+<li>registro de início, término e duração;</li>
+<li>identidade humana e conta técnica utilizadas;</li>
+<li>origem, destino e dispositivo;</li>
+<li>comandos executados;</li>
+<li>operações em aplicações e bancos de dados;</li>
+<li>gravação de tela ou sessão, quando apropriado;</li>
+<li>alertas de comportamento anômalo;</li>
+<li>correlação com logs de sistemas, SIEM e chamados de mudança.</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> durante uma sessão de manutenção, o sistema detecta tentativa de desativar o agente de segurança e gera alerta para a equipe de SOC. Dependendo da política, a sessão pode ser bloqueada ou encerrada.</p>
+<h3 id="controle-x-monitoramento-x-gravação">5.4 Controle x monitoramento x gravação</h3>
+<div class="tw"><table style="width:97%;">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Termo</th>
+<th style="text-align: left;">Pergunta respondida</th>
+<th style="text-align: left;">Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Controle</strong></td>
+<td style="text-align: left;">O que pode ser feito e em quais condições?</td>
+<td style="text-align: left;">Permitir acesso somente ao servidor autorizado</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Monitoramento</strong></td>
+<td style="text-align: left;">O que está acontecendo ou aconteceu?</td>
+<td style="text-align: left;">Detectar comando incomum durante a sessão</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Gravação</strong></td>
+<td style="text-align: left;">Que evidência detalhada da sessão foi preservada?</td>
+<td style="text-align: left;">Registrar vídeo da sessão RDP e comandos</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Auditoria</strong></td>
+<td style="text-align: left;">O controle foi seguido e é possível demonstrá-lo?</td>
+<td style="text-align: left;">Verificar se acessos tiveram aprovação e encerramento correto</td>
+</tr>
+</tbody>
+</table></div>
+<p class="c peg"><strong>Pegadinha:</strong> <mark>gravar uma sessão não significa controlá-la</mark>. Uma organização pode registrar tudo e ainda permitir que o usuário execute ações perigosas. Da mesma forma, controlar o acesso sem registrar adequadamente pode dificultar investigação e responsabilização.</p>
+<figure><figcaption>Diagrama: a sessão no tempo</figcaption><div class="row"><div class="n "><b>Antes e durante: controle</b><span>Permite ou limita</span></div><div class="n ok"><b>Durante: monitoramento</b><span>Detecta e alerta</span></div><div class="n "><b>Durante: gravação</b><span>Preserva evidência</span></div><div class="n "><b>Depois: revisão e auditoria</b><span>Demonstra o cumprimento</span></div></div></figure><h3 id="gravação-de-sessões-utilidade-e-limites">5.5 Gravação de sessões: utilidade e limites</h3>
+<p>A gravação pode preservar evidências visuais, comandos, eventos e contexto de uma sessão. É útil para:</p>
+<ul>
+<li>investigar incidentes;</li>
+<li>reconstruir ações;</li>
+<li>verificar conformidade com procedimentos;</li>
+<li>apoiar auditorias;</li>
+<li>identificar uso indevido ou erro operacional.</li>
+</ul>
+<p>Entretanto, exige cuidados:</p>
+<ul>
+<li>proteger gravações contra acesso e alteração;</li>
+<li>restringir quem pode consultar os registros;</li>
+<li>definir prazo de retenção conforme necessidade e normas aplicáveis;</li>
+<li>proteger dados sensíveis que apareçam na tela;</li>
+<li>registrar falhas de gravação;</li>
+<li>considerar requisitos legais, privacidade e transparência;</li>
+<li>sincronizar relógios para correlação de eventos.</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> a gravação de uma sessão pode conter dados pessoais exibidos em uma tela administrativa. O acesso à gravação também deve ser controlado, e sua retenção deve ser justificada.</p>
+<p class="c at"><strong>Atenção:</strong> monitoramento não autoriza coleta ilimitada ou indiscriminada. A organização deve observar finalidade, necessidade, proporcionalidade, segurança e legislação aplicável, inclusive a LGPD quando houver tratamento de dados pessoais.</p>
+<h3 id="monitoramento-em-tempo-real-e-revisão-posterior">5.6 Monitoramento em tempo real e revisão posterior</h3>
+<ul>
+<li><strong>Monitoramento em tempo real:</strong> acompanha a sessão enquanto ocorre e pode gerar alertas ou bloquear ações.</li>
+<li><strong>Revisão posterior:</strong> analisa logs e gravações após a atividade, por amostragem, investigação ou auditoria.</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> um comando de exclusão em massa pode gerar alerta imediato; posteriormente, a equipe revisa a gravação e os logs para confirmar o contexto e a autorização.</p>
+<p class="c peg"><strong>Pegadinha:</strong> uma gravação armazenada para análise futura não é, por si só, monitoramento em tempo real. São capacidades diferentes e complementares.</p>
+<h3 id="gateway-proxy-e-acesso-direto">5.7 Gateway, proxy e acesso direto</h3>
+<p>Um <strong>gateway ou proxy PAM</strong> pode intermediar a conexão entre o usuário e o recurso de destino. Essa intermediação permite aplicar políticas, ocultar credenciais, registrar atividades e limitar sessões.</p>
+<p class="c ex"><strong>Exemplo:</strong> o administrador conecta-se ao gateway PAM; o gateway estabelece a conexão SSH com o servidor usando a credencial protegida.</p>
+<p class="c at"><strong>Ponto de atenção:</strong> se o servidor também aceitar conexão administrativa direta, o usuário pode contornar controles do PAM. <mark>A arquitetura deve restringir caminhos alternativos</mark>, inclusive por VPN, rede interna, contas locais ou consoles de nuvem.</p>
+<h3 id="sessões-órfãs-simultâneas-e-persistentes">5.8 Sessões órfãs, simultâneas e persistentes</h3>
+<ul>
+<li><strong>Sessão órfã:</strong> permanece ativa sem supervisão ou sem vínculo claro com um usuário responsável, por exemplo após queda de conexão.</li>
+<li><strong>Sessões simultâneas:</strong> múltiplas sessões privilegiadas ocorrem ao mesmo tempo; podem ser legítimas, mas precisam de rastreabilidade.</li>
+<li><strong>Sessão persistente:</strong> permanece aberta por tempo excessivo ou mantém credenciais/tokens válidos além da necessidade.</li>
+</ul>
+<p class="c ex"><strong>Exemplo:</strong> um administrador perde a conexão VPN, mas a sessão SSH continua ativa no servidor. A política deve definir se a sessão será encerrada automaticamente após determinado período.</p>
+<p class="c at"><strong>Atenção:</strong> encerrar a interface do usuário não garante que processos iniciados na sessão tenham sido interrompidos. O controle deve considerar processos em execução, tokens, túneis e sessões derivadas.</p>
+<h3 id="atribuição-individual-e-contas-compartilhadas">5.9 Atribuição individual e contas compartilhadas</h3>
+<p>Para que uma sessão seja atribuível a uma pessoa, deve existir vínculo confiável entre a identidade individual autenticada e a conta privilegiada usada no destino.</p>
+<p class="c ex"><strong>Exemplo:</strong> três administradores utilizam uma conta técnica <code>admin</code>. O PAM autentica cada pessoa individualmente, autoriza a sessão e registra quem solicitou e iniciou cada conexão, mesmo que a conta de destino seja compartilhada.</p>
+<p>Isso melhora a rastreabilidade, mas não elimina todos os problemas das contas compartilhadas. Sempre que possível, prefira contas individuais ou elevação de privilégio vinculada à identidade individual.</p>
+
+<h2 id="integração-dos-controles-como-as-peças-trabalham-juntas">6. Integração dos controles: como as peças trabalham juntas</h2>
+<p>PAM, cofre, MFA, menor privilégio e controle de sessões não são controles isolados. Formam camadas complementares.</p>
+<h3 id="fluxo-ilustrativo-de-acesso-privilegiado">6.1 Fluxo ilustrativo de acesso privilegiado</h3>
+<ol type="1">
+<li>O administrador autentica-se no provedor corporativo de identidade.</li>
+<li>O sistema exige MFA, preferencialmente resistente a phishing para operações críticas.</li>
+<li>O administrador solicita acesso a um recurso e informa justificativa.</li>
+<li>A política verifica função, contexto, dispositivo, risco e necessidade.</li>
+<li>O aprovador autoriza, quando exigido.</li>
+<li>O PAM concede privilégio temporário e limitado ao recurso/tarefa.</li>
+<li>O cofre protege a credencial; o PAM pode injetá-la sem revelá-la.</li>
+<li>A sessão é intermediada e monitorada.</li>
+<li>Eventos e gravações são encaminhados a repositório protegido e, quando aplicável, ao SIEM.</li>
+<li>Ao final, a sessão é encerrada e o privilégio é revogado.</li>
+<li>A credencial pode ser rotacionada conforme a política.</li>
+<li>Os registros são revisados e preservados pelo período definido.</li>
+</ol>
+<figure><figcaption>Diagrama: as condições de um acesso privilegiado</figcaption><div class="n "><b>Solicitação ao PAM</b><span>recurso e justificativa</span></div><div class="a">↓</div><div class="g"><div class="n q"><b>Identidade confirmada com MFA?</b><span>se sim, segue abaixo</span></div><div class="no"><i>não</i> acesso negado</div></div><div class="a">↓</div><div class="g"><div class="n q"><b>Política atendida? (função E contexto E dispositivo E risco E necessidade)</b><span>se sim, segue abaixo</span></div><div class="no"><i>não</i> acesso negado</div></div><div class="a">↓</div><div class="g"><div class="n q"><b>Exige aprovação? Se exige, foi aprovado?</b><span>se sim, segue abaixo</span></div><div class="no"><i>não</i> aguarda ou recusa (sem exigência, segue)</div></div><div class="a">↓</div><div class="n ok"><b>Concessão JIT + JEA</b><span>só a tarefa, só pelo prazo</span></div><div class="a">↓</div><div class="n "><b>Sessão intermediada</b><span>cofre injeta a credencial; monitoramento e gravação</span></div><div class="a">↓</div><div class="g"><div class="n q"><b>Sessão dentro do escopo e da janela?</b><span>se sim, segue abaixo</span></div><div class="no"><i>não</i> alerta; bloqueia ou encerra, conforme a política</div></div><div class="a">↓</div><div class="n ok"><b>Encerra, revoga, rotaciona e revisa</b><span>rotação conforme a política</span></div></figure><h3 id="exemplo-integrado">6.2 Exemplo integrado</h3>
+<p>Uma equipe precisa corrigir uma configuração em um banco de dados de produção.</p>
+<ul>
+<li><strong>MFA:</strong> confirma a identidade do administrador.</li>
+<li><strong>PAM:</strong> recebe e governa a solicitação de acesso privilegiado.</li>
+<li><strong>Aprovação:</strong> valida a necessidade e a janela de manutenção.</li>
+<li><strong>Menor privilégio/JEA:</strong> permite apenas as operações necessárias.</li>
+<li><strong>JIT:</strong> libera o privilégio pelo tempo autorizado.</li>
+<li><strong>Cofre:</strong> protege a credencial e pode injetá-la na conexão.</li>
+<li><strong>Controle de sessão:</strong> limita o acesso ao banco e impede caminhos não autorizados.</li>
+<li><strong>Monitoramento:</strong> registra comandos e identifica desvios.</li>
+<li><strong>Auditoria:</strong> permite verificar quem acessou, com qual autorização e o que executou.</li>
+<li><strong>Revogação/rotação:</strong> encerra o acesso e trata a credencial ao fim da atividade.</li>
+</ul>
+<p class="c ic"><strong>Conclusão do exemplo:</strong> <mark>nenhum desses controles, isoladamente</mark>, oferece a mesma proteção que sua combinação. MFA não limita permissões; cofre não impede necessariamente abuso durante uma sessão; gravação não bloqueia ações; menor privilégio não protege uma senha exposta.</p>
+
+<figure><figcaption>Diagrama: a lacuna de um controle é coberta por outro</figcaption><div class="tw"><table><thead><tr><th>Controle sozinho</th><th>Lacuna</th><th>Complemento</th></tr></thead><tbody><tr><td>MFA</td><td>não limita permissões</td><td>menor privilégio</td></tr><tr><td>Cofre</td><td>não impede abuso na sessão</td><td>controle de sessão</td></tr><tr><td>Gravação</td><td>não bloqueia ações</td><td>controle + alerta</td></tr><tr><td>Menor privilégio</td><td>não protege senha exposta</td><td>cofre + rotação</td></tr></tbody></table></div></figure><h2 id="pontos-de-atenção-e-pegadinhas-de-prova">7. Pontos de atenção e pegadinhas de prova</h2>
+<ol type="1">
+<li><strong>PAM não é sinônimo de cofre de senhas.</strong> O cofre é uma capacidade que pode integrar uma solução PAM mais ampla.</li>
+<li><strong>IAM é mais amplo que PAM.</strong> IAM gerencia identidades e acessos em geral; PAM foca acessos privilegiados.</li>
+<li><strong>MFA exige fatores de categorias distintas.</strong> Duas senhas ou senha e pergunta secreta não constituem, em regra, MFA.</li>
+<li><strong>Autenticação não é autorização.</strong> MFA confirma fatores de identidade; autorização define permissões.</li>
+<li><strong>Menor privilégio não significa apenas acesso temporário.</strong> É necessário limitar também o escopo das permissões.</li>
+<li><strong>JIT e JEA são diferentes.</strong> JIT limita quando o privilégio é concedido; JEA limita o que pode ser feito.</li>
+<li><strong>Senha é apenas um tipo de credencial.</strong> Tokens, chaves e certificados também podem ser credenciais ou segredos.</li>
+<li><strong>Rotação não é revogação.</strong> Rotação substitui uma credencial; revogação invalida o acesso ou a credencial.</li>
+<li><strong>Armazenar uma senha em cofre não elimina o risco de abuso.</strong> O uso da credencial e a sessão precisam de controles.</li>
+<li><strong>Gravação não é bloqueio.</strong> Registrar uma sessão não impede, por si só, ações indevidas.</li>
+<li><strong>Monitoramento em tempo real não é o mesmo que revisão posterior.</strong></li>
+<li><strong>Contas técnicas também podem ser privilegiadas.</strong> Contas de serviço e identidades de aplicações devem ser inventariadas e protegidas.</li>
+<li><strong>Contas compartilhadas prejudicam a responsabilização.</strong> Quando inevitáveis, exigem controles compensatórios e vínculo individual de cada sessão.</li>
+<li><strong>Acesso direto pode contornar o PAM.</strong> É necessário controlar caminhos alternativos.</li>
+<li><strong>Contas de emergência não são contas de uso cotidiano.</strong> Devem ter uso excepcional, alerta e revisão.</li>
+<li><strong>MFA não impede todos os ataques.</strong> Sequestro de sessão, comprometimento do endpoint, engenharia social e abuso de permissões continuam sendo riscos.</li>
+<li><strong>Mais fatores não significam automaticamente maior resistência a phishing.</strong> A natureza do método importa.</li>
+<li><strong>O menor privilégio aplica-se também a máquinas e aplicações</strong>, não apenas a usuários humanos.</li>
+<li><strong>Monitoramento deve ser proporcional e protegido.</strong> Logs e gravações também são ativos sensíveis.</li>
+<li><strong>PAM não substitui gestão de vulnerabilidades, hardening, segmentação, resposta a incidentes ou governança de identidade.</strong> É um componente da arquitetura de segurança.</li>
+</ol>
+
+<h2 id="quadro-comparativo-de-revisão-rápida">8. Quadro comparativo de revisão rápida</h2>
+<div class="tw"><table style="width:97%;">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Conceito</th>
+<th style="text-align: left;">Definição curta</th>
+<th style="text-align: left;">Palavra-chave para memorizar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">PAM</td>
+<td style="text-align: left;">Gestão integrada de acessos privilegiados</td>
+<td style="text-align: left;">Ciclo de vida e controle</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cofre de senhas</td>
+<td style="text-align: left;">Armazenamento protegido e acesso controlado a senhas</td>
+<td style="text-align: left;">Armazenar</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gestão de credenciais privilegiadas</td>
+<td style="text-align: left;">Inventariar, proteger, usar, rotacionar e revogar credenciais de alto privilégio</td>
+<td style="text-align: left;">Credencial</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MFA</td>
+<td style="text-align: left;">Dois ou mais fatores de categorias distintas</td>
+<td style="text-align: left;">Fatores diferentes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Menor privilégio</td>
+<td style="text-align: left;">Permissões mínimas necessárias</td>
+<td style="text-align: left;">Mínimo necessário</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">JIT</td>
+<td style="text-align: left;">Privilégio disponibilizado sob demanda e por tempo limitado</td>
+<td style="text-align: left;">Quando</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">JEA</td>
+<td style="text-align: left;">Privilégio limitado às ações necessárias</td>
+<td style="text-align: left;">O quê</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Controle de sessão</td>
+<td style="text-align: left;">Restringir condições e ações da sessão</td>
+<td style="text-align: left;">Permitir/limitar</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Monitoramento de sessão</td>
+<td style="text-align: left;">Observar e analisar atividade</td>
+<td style="text-align: left;">Detectar</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gravação de sessão</td>
+<td style="text-align: left;">Preservar evidência detalhada da interação</td>
+<td style="text-align: left;">Registrar</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rotação</td>
+<td style="text-align: left;">Substituir uma credencial</td>
+<td style="text-align: left;">Trocar</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Revogação</td>
+<td style="text-align: left;">Invalidar credencial ou retirar acesso</td>
+<td style="text-align: left;">Invalidar/retirar</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="referências-técnicas-e-teóricas">9. Referências técnicas e teóricas</h2>
+<p>As referências abaixo são fontes reconhecidas para fundamentar os conceitos. Nem todas definem “PAM” como uma única tecnologia; em geral, tratam de controle de acesso, autenticação, gestão de identidades, auditoria e proteção de credenciais, que formam a base técnica do PAM.</p>
+<h3 id="nist-controles-de-segurança-e-identidade">9.1 NIST — controles de segurança e identidade</h3>
+<ul>
+<li><strong>NIST SP 800-53 Rev. 5 — Security and Privacy Controls for Information Systems and Organizations.</strong> Referência central para controles de acesso, gestão de contas, aplicação do menor privilégio, autenticação, auditoria e monitoramento. Especialmente relevantes:
+<ul>
+<li><strong>AC-2 — Account Management:</strong> gestão de contas;</li>
+<li><strong>AC-3 — Access Enforcement:</strong> aplicação de regras de acesso;</li>
+<li><strong>AC-5 — Separation of Duties:</strong> separação de funções;</li>
+<li><strong>AC-6 — Least Privilege:</strong> menor privilégio;</li>
+<li><strong>AC-17 — Remote Access:</strong> acesso remoto;</li>
+<li><strong>IA-2 — Identification and Authentication (Organizational Users):</strong> identificação e autenticação;</li>
+<li><strong>IA-5 — Authenticator Management:</strong> gestão de autenticadores;</li>
+<li><strong>AU-2/AU-6/AU-12:</strong> eventos, revisão/análise e geração de registros de auditoria.</li>
+</ul></li>
+<li><strong>NIST SP 800-63B — Digital Identity Guidelines: Authentication and Authenticator Management.</strong> Referência para fatores de autenticação, autenticadores, resistência a ataques e requisitos de autenticação.</li>
+<li><strong>NIST SP 800-207 — Zero Trust Architecture.</strong> Fundamenta a ideia de acesso explícito, dinâmico e baseado em contexto, sem confiança implícita apenas por localização na rede.</li>
+<li><strong>NIST SP 800-57 Part 1 Rev. 5 — Recommendation for Key Management.</strong> Referência para ciclo de vida e proteção de chaves criptográficas, relevante quando cofres e PAM protegem chaves e segredos.</li>
+</ul>
+<h3 id="cisa-práticas-de-segurança">9.2 CISA — práticas de segurança</h3>
+<ul>
+<li><strong>CISA, Implementing Phishing-Resistant MFA.</strong> Orientações sobre adoção de MFA resistente a phishing e limitações de métodos baseados em códigos ou notificações.</li>
+<li><strong>CISA, Cross-Sector Cybersecurity Performance Goals (CPGs).</strong> Conjunto de práticas prioritárias que inclui autenticação forte, gestão de contas e controles de acesso.</li>
+</ul>
+<h3 id="cis-controls">9.3 CIS Controls</h3>
+<ul>
+<li><strong>CIS Critical Security Controls v8/v8.1</strong>, especialmente:
+<ul>
+<li><strong>Control 5 — Account Management:</strong> gestão de contas;</li>
+<li><strong>Control 6 — Access Control Management:</strong> gestão de controle de acesso;</li>
+<li><strong>Control 8 — Audit Log Management:</strong> gestão de logs de auditoria.</li>
+</ul>
+São referências práticas para inventário, controle, revisão de contas e registros.</li>
+</ul>
+<h3 id="isoiec">9.4 ISO/IEC</h3>
+<ul>
+<li><strong>ISO/IEC 27001:2022:</strong> requisitos para o sistema de gestão de segurança da informação.</li>
+<li><strong>ISO/IEC 27002:2022:</strong> orientação de controles, incluindo gestão de identidade, direitos de acesso, autenticação segura, acesso privilegiado e registro/monitoramento.</li>
+<li><strong>ISO/IEC 27005:</strong> orientação para gestão de riscos de segurança da informação.</li>
+</ul>
+<p>As normas ISO são protegidas por direitos autorais; para aplicação formal, consulte a edição licenciada e os textos oficiais.</p>
+<h3 id="documentação-técnica-de-protocolos-e-padrões">9.5 Documentação técnica de protocolos e padrões</h3>
+<ul>
+<li><strong>FIDO Alliance — FIDO2 e WebAuthn:</strong> fundamentos de autenticação baseada em chave pública e resistência a phishing.</li>
+<li><strong>IETF RFC 6238 — TOTP: Time-Based One-Time Password Algorithm:</strong> especificação de senhas de uso único baseadas em tempo.</li>
+<li><strong>IETF RFC 4226 — HOTP: An HMAC-Based One-Time Password Algorithm:</strong> especificação de senhas de uso único baseadas em HMAC e contador.</li>
+</ul>
+<h3 id="como-usar-as-referências">9.6 Como usar as referências</h3>
+<ul>
+<li>Para <strong>PAM, contas e menor privilégio</strong>, comece por NIST SP 800-53, especialmente AC-2, AC-3, AC-5 e AC-6.</li>
+<li>Para <strong>MFA e autenticadores</strong>, use NIST SP 800-63B e as orientações da CISA sobre MFA resistente a phishing.</li>
+<li>Para <strong>sessões, logs e auditoria</strong>, consulte NIST SP 800-53, especialmente AC-17 e a família AU.</li>
+<li>Para <strong>cofres, segredos e chaves</strong>, combine controles de acesso e auditoria do NIST SP 800-53 com NIST SP 800-57 e orientações de gestão de segredos do fabricante/tecnologia adotada.</li>
+<li>Para <strong>governança e sistema de gestão</strong>, consulte ISO/IEC 27001 e
+<ol start="27002" type="1">
+<li></li>
+</ol></li>
+</ul>
+<blockquote>
+<p class="c at"><strong>Nota de rigor:</strong> requisitos específicos de implementação — por exemplo, frequência obrigatória de rotação, prazo de retenção de gravações ou método de MFA exigido — dependem do contexto, do risco, da política organizacional e de normas aplicáveis. Não devem ser tratados como universais sem uma fonte normativa específica.</p>
+</blockquote>
+
+<h2 id="síntese-final">10. Síntese final</h2>
+<p>A gestão de acessos privilegiados busca impedir que permissões de alto impacto sejam concedidas, armazenadas ou utilizadas sem controle. O PAM organiza esse controle; o cofre protege credenciais; a gestão de credenciais assegura inventário, rotação e revogação; a MFA reforça a autenticação; o menor privilégio limita as capacidades concedidas; e o controle e monitoramento de sessões acompanham o uso efetivo dos privilégios.</p>
+<p>Uma arquitetura madura combina esses mecanismos com governança, segregação de funções, auditoria, gestão de riscos e resposta a incidentes. O objetivo não é apenas impedir que alguém descubra uma senha administrativa, mas reduzir a probabilidade e o impacto de qualquer uso indevido de privilégios.</p>
+</main></div><script>
+const $=s=>[...document.querySelectorAll(s)];
+$('button[data-c]').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',document.body.classList.toggle(b.dataset.c)));
+const L=$('nav a'),H=$('main h2[id],main h3[id]');
+function scr(){const d=document.documentElement;document.getElementById('bar').style.width=100*d.scrollTop/(d.scrollHeight-d.clientHeight)+'%';let c;H.forEach(h=>{if(h.getBoundingClientRect().top<120)c=h.id});L.forEach(a=>a.classList.toggle('on',decodeURIComponent(a.hash.slice(1))===c))}
+addEventListener('scroll',scr,{passive:true});scr();
+$('input[data-f]').forEach(i=>i.onchange=()=>{const s=$('input[data-f]:checked'),n=new Set(s.map(x=>x.dataset.f)).size;document.getElementById('mr').textContent=!s.length?'Nada marcado.':n>1?'É MFA: '+n+' categorias distintas.':'Não é MFA: só uma categoria ('+[...s][0].dataset.f+'), mesmo com '+s.length+' item(ns).'});
+</script></body></html>

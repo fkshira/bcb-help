@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de segurança de aplicações</title>
+<meta name="claude:search" content="Guia de estudo em português sobre desenvolvimento seguro, DevSecOps, SAST, vulnerabilidades, SonarQube, GitHub Enterprise, CodeQL e IA. Tem diagramas, simuladores de decisão, pegadinhas de prova, quiz de verdadeiro ou falso, glossário com busca e marcação de progresso.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Plano: caderno de prova com marca-texto. Sumário fixo + coluna de leitura. */
+:root{--paper:#f3f5f9;--surface:#fff;--soft:#eaeef6;--ink:#152039;--muted:#53607a;--line:#d5dbe7;--accent:#1d58b8;--accent-soft:#e3edfd;--mark:#ffe567;--trap:#b81e58;--trap-soft:#fde7ef;--ok:#17704a;--ok-soft:#e0f4ea;--warn:#8a5300;--warn-soft:#fdf0d8;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0e1421;--surface:#161e2e;--soft:#1f293d;--ink:#e7ecf6;--muted:#a2aec5;--line:#2d3952;--accent:#83b1ff;--accent-soft:#1c2d4d;--mark:#6b5800;--trap:#ff82ac;--trap-soft:#3b1a29;--ok:#66d3a2;--ok-soft:#143326;--warn:#f1b65f;--warn-soft:#392a10;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0e1421;--surface:#161e2e;--soft:#1f293d;--ink:#e7ecf6;--muted:#a2aec5;--line:#2d3952;--accent:#83b1ff;--accent-soft:#1c2d4d;--mark:#6b5800;--trap:#ff82ac;--trap-soft:#3b1a29;--ok:#66d3a2;--ok-soft:#143326;--warn:#f1b65f;--warn-soft:#392a10;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);overflow-wrap:break-word}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;text-wrap:balance}p{margin:.6em 0}mark{background:linear-gradient(transparent 52%,var(--mark) 52%);color:inherit;font-weight:500;padding:0 .1em}a{color:var(--accent)}code{font-family:var(--mono);font-size:.87em;background:var(--soft);padding:.05em .3em;border-radius:4px}button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 16px;max-width:1180px;margin:auto}
+.brand{font:800 15px var(--display);margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.prog{height:4px;background:var(--soft)}.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;scrollbar-width:thin}
+.chips a{flex:none;text-decoration:none;color:var(--ink);font-size:13px;border:1px solid var(--line);border-radius:99px;padding:3px 11px}
+.chips a.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.chips a.done::after{content:" ✓";color:var(--ok);font-weight:700}.chips a.on.done::after{color:var(--surface)}
+.wrap{max-width:1180px;margin:auto;padding:0 16px 80px}
+.side{display:none}
+main{min-width:0;max-width:820px;margin:auto}
+@media(min-width:1000px){.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px}.chips{display:none}html{scroll-padding-top:70px}.side{display:block;position:sticky;top:66px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;padding-top:24px}.side a{display:block;text-decoration:none;color:var(--muted);font-size:14px;padding:6px 10px;border-left:3px solid var(--line)}.side a.on{color:var(--ink);border-color:var(--accent);background:var(--accent-soft);font-weight:700}.side a.done::after{content:" ✓";color:var(--ok)}main{margin:0}}
+</style>
+<header class="top">
+<div class="bar"><span class="brand">AppSec · guia de estudo</span><button class="tbtn" id="reviewBtn" aria-pressed="false">Só o essencial</button></div>
+<div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+<nav class="chips" id="chips" aria-label="Seções"></nav>
+</header>
+<div class="wrap">
+<nav class="side" id="side" aria-label="Sumário"></nav>
+<main>
+<style>
+.hero{padding:30px 0 6px}.hero h1{font-size:clamp(27px,6vw,44px);font-weight:800;margin:0 0 10px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;font-size:13px}.legend span{border-radius:6px;padding:3px 10px;border:1px solid var(--line);background:var(--surface)}
+section{padding-top:38px}section>h2{font-size:clamp(23px,4.5vw,30px);margin:0 0 6px;padding-bottom:8px;border-bottom:3px solid var(--ink)}
+section h3{font-size:20px;margin:30px 0 8px}section h4{font-size:16px;margin:20px 0 6px}
+ul,ol{padding-left:22px}li{margin:3px 0}
+.box{border-radius:10px;padding:10px 14px;margin:12px 0;border-left:4px solid}
+.box>b:first-child{display:block;font-size:12px;letter-spacing:.04em;margin-bottom:2px}
+.ex{background:var(--accent-soft);border-color:var(--accent)}.ex>b:first-child{color:var(--accent)}
+.nc{background:var(--warn-soft);border-color:var(--warn)}.nc>b:first-child{color:var(--warn)}
+.trap{background:var(--trap-soft);border-color:var(--trap)}.trap>b:first-child{color:var(--trap)}
+.key{background:var(--surface);border:2px solid var(--ink);border-radius:10px;padding:12px 16px;margin:14px 0}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:12px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.card h4{margin:0 0 4px}.card p{margin:.4em 0;font-size:14.5px}
+.tag{display:inline-block;font:600 11px var(--mono);border-radius:5px;padding:1px 7px;background:var(--soft);color:var(--muted);vertical-align:middle}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.no{background:var(--trap-soft);color:var(--trap)}.tag.mid{background:var(--warn-soft);color:var(--warn)}
+.tw{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;background:var(--surface);font-size:14.5px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--soft);font-family:var(--display)}
+@media(max-width:640px){table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}table.stack thead{display:none}table.stack{background:none}table.stack tr{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}table.stack td{border:0;border-top:1px solid var(--line);padding:7px 12px}table.stack td:first-child{border:0;background:var(--soft);font-weight:700}table.stack td+td::before{content:attr(data-th);display:block;font:600 11px var(--mono);color:var(--muted)}}
+body.review .ex,body.review .extra{display:none}
+.done-btn{margin-top:18px;border:2px dashed var(--line);background:none;border-radius:10px;padding:9px 16px;cursor:pointer;width:100%}.done-btn[aria-pressed="true"]{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+/* fluxos */
+.flow{display:flex;flex-direction:column;align-items:stretch;margin:14px 0;padding:0;list-style:none}
+.flow>*{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:0;min-width:0}
+.flow>*+*{margin-top:26px;position:relative}.flow>*+*::before{content:"↓";position:absolute;left:0;right:0;top:-26px;text-align:center;color:var(--accent);font-weight:700;line-height:24px}
+.flow b{font-family:var(--display)}.flow small{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+@media(min-width:760px){.flow.h{flex-direction:row}.flow.h>*{flex:1;font-size:14px}.flow.h>*+*{margin:0 0 0 24px}.flow.h>*+*::before{content:"→";left:-24px;right:auto;width:24px;top:50%;transform:translateY(-50%)}}
+</style>
+
+<div class="hero">
+<h1>Segurança de aplicações, desenvolvimento seguro e IA</h1>
+<p>Segurança <mark>não é uma etapa isolada</mark> nem atividade só da equipe de segurança. É um conjunto contínuo de práticas técnicas e organizacionais, <mark>da concepção até a operação e a manutenção</mark>.</p>
+<p>O material integra: desenvolvimento seguro, DevSecOps, SAST, identificação/análise/correção de vulnerabilidades, ferramentas e integração dos controles ao ciclo de vida.</p>
+<div class="legend"><span><mark>Marca-texto</mark>: ideia-chave</span><span style="background:var(--accent-soft)">Exemplo</span><span style="background:var(--warn-soft)">Não confunda</span><span style="background:var(--trap-soft)">Pegadinha de prova</span><span><span class="tag">+ apoio</span> acréscimo ao seu material</span></div>
+<div class="box nc"><b>SOBRE IA NO EDITAL</b>O título do item 3 menciona IA, mas os subitens não trazem um tópico autônomo. Aqui ela aparece ligada a <mark>desenvolvimento e análise de código</mark>, sem presumir segurança de modelos, ataques adversariais ou governança de IA em profundidade.</div>
+</div>
+
+<section id="s1" data-t="1. Modelo mental">
+<h2>1. Modelo mental</h2>
+<p>Cinco perguntas organizam todo o assunto. Elas <b>não</b> correspondem a ferramentas exclusivas: uma ferramenta apoia várias, mas <mark>não substitui o processo completo</mark>.</p>
+<ol class="flow">
+<li><b>1. Como evitar que vulnerabilidades surjam?</b><small>Desenvolvimento seguro: requisitos, arquitetura, padrões de codificação, revisão</small></li>
+<li><b>2. Como detectar antes da entrega?</b><small>SAST, análise de dependências, testes dinâmicos, revisão manual</small></li>
+<li><b>3. Qual é o risco de um achado?</b><small>Validação, contexto, impacto, explorabilidade, exposição, priorização</small></li>
+<li><b>4. Como corrigir e comprovar?</b><small>Mudança de código/configuração, testes, reteste, prevenção de regressão</small></li>
+<li><b>5. Como tornar repetível?</b><small>Controles no SDLC e automação DevSecOps</small></li>
+</ol>
+
+<h3>1.1 Como os conceitos se ligam</h3>
+<style>
+.rel{display:grid;gap:6px;text-align:center;margin:14px 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.node{border:2px solid var(--ink);border-radius:10px;padding:8px 10px;margin:auto;width:min(100%,340px)}.node small{display:block;color:var(--muted);font-size:13px}
+.node.bad{border-color:var(--trap);background:var(--trap-soft)}.node.good{border-color:var(--ok);background:var(--ok-soft)}.node.mid{border-color:var(--warn);background:var(--warn-soft)}
+.edge{font:600 12px var(--mono);color:var(--muted)}
+</style>
+<div class="rel" role="img" aria-label="A ameaça explora a vulnerabilidade de um ativo, gerando risco; o controle modifica o risco">
+<div class="node bad"><b>Ameaça</b><small>Atacante que tenta explorar uma API exposta</small></div>
+<div class="edge">↓ explora (a ação é a <u>exploração</u>)</div>
+<div class="node mid"><b>Vulnerabilidade</b><small>SQL montado por concatenação da entrada</small></div>
+<div class="edge">↓ presente em</div>
+<div class="node"><b>Ativo</b><small>Banco de dados de clientes</small></div>
+<div class="edge">↓ disso resulta</div>
+<div class="node bad"><b>Risco</b><small>possibilidade × consequências para os objetivos</small></div>
+<div class="edge">↑ modificado por</div>
+<div class="node good"><b>Controle</b><small>Previne · detecta · corrige · compensa</small></div>
+</div>
+
+<div class="cards">
+<div class="card"><h4>Ativo</h4><p><mark>Recurso com valor</mark> para a organização, que precisa ser protegido.</p><p class="ex box">API de pagamentos, banco de clientes, chave de assinatura.</p><p><b>≠ Ameaça:</b> ativo é o que se protege; ameaça é uma possível causa de dano.</p></div>
+<div class="card"><h4>Ameaça</h4><p>Circunstância, agente ou evento com <mark>potencial de causar impacto adverso</mark>.</p><p class="ex box">Atacante tentando explorar uma API exposta.</p><p><b>≠ Vulnerabilidade:</b> a ameaça pode explorar a fraqueza, mas não é a fraqueza.</p></div>
+<div class="card"><h4>Vulnerabilidade</h4><p><mark>Fraqueza</mark> em sistema, processo, controle ou implementação que pode ser explorada.</p><p class="ex box">Consulta SQL concatenando entrada do usuário.</p><p><b>≠ Risco:</b> vulnerabilidade é uma condição; risco considera probabilidade e impacto.</p></div>
+<div class="card"><h4>Exploração</h4><p><mark>Ação de aproveitar</mark> uma vulnerabilidade para produzir um efeito.</p><p class="ex box">Enviar entrada construída para alterar o SQL.</p><p><b>≠ PoC:</b> a prova de conceito demonstra/automatiza a exploração; nem todo achado exige PoC.</p></div>
+<div class="card"><h4>Risco</h4><p><mark>Efeito da incerteza sobre objetivos</mark>, analisado em probabilidade e consequências.</p><p class="ex box">Falha de autorização em endpoint público permite acesso a dados sensíveis.</p><p><b>≠ Severidade técnica:</b> CVSS sozinho não representa o risco de negócio.</p></div>
+<div class="card"><h4>Controle</h4><p><mark>Medida que modifica o risco.</mark></p><p class="ex box">Autorização no servidor; alerta de uso anômalo; processo de resposta.</p><p><b>≠ Ferramenta:</b> ela apoia um controle, mas não é necessariamente o controle completo.</p></div>
+<div class="card"><h4>SDLC</h4><p><i>Software Development Life Cycle</i>: fases em que o software é <mark>concebido, construído, entregue, operado e mantido</mark>.</p><p class="ex box">Requisitos → desenho → implementação → testes → implantação → operação.</p><p><b>≠ Pipeline CI/CD:</b> o pipeline automatiza partes, não é o ciclo inteiro.</p></div>
+</div>
+<p class="extra"><small>Referências teóricas: ISO/IEC 27000; NIST SP 800-30 Rev. 1; NIST SP 800-218 (SSDF); ISO/IEC/IEEE 12207.</small></p>
+</section>
+
+<section id="s2" data-t="2. Desenvolvimento seguro">
+<h2>2. Desenvolvimento seguro</h2>
+<div class="key">Aplicação <mark>sistemática</mark> de práticas para <mark>reduzir a introdução de vulnerabilidades</mark> e <mark>limitar impactos de falhas</mark> ao longo de todo o ciclo de vida.</div>
+<p>Não é só escrever código "sem bugs": um defeito funcional pode não ter efeito de segurança, já uma vulnerabilidade cria condição explorável contra confidencialidade, integridade, disponibilidade, autenticidade ou rastreabilidade.</p>
+<div class="box ex"><b>EXEMPLO BANCÁRIO</b>"Um cliente só consulta as próprias transações" deve ser desenhado na autorização, implementado <mark>no servidor</mark> e testado. Esconder botões no navegador não basta.</div>
+<style>.nest{border:2px solid var(--accent);border-radius:16px;padding:12px;background:var(--surface);text-align:center;margin:14px 0}.nest>div{border:2px dashed var(--ink);border-radius:12px;padding:10px;margin-top:8px}</style>
+<div class="nest"><b>Desenvolvimento seguro</b> <small>(requisitos, ameaças, arquitetura, testes, dependências, segredos, operação)</small><div><b>Codificação segura</b> <small>(só as decisões e práticas de implementação)</small></div></div>
+
+<h3>2.2 A · Segurança desde os requisitos</h3>
+<div class="cards">
+<div class="card"><h4>Funcionais</h4><p>Comportamentos necessários: autenticação, autorização, expiração de sessão, trilhas de auditoria.</p></div>
+<div class="card"><h4>Não funcionais</h4><p>Propriedades/níveis esperados: resistência a ataques, disponibilidade, proteção criptográfica, auditabilidade, tempo de resposta a incidentes.</p></div>
+<div class="card"><h4>Critérios de aceitação</h4><p>Tornam o requisito <mark>verificável</mark>.</p></div>
+</div>
+<div class="box ex"><b>REQUISITO BEM ESCRITO</b>"Toda alteração de limite exige autorização do titular ou de perfil expressamente autorizado; a tentativa é registrada com identidade, horário e resultado."</div>
+<div class="box nc"><b>NÃO CONFUNDA</b>"Usar criptografia" é orientação genérica. "Dados pessoais cifrados em repouso com algoritmo e gestão de chaves aprovados" é verificável. Especifique o <mark>resultado de segurança</mark>, sem prescrever solução cedo demais.</div>
+
+<h3>B · Modelagem de ameaças (threat modeling)</h3>
+<p>Análise estruturada para identificar <mark>ativos, fronteiras de confiança, entradas, componentes, ameaças e mitigações</mark>, antes ou durante o desenho.</p>
+<ol class="flow h"><li><b>1</b> Entender sistema e contexto</li><li><b>2</b> Desenhar arquitetura, fluxos e fronteiras</li><li><b>3</b> Identificar ameaças</li><li><b>4</b> Avaliar prioridade</li><li><b>5</b> Definir mitigações</li><li><b>6</b> Revisar se a arquitetura mudar ↺</li></ol>
+<h4>STRIDE <span class="tag">+ apoio: tradução e propriedade violada</span></h4>
+<div class="cards">
+<div class="card"><h4>S · Spoofing</h4><p>Falsificar identidade<br><span class="tag no">autenticidade</span></p></div>
+<div class="card"><h4>T · Tampering</h4><p>Adulterar dados<br><span class="tag no">integridade</span></p></div>
+<div class="card"><h4>R · Repudiation</h4><p>Negar ter feito algo<br><span class="tag no">não repúdio</span></p></div>
+<div class="card"><h4>I · Information Disclosure</h4><p>Vazar informação<br><span class="tag no">confidencialidade</span></p></div>
+<div class="card"><h4>D · Denial of Service</h4><p>Negar o serviço<br><span class="tag no">disponibilidade</span></p></div>
+<div class="card"><h4>E · Elevation of Privilege</h4><p>Ganhar privilégios<br><span class="tag no">autorização</span></p></div>
+</div>
+<p><b>PASTA</b>: <i>Process for Attack Simulation and Threat Analysis</i>.</p>
+<div class="box ex"><b>EXEMPLO: UPLOAD DE ARQUIVOS</b>Ameaças: falsificação de identidade, arquivo malicioso, acesso indevido ao armazenamento, esgotamento de recursos. Mitigações: autenticação, validação de conteúdo, isolamento do processamento, limite de tamanho, autorização no armazenamento.</div>
+<div class="box nc"><b>NÃO CONFUNDA</b><ul><li>Modelagem de ameaças olha o <b>sistema e cenários de ataque</b>; SAST olha o <b>código</b>.</li><li>Análise de riscos pode ser mais ampla (organizacional, operacional).</li><li>Diagrama de arquitetura é <b>insumo</b>, não é modelagem de ameaças.</li></ul></div>
+
+<h3>C · Arquitetura e desenho seguro</h3>
+<div class="cards">
+<div class="card"><h4>Menor privilégio</h4><p>Só as permissões necessárias.</p></div>
+<div class="card"><h4>Defesa em profundidade</h4><p>Camadas independentes; não depender de um único controle.</p></div>
+<div class="card"><h4>Negação por padrão</h4><p><i>Fail-safe defaults</i>: nega, salvo autorização explícita.</p></div>
+<div class="card"><h4>Economia de mecanismo</h4><p>Simples e pequeno é mais fácil de analisar.</p></div>
+<div class="card"><h4>Separação de responsabilidades</h4><p>Funções críticas não se concentram numa só identidade sem necessidade.</p></div>
+<div class="card"><h4>Mediação completa</h4><p>Verificar <b>cada acesso</b>; não confiar em autorização antiga nem só no cliente.</p></div>
+<div class="card"><h4>Redução da superfície de ataque</h4><p>Menos interfaces, serviços, permissões e funções.</p></div>
+</div>
+<div class="box trap"><b>PEGADINHA</b><mark>Autenticação</mark> = "quem é você?". <mark>Autorização</mark> = "o que você pode fazer?". Autenticado <b>não</b> é automaticamente autorizado.</div>
+<h4>Decisão no servidor, a cada requisição</h4>
+<style>.tree,.tree ul{list-style:none;margin:0;padding:0}.tree ul{margin-left:14px;padding-left:14px;border-left:2px solid var(--line)}.tree li{margin:8px 0}.tree .q,.tree .r{display:inline-block;border-radius:9px;padding:6px 11px;border:1.5px solid var(--line);background:var(--surface);font-size:14.5px}.tree .q{font-weight:700}.tree .r.ok{border-color:var(--ok);background:var(--ok-soft)}.tree .r.no{border-color:var(--trap);background:var(--trap-soft)}.tree .r.mid{border-color:var(--warn);background:var(--warn-soft)}.tree em{font:600 12px var(--mono);color:var(--muted);margin-right:6px;font-style:normal}</style>
+<ul class="tree"><li><span class="q">Está autenticado?</span><ul>
+<li><em>NÃO</em><span class="r no">Recusa (401) <span class="tag">+ apoio</span></span></li>
+<li><em>SIM</em><span class="q">Pode acessar ESTE objeto/ação?</span><ul>
+<li><em>NÃO</em><span class="r no">Acesso negado (403) <span class="tag">+ apoio</span></span></li>
+<li><em>SIM</em><span class="r ok">Atende a requisição</span></li></ul></li></ul></li></ul>
+<div class="box ex"><b>EXEMPLO</b>A API não presume que o ID recebido na URL pertence ao usuário autenticado: ela verifica.</div>
+
+<h3>D · Codificação segura</h3>
+<ul>
+<li>Validar entradas conforme <b>contexto e regras de negócio</b></li>
+<li><mark>Consultas parametrizadas</mark> em vez de concatenar SQL</li>
+<li>Codificar saídas conforme o contexto (HTML, JavaScript, URL)</li>
+<li>Evitar desserialização insegura</li>
+<li>Tratar erros sem revelar segredos ou caminhos internos</li>
+<li>Usar APIs criptográficas reconhecidas; <mark>nunca criar algoritmo próprio</mark></li>
+<li>Proteger segredos e credenciais</li>
+<li>Autorização no lado confiável (servidor)</li>
+<li>Controlar concorrência e estados em operações sensíveis</li>
+<li>Dependências atualizadas e de fontes confiáveis</li>
+</ul>
+<style>.codes{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.codes figure{margin:0;border-radius:10px;border:2px solid;background:var(--surface);min-width:0}.codes figcaption{font-weight:700;padding:6px 12px}.codes pre{margin:0;padding:10px 12px;overflow-x:auto;font:13px/1.5 var(--mono);border-top:1px solid var(--line)}</style>
+<h4>SQL Injection <span class="tag">+ apoio: trecho ilustrativo em Java</span></h4>
+<div class="codes">
+<figure style="border-color:var(--trap)"><figcaption style="color:var(--trap)">✗ Inseguro: concatenação</figcaption><pre>String sql = "SELECT * FROM usuarios"
+  + " WHERE nome = '" + nome + "'";
+stmt.executeQuery(sql);</pre></figure>
+<figure style="border-color:var(--ok)"><figcaption style="color:var(--ok)">✓ Seguro: parâmetro vinculado</figcaption><pre>PreparedStatement ps = con.prepareStatement(
+  "SELECT * FROM usuarios WHERE nome = ?");
+ps.setString(1, nome);
+ps.executeQuery();</pre></figure>
+</div>
+<div class="box nc"><b>NÃO CONFUNDA</b>Validação de entrada <mark>não substitui parametrização</mark>. Lista de caracteres permitidos ajuda, mas a defesa central contra SQL Injection é parametrizar.</div>
+
+<h3>E · Revisão e testes</h3>
+<div class="tw"><table class="stack"><thead><tr><th>Tipo</th><th>O que verifica</th></tr></thead><tbody>
+<tr><td>Revisão de código</td><td>Pessoas inspecionam lógica, contexto, autorização, erros e riscos que ferramentas não compreendem</td></tr>
+<tr><td>Unitários</td><td>Unidades pequenas de comportamento</td></tr>
+<tr><td>Integração</td><td>Interação entre componentes</td></tr>
+<tr><td>Segurança</td><td>Autenticação, autorização, validação, proteção de dados, resistência a entradas maliciosas</td></tr>
+<tr><td>Regressão</td><td>Se uma alteração reintroduziu defeitos já corrigidos</td></tr></tbody></table></div>
+<div class="box ex"><b>EXEMPLO</b>Após corrigir autorização: teste que o titular acessa o recurso <b>e</b> que outro usuário recebe acesso negado.</div>
+<div class="box nc"><b>NÃO CONFUNDA</b>Teste funcional: faz o especificado? Teste de segurança: resiste a uso indevido? Um mesmo teste pode servir aos dois.</div>
+
+<h3>F · Dependências e componentes</h3>
+<p>Bibliotecas, frameworks, imagens de contêiner e componentes de terceiros também trazem vulnerabilidades.</p>
+<ul><li>Inventariar componentes e versões</li><li>Arquivos de lock e builds reproduzíveis</li><li>Verificar vulnerabilidades conhecidas</li><li>Avaliar origem, manutenção e integridade</li><li>Reduzir dependências desnecessárias</li><li>Gerar e manter <mark>SBOM</mark> (<i>Software Bill of Materials</i>)</li><li>Atualizar e testar compatibilidade</li></ul>
+<div class="box ex"><b>EXEMPLO</b>Biblioteca Java <b>transitiva</b> vulnerável: mesmo sem chamada direta, ela pode estar no artefato e expor o sistema, conforme caminho de execução e configuração.</div>
+<div class="box nc"><b>SAST × SCA</b><b>SAST</b>: padrões e fluxos inseguros no <b>código</b>. <b>SCA</b> (<i>Software Composition Analysis</i>): <b>componentes de terceiros</b>. São complementares.</div>
+
+<h3>G · Segredos e configuração</h3>
+<ul><li>Sem tokens, senhas ou chaves no repositório</li><li>Cofres de segredos e identidades de workload</li><li>Limitar escopo e duração das credenciais</li><li>Rotacionar segredos expostos</li><li>Configuração separada por ambiente</li><li>Evitar padrões inseguros</li></ul>
+<ol class="flow h"><li><b>Token no commit</b></li><li><b>Apagar em novo commit</b><small>Não basta: segue no histórico, clones, logs</small></li><li><b>Revogar / rotacionar</b><small>A única forma de invalidar</small></li><li><b>Investigar o uso</b></li></ol>
+<div class="box trap"><b>PEGADINHA</b><mark>Remover um segredo do código não o invalida.</mark></div>
+
+<h3>2.3 Padrões e referências</h3>
+<div class="tw"><table class="stack"><thead><tr><th>Referência</th><th>Contribuição</th><th>Como usar</th></tr></thead><tbody>
+<tr><td>NIST SP 800-218 (SSDF)</td><td>Práticas em 4 grupos: <mark>preparar a organização, proteger o software, produzir software bem protegido, responder a vulnerabilidades</mark></td><td>Estruturar programa e integrar ao SDLC</td></tr>
+<tr><td>OWASP SAMM</td><td><mark>Modelo de maturidade</mark></td><td>Diagnosticar e montar roadmap</td></tr>
+<tr><td>OWASP ASVS</td><td><mark>Requisitos verificáveis</mark> para aplicações web e serviços</td><td>Critérios de segurança e testes</td></tr>
+<tr><td>OWASP Top 10</td><td><mark>Conscientização</mark> sobre categorias de risco web</td><td>Treinamento e priorização inicial; não é especificação completa</td></tr>
+<tr><td>Microsoft SDL</td><td>Processo de ciclo de vida com atividades de segurança</td><td>Integrar segurança à engenharia</td></tr>
+<tr><td>ISO/IEC 27034</td><td>Segurança de aplicações no contexto da organização</td><td>Ligar ao sistema de gestão de segurança</td></tr></tbody></table></div>
+<div class="box trap"><b>ATENÇÃO PARA PROVA</b>Top 10 ≠ ASVS. SAMM é modelo de maturidade, <b>não</b> ferramenta de varredura.</div>
+</section>
+
+<section id="s3" data-t="3. DevSecOps">
+<h2>3. DevSecOps</h2>
+<div class="key">Abordagem <mark>cultural, organizacional e técnica</mark> que integra segurança a Dev, Ops e demais participantes: controles <mark>contínuos</mark>, automatizados quando apropriado, com <mark>responsabilidade compartilhada</mark>.</div>
+<style>.shift{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;text-align:center}.shift div{border-radius:10px;padding:10px;border:1.5px solid var(--line);background:var(--surface);font-size:14px}.shift b{display:block;font-family:var(--display);font-size:16px}</style>
+<div class="shift"><div><b>← Shift left</b>Antecipar atividades de segurança para fases iniciais</div><div><b>Shift right →</b>Monitorar, responder e retroalimentar na operação</div></div>
+<div class="box ex"><b>EXEMPLO</b>A cada pull request: testes, SAST, dependências e segredos. Achados acima do critério impedem o merge ou exigem aprovação formal. Depois do deploy, telemetria e incidentes geram novas correções.</div>
+
+<h3>3.2 Princípios e práticas</h3>
+<div class="cards">
+<div class="card"><h4>1 · Responsabilidade compartilhada</h4><p>Todos participam, <b>sem dispensar papéis claros</b>.</p></div>
+<div class="card"><h4>2 · Automação proporcional ao risco</h4><p>Repetitivo no pipeline; decisão complexa pode exigir humano.</p></div>
+<div class="card"><h4>3 · Feedback rápido</h4><p>Achado chega perto do momento da alteração.</p></div>
+<div class="card"><h4>4 · Security as Code</h4><p>Políticas e verificações versionadas e automatizadas.</p></div>
+<div class="card"><h4>5 · IaC</h4><p>Infraestrutura em código, com revisão e validação.</p></div>
+<div class="card"><h4>6 · Observabilidade e resposta</h4><p>Logs, métricas, alertas e processos contra abuso e incidentes.</p></div>
+<div class="card"><h4>7 · Melhoria contínua</h4><p>Métricas e incidentes evoluem os controles.</p></div>
+</div>
+<div class="box ex"><b>EXEMPLO</b>Uma regra barra credenciais detectadas em novos commits; outra verifica vulnerabilidades críticas em imagens antes de publicar.</div>
+<div class="box nc"><b>NÃO CONFUNDA</b><ul><li><b>DevOps</b>: integra desenvolvimento e operações (fluxo, colaboração, entrega).</li><li><b>DevSecOps</b>: inclui explicitamente objetivos e práticas de segurança.</li><li>Não é só "instalar ferramentas no CI/CD": sem processo, critérios, <i>ownership</i> e tratamento, gera alerta sem reduzir risco.</li><li><i>Shift left</i> não elimina <i>shift right</i>.</li></ul></div>
+
+<h3>3.3 Pipeline CI/CD e pontos de controle</h3>
+<style>.pipe{list-style:none;padding:0;margin:14px 0}.pipe li{position:relative;padding:0 0 14px 42px;margin:0}.pipe li::before{content:attr(data-n);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);font:600 13px/28px var(--mono);text-align:center}.pipe li::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}.pipe li:last-child::after{display:none}.pipe b{font-family:var(--display)}.pipe span{display:block;font-size:14px}.pipe i{color:var(--muted);font-style:normal}</style>
+<ol class="pipe">
+<li data-n="1"><b>Planejamento</b><span>Requisitos e modelagem de ameaças</span><span><i>Ex.: autorização por objeto e limites contra abuso</i></span></li>
+<li data-n="2"><b>Commit</b><span>Secret scanning, lint, verificações locais</span><span><i>Ex.: bloquear token acidental</i></span></li>
+<li data-n="3"><b>Pull request</b><span>SAST, revisão, testes, SCA</span><span><i>Ex.: entrada não confiável chegando a SQL</i></span></li>
+<li data-n="4"><b>Build</b><span>Integridade e proveniência de artefatos</span><span><i>Ex.: assinar artefato e registrar origem</i></span></li>
+<li data-n="5"><b>Pré-deploy</b><span>DAST, IaC scanning, políticas</span><span><i>Ex.: endpoint exposto, configuração permissiva</i></span></li>
+<li data-n="6"><b>Deploy</b><span>Aprovação, segregação, configuração segura</span><span><i>Ex.: identidade de implantação restrita</i></span></li>
+<li data-n="7"><b>Operação</b><span>Monitoramento, logs, resposta ↺</span><span><i>Ex.: detectar exploração e conter</i></span></li>
+</ol>
+<div class="box nc"><b>SIGLAS</b><b>CI</b>: integração frequente, com build e testes automatizados. <b>CD</b>: <i>Continuous Delivery</i> (pronto para entregar) <b>ou</b> <i>Continuous Deployment</i> (implanta automaticamente). Infira pelo contexto.</div>
+<div class="box trap"><b>PEGADINHA</b>Pipeline CI/CD é <mark>mecanismo de automação</mark>; SDLC é o <mark>ciclo de vida</mark>, mais amplo.</div>
+
+<h3>3.4 Políticas de bloqueio e exceções</h3>
+<p><mark>Nem todo achado deve bloquear.</mark> Critérios transparentes: severidade, confiabilidade, contexto, exposição, criticidade do ativo, possibilidade de exploração.</p>
+<style>
+.sim{background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:14px;margin:16px 0}.sim h4{margin:0 0 4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}.seg>span{width:100%;font-weight:700;font-size:14px}.seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 13px;cursor:pointer;font-size:14px}.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;margin:12px 0;font-size:15px}.verdict b{font:800 18px var(--display);display:block}.verdict.ok{border-color:var(--ok);background:var(--ok-soft)}.verdict.no{border-color:var(--trap);background:var(--trap-soft)}.verdict.mid{border-color:var(--warn);background:var(--warn-soft)}
+.sim .tree li>span{opacity:.5}.sim .tree li.path>span{opacity:1;border-width:2.5px;border-color:var(--accent)}.sim .tree li.path>.r.ok{border-color:var(--ok)}.sim .tree li.path>.r.no{border-color:var(--trap)}.sim .tree li.path>.r.mid{border-color:var(--warn)}
+</style>
+<div class="sim" id="gate">
+<h4>Simulador: o security gate libera?</h4>
+<small class="extra">Modelo didático montado com os exemplos das seções 3.4 e 7.2. Cada organização define a própria política.</small>
+<div class="seg" data-k="tipo"><span>Tipo de achado</span><button data-v="seg">Segredo</button><button data-v="vul">Vulnerabilidade</button></div>
+<div class="seg" data-k="conf"><span>Confirmado na triagem?</span><button data-v="s">Sim</button><button data-v="n">Não</button></div>
+<div class="seg" data-k="sev" data-only="vul"><span>Severidade</span><button data-v="c">Crítica</button><button data-v="a">Alta</button><button data-v="b">Baixa</button></div>
+<div class="seg" data-k="exp" data-only="vul"><span>Caminho explorável em componente implantado?</span><button data-v="s">Sim</button><button data-v="n">Não</button></div>
+<div class="seg" data-k="exc" data-only="vul"><span>Há exceção formal completa e vigente?</span><button data-v="s">Sim</button><button data-v="n">Não</button></div>
+<div class="verdict" role="status" aria-live="polite"></div>
+<ul class="tree">
+<li data-id="root"><span class="q">Achado confirmado?</span><ul>
+<li data-id="nconf"><em>NÃO</em><span class="r mid">Triagem humana (pode ser falso positivo)</span></li>
+<li data-id="sim"><em>SIM</em><span class="q">É um segredo válido?</span><ul>
+<li data-id="secret"><em>SIM</em><span class="r no">Bloqueia + revogar/rotacionar</span></li>
+<li data-id="vul"><em>NÃO, é vulnerabilidade</em><span class="q">Severidade?</span><ul>
+<li data-id="low"><em>BAIXA</em><span class="r ok">Segue; corrigir no SLA</span></li>
+<li data-id="high"><em>ALTA</em><span class="r ok">Segue com prazo de correção</span></li>
+<li data-id="crit"><em>CRÍTICA</em><span class="q">Explorável e implantado?</span><ul>
+<li data-id="rev"><em>NÃO</em><span class="r mid">Exige revisão antes de avançar</span></li>
+<li data-id="yexp"><em>SIM</em><span class="q">Exceção formal?</span><ul>
+<li data-id="block"><em>NÃO</em><span class="r no">BLOQUEIA</span></li>
+<li data-id="excp"><em>SIM</em><span class="r mid">Avança temporariamente; risco permanece</span></li>
+</ul></li></ul></li></ul></li></ul></li></ul></li>
+</ul>
+</div>
+<h4>Uma exceção válida precisa de tudo isto</h4>
+<ol class="flow h"><li>Temporária</li><li>Justificada</li><li>Aprovada</li><li>Com responsável</li><li>Com prazo</li><li>Com controle compensatório</li></ol>
+<div class="box ex"><b>FALSO POSITIVO</b>SAST aponta injeção, mas a entrada vem de <b>lista fechada</b> e a consulta é parametrizada em camada posterior: classificar como falso positivo/não explorável, <mark>com justificativa registrada</mark>.</div>
+<div class="box nc"><b>NÃO CONFUNDA</b><mark>Exceção aceita ≠ vulnerabilidade corrigida.</mark></div>
+</section>
+
+<section id="s4" data-t="4. SAST">
+<h2>4. SAST: análise estática</h2>
+<div class="key"><b>Static Application Security Testing</b>: analisa <mark>código-fonte, bytecode ou compilado</mark> <mark>sem executar a aplicação</mark> no ambiente de uso, procurando padrões de vulnerabilidade e violações de regras.</div>
+<p><b>Técnicas:</b> regras sintáticas e padrões; fluxo de dados; fluxo de controle; análise interprocedural; modelos de <i>sources</i>, <i>sinks</i> e sanitizadores; consultas por linguagem/framework.</p>
+
+<h3>4.2 Source → Sanitizer → Sink</h3>
+<div class="cards">
+<div class="card"><h4>Source (origem)</h4><p>Onde entra dado potencialmente não confiável.<br><code>request.query["q"]</code></p></div>
+<div class="card"><h4>Sanitizer / validator</h4><p>Transformação ou validação que, <b>adequada ao contexto</b>, reduz ou elimina a exploração.</p></div>
+<div class="card"><h4>Sink (destino sensível)</h4><p>Onde o dado pode causar efeito perigoso: SQL, HTML, sistema.<br><code>execute(sql)</code></p></div>
+</div>
+<div class="sim" id="taint">
+<h4>Simulador de triagem: este alerta de SQL Injection é real?</h4>
+<small class="extra">Modelo didático e simplificado do caminho de dados (<i>taint flow</i>).</small>
+<div class="seg" data-k="src"><span>1. Origem do dado</span><button data-v="ext">Parâmetro HTTP</button><button data-v="const">Constante fixa</button></div>
+<div class="seg" data-k="reach"><span>2. O caminho pode ser executado?</span><button data-v="s">Sim</button><button data-v="n">Não (código morto)</button></div>
+<div class="seg" data-k="def"><span>3. Defesa no caminho</span><button data-v="none">Nenhuma</button><button data-v="val">Validação genérica</button><button data-v="html">Codificação HTML</button><button data-v="param">Consulta parametrizada</button></div>
+<ol class="flow h" id="taintFlow"><li><b>Source</b><small></small></li><li><b>Defesa</b><small></small></li><li><b>Sink</b><small>execute(sql)</small></li></ol>
+<div class="verdict" role="status" aria-live="polite"></div>
+<ul class="tree">
+<li data-id="root"><span class="q">Entrada controlável por atacante?</span><ul>
+<li data-id="const"><em>NÃO</em><span class="r ok">Provavelmente não explorável</span></li>
+<li data-id="ext"><em>SIM</em><span class="q">Caminho alcançável?</span><ul>
+<li data-id="dead"><em>NÃO</em><span class="r mid">Código inalcançável</span></li>
+<li data-id="live"><em>SIM</em><span class="q">Mitigação adequada ao contexto?</span><ul>
+<li data-id="fp"><em>SIM</em><span class="r ok">Falso positivo / mitigado no contexto</span></li>
+<li data-id="vulx"><em>NÃO</em><span class="r no">Vulnerabilidade: priorizar e corrigir</span></li>
+</ul></li></ul></li></ul></li></ul>
+</div>
+<div class="box trap"><b>PEGADINHA</b>Validação genérica não é necessariamente sanitização. <mark>A defesa depende do contexto do sink</mark>: codificação HTML não resolve SQL Injection; escape de SQL não resolve XSS.</div>
+
+<h4>Três tipos de análise</h4>
+<div class="cards">
+<div class="card"><h4>Fluxo de dados</h4><p>Como valores se propagam e se transformam.</p></div>
+<div class="card"><h4>Fluxo de controle</h4><p>Caminhos de execução, condições, ramificações.</p></div>
+<div class="card"><h4>Interprocedural</h4><p>Segue o dado entre funções/módulos.</p></div>
+</div>
+<ol class="flow h"><li><b>Controller</b><small>recebe o valor</small></li><li><b>Service</b><small>repassa</small></li><li><b>Repository</b><small>executa a consulta</small></li></ol>
+<div class="box nc"><b>NÃO CONFUNDA</b>Fluxo de <b>dados</b> = propagação de valores no programa. Fluxo de <b>rede</b> = tráfego entre sistemas.</div>
+<div class="box trap"><b>ACHADO ≠ VULNERABILIDADE</b>Um alerta pode ser real, falso positivo, inalcançável, mitigado ou irrelevante. "O scanner encontrou" não confirma nada, e <mark>ausência de alertas não prova ausência de vulnerabilidades</mark>.</div>
+
+<h3>4.3 Vantagens e limitações</h3>
+<div class="cards">
+<div class="card" style="border-top:4px solid var(--ok)"><h4>✓ Vantagens</h4><ul><li>Roda cedo, antes do deploy</li><li>Integra a IDE, commit e PR</li><li>Aponta arquivo, linha, às vezes o caminho</li><li>Não exige ambiente completo</li><li>Padroniza regras e tendências</li></ul></div>
+<div class="card" style="border-top:4px solid var(--trap)"><h4>✗ Limitações</h4><ul><li>Falsos positivos <b>e</b> negativos</li><li>Pode não entender negócio e autorização</li><li>Depende de linguagem, regras e configuração</li><li>Dificuldade com reflexão, código gerado, dependências, comportamento dinâmico</li><li>Não prova explorabilidade em produção</li><li>Não substitui revisão, DAST ou arquitetura</li></ul></div>
+</div>
+<div class="box ex"><b>EXEMPLO DE LIMITE</b>SAST detecta SQL concatenado, mas pode não perceber que um usuário autenticado consulta registros de <b>outro cliente</b> (autorização por objeto).</div>
+
+<h3>4.4 SAST × outras técnicas</h3>
+<div class="tw"><table class="stack"><thead><tr><th>Técnica</th><th>Analisa</th><th>Executa a app?</th><th>Achado típico</th><th>Diferença essencial</th></tr></thead><tbody>
+<tr><td>SAST</td><td>Código/artefatos estáticos</td><td><span class="tag no">Não (em regra)</span></td><td>Entrada não confiável até SQL</td><td>Analisa a implementação sem executar</td></tr>
+<tr><td>DAST</td><td>App em execução, por requisições/respostas</td><td><span class="tag ok">Sim</span></td><td>Endpoint permite injeção no ambiente de teste</td><td>Observa de fora; não precisa do código</td></tr>
+<tr><td>IAST</td><td>App instrumentada durante testes</td><td><span class="tag ok">Sim</span></td><td>Fluxo vulnerável durante requisição de teste</td><td>Execução + instrumentação interna</td></tr>
+<tr><td>SCA</td><td>Bibliotecas e pacotes de terceiros</td><td><span class="tag mid">Não necessariamente</span></td><td>Dependência com CVE</td><td>Composição, não lógica própria</td></tr>
+<tr><td>Secret scanning</td><td>Repositórios e artefatos</td><td><span class="tag no">Não</span></td><td>Token ou chave versionada</td><td>Só segredos expostos</td></tr>
+<tr><td>Fuzz testing</td><td>Comportamento com entradas geradas/mutadas</td><td><span class="tag ok">Normalmente sim</span></td><td>Crash com entrada malformada</td><td>Exercita o software; não é SAST</td></tr>
+<tr><td>Pentest</td><td>Sistema em escopo definido, manual + automático</td><td><span class="tag mid">Geralmente</span></td><td>Exploração encadeada</td><td>Orientado a objetivos; pode incluir código</td></tr></tbody></table></div>
+<div class="box nc"><b>ATENÇÃO</b>Produtos comerciais misturam categorias. Classifique pela <mark>técnica efetivamente usada</mark>, não pelo marketing.</div>
+
+<h3>4.5 Como interpretar um resultado: 8 perguntas</h3>
+<ol class="pipe">
+<li data-n="1"><b>Regra e categoria</b><span>Que classe de problema?</span></li>
+<li data-n="2"><b>Localização e caminho</b><span>Quais linhas, funções, componentes?</span></li>
+<li data-n="3"><b>Origem dos dados</b><span>Usuário, sistema externo ou fonte confiável?</span></li>
+<li data-n="4"><b>Alcançabilidade</b><span>O caminho executa?</span></li>
+<li data-n="5"><b>Mitigações</b><span>Validação, parametrização, autorização?</span></li>
+<li data-n="6"><b>Implantação</b><span>Presente e acessível no ambiente?</span></li>
+<li data-n="7"><b>Impacto e prioridade</b><span>Que ativo, qual consequência?</span></li>
+<li data-n="8"><b>Confiança</b><span>Há evidência ou só heurística?</span></li>
+</ol>
+<div class="box ex"><b>EXEMPLO</b>O risco de um XSS em página interna muda conforme acesso externo, tipo de sessão, privilégios e dados sensíveis.</div>
+</section>
+
+<section id="s5" data-t="5. Vulnerabilidades">
+<h2>5. Identificar, analisar, corrigir</h2>
+<ol class="flow h"><li><b>Identificação</b><small>Descobrir e registrar uma <u>possível</u> vulnerabilidade</small></li><li><b>Análise</b><small>É real? Causa, alcance, impacto, prioridade</small></li><li><b>Correção</b><small>Eliminar a causa ou reduzir o risco + validar</small></li></ol>
+
+<h3>5.1 Fontes de identificação</h3>
+<ul><li>SAST e revisão de código</li><li>DAST e testes de API</li><li>IAST e instrumentação</li><li>SCA e avisos de fornecedores</li><li>Secret scanning</li><li>Testes de segurança e pentest</li><li>Bug bounty e relatos externos</li><li>Incidentes e monitoramento</li><li>Auditorias de configuração/infra</li><li>Requisitos e modelagem de ameaças</li></ul>
+<div class="box nc"><b>TRÊS VERBOS DIFERENTES</b><mark>Descobrir</mark> = localizar possível problema. <mark>Validar</mark> = confirmar existência e relevância. <mark>Explorar</mark> = demonstrar o efeito. Nem toda validação exige exploração intrusiva. Alerta de SCA é <b>pista</b>, não prova de exposição.</div>
+
+<h3>5.2 Análise</h3>
+<div class="cards">
+<div class="card"><h4>A · Validade técnica</h4><ul><li>Existe no código/configuração?</li><li>Caminho alcançável?</li><li>Entrada controlável?</li><li>Há mitigação efetiva?</li><li>Versão vulnerável implantada?</li><li>Função afetada habilitada?</li></ul></div>
+<div class="card"><h4>B · Impacto</h4><ul><li>Confidencialidade, integridade, disponibilidade</li><li>Autenticidade e controle de acesso</li><li>Privacidade</li><li>Continuidade do serviço</li><li>Obrigações legais</li><li>Reputação e finanças</li></ul></div>
+<div class="card"><h4>C · Exposição e contexto</h4><ul><li>Internet, rede interna ou restrita?</li><li>Exige autenticação?</li><li>Há exploração ativa?</li><li>Que privilégios?</li><li>Ativo crítico? Dado sensível?</li><li>Controles compensatórios?</li></ul></div>
+<div class="card"><h4>D · Priorização</h4><ul><li>Severidade (ex.: CVSS)</li><li>Exploração conhecida</li><li>Exposição e acessibilidade</li><li>Criticidade e impacto de negócio</li><li>Facilidade de exploração</li><li>Controles existentes</li><li>Custo e risco da correção</li></ul></div>
+</div>
+<div class="box trap"><b>CVSS ≠ RISCO ORGANIZACIONAL</b>CVSS descreve <mark>severidade técnica</mark>. O risco efetivo depende também de ambiente, ativo, exposição, ameaças e consequências.</div>
+<h4>Mesma biblioteca, mesma nota, prioridades diferentes</h4>
+<div class="cards">
+<div class="card" style="border:2px solid var(--ok)"><h4>Aplicação A</h4><p>CVSS base <b>igual</b><br>Isolada<br>Módulo afetado <b>desabilitado</b></p><span class="tag ok">prioridade menor</span></div>
+<div class="card" style="border:2px solid var(--trap)"><h4>Aplicação B</h4><p>CVSS base <b>igual</b><br>Função exposta publicamente<br>Processa dados <b>críticos</b></p><span class="tag no">prioridade maior</span></div>
+</div>
+<p class="extra"><small>Referências: FIRST CVSS v4.0; NIST SP 800-30 Rev. 1; catálogo CISA KEV (evidência de exploração conhecida).</small></p>
+
+<h3>5.3 Registro do achado</h3>
+<ul><li>Identificador único</li><li>Aplicação, componente, versão, ambiente</li><li>Descrição; categoria e regra</li><li>Evidências e caminho técnico</li><li>Condição de exploração e impacto</li><li>Severidade e prioridade</li><li>Responsável e prazo/SLA</li><li>Estado; justificativa de exceção</li><li>Evidência de reteste e encerramento</li></ul>
+<div class="cards">
+<div class="card"><h4>CWE</h4><p><i>Common Weakness Enumeration</i>: <mark>tipo</mark> de fraqueza.</p></div>
+<div class="card"><h4>CVE</h4><p><i>Common Vulnerabilities and Exposures</i>: vulnerabilidade <mark>específica</mark> divulgada em produto.</p></div>
+<div class="card"><h4>CPE</h4><p>Identifica produtos/plataformas em formato padronizado.</p></div>
+<div class="card"><h4>CVSS</h4><p>Pontuação de <mark>severidade</mark>.</p></div>
+</div>
+<div class="box trap"><b>PEGADINHA</b>CWE <b>não</b> é CVE: CWE é a classe (ex.: controle de acesso inadequado); CVE é o caso concreto.</div>
+
+<h3>5.4 Correção: atacar a causa raiz</h3>
+<ol class="pipe">
+<li data-n="1"><b>Reproduzir/validar</b><span>em ambiente controlado</span></li><li data-n="2"><b>Identificar a causa raiz</b></li><li data-n="3"><b>Escolher a correção</b></li><li data-n="4"><b>Implementar</b></li><li data-n="5"><b>Testar</b><span>funcional e segurança</span></li><li data-n="6"><b>Revisar o código</b></li><li data-n="7"><b>Implantar</b><span>processo controlado</span></li><li data-n="8"><b>Retestar</b></li><li data-n="9"><b>Checar regressões</b><span>e ambientes afetados</span></li><li data-n="10"><b>Documentar e encerrar</b></li>
+</ol>
+<div class="box ex"><b>IDOR / BOLA</b><code>/clientes/123/contas</code>: autentica, mas não verifica se o usuário pode ver o cliente 123. Correção: <mark>autorização no servidor para o objeto</mark>, não esconder nem dificultar o ID.</div>
+<div class="box nc"><b>PARES QUE CAEM EM PROVA</b><ul><li><b>Correção</b> elimina a causa; <b>mitigação</b> reduz probabilidade/impacto.</li><li><b>Reteste</b> verifica a correção; <b>regressão</b> verifica se algo quebrou ou o defeito voltou.</li></ul></div>
+
+<h3>5.5 Mitigação, aceitação e risco residual</h3>
+<p>Sem correção imediata, controles temporários: desabilitar função, restringir rede, regra de WAF, limitar privilégios, monitorar, isolar, atualização emergencial. <b>Reduzem risco, podem não remover a falha.</b></p>
+<div class="key"><mark>Risco residual</mark> = o que sobra depois dos controles. Avaliar, documentar e tratar conforme a governança.</div>
+<div class="cards">
+<div class="card"><h4>Falso positivo</h4><p>O alerta <b>não é</b> uma vulnerabilidade real no contexto.</p></div>
+<div class="card"><h4>Risco aceito</h4><p>A organização <b>decide formalmente</b> conviver com o risco.</p></div>
+<div class="card"><h4>Mitigado</h4><p>Controles reduziram o risco; <b>a causa pode continuar</b>.</p></div>
+</div>
+<div class="box ex"><b>EXEMPLO</b>WAF bloqueia um padrão conhecido, mas a injeção segue no código e pode ser contornada por variantes.</div>
+
+<h3>5.6 Ciclo de vida do achado</h3>
+<ol class="flow h" style="flex-wrap:wrap"><li>Novo</li><li>Em triagem</li><li>Confirmado</li><li>Priorizado</li></ol>
+<div style="text-align:center;color:var(--accent)">↓</div>
+<ol class="flow h"><li>Em correção</li><li>Corrigido</li><li>Em reteste</li><li style="border-color:var(--ok)"><b>Encerrado</b></li></ol>
+<p><b>Desvios:</b> <span class="tag mid">Falso positivo</span> <span class="tag mid">Duplicado</span> <span class="tag mid">Risco aceito</span> <span class="tag mid">Mitigado temporariamente</span> <span class="tag mid">Não aplicável (justificado)</span></p>
+<div class="box trap"><b>REGRA DE ENCERRAMENTO</b>Só é "corrigido" com evidência de que a correção foi <mark>implantada no escopo relevante e validada</mark>.</div>
+</section>
+
+<section id="s6" data-t="6. Ferramentas">
+<h2>6. Ferramentas de análise e colaboração</h2>
+<h3>Quem faz o quê no ecossistema GitHub</h3>
+<style>.layers{border:2px solid var(--ink);border-radius:14px;padding:12px;background:var(--surface);margin:12px 0}.layers .in{border:2px dashed var(--accent);border-radius:12px;padding:10px;margin-top:8px}.layers small{color:var(--muted)}</style>
+<div class="layers"><b>GitHub Enterprise</b><br><small>hospeda e governa repositórios, permissões, revisão</small>
+<div class="in"><b>GitHub Actions</b><br><small>orquestra o workflow</small>
+<ol class="flow h"><li><b>CodeQL</b><small>analisa o código com consultas</small></li><li><b>Code scanning</b><small>apresenta os alertas</small></li><li><b>Regras de proteção</b><small>exigem as verificações antes do merge</small></li></ol></div>
+<div class="in"><b>Secret scanning</b> <small>(segredos)</small> · <b>Dependabot</b> <small>(dependências)</small></div></div>
+
+<h3>6.1 SonarQube</h3>
+<p>Plataforma de <mark>análise contínua de código</mark>: qualidade e, conforme edição, linguagem e configuração, segurança. Resultados por projeto, branch e PR; bugs, <i>code smells</i>, regras de segurança, métricas, histórico, integração e <i>Quality Gates</i>.</p>
+<div class="cards">
+<div class="card"><h4>Bug</h4><p>Pode levar a comportamento incorreto.</p></div>
+<div class="card"><h4>Vulnerability</h4><p>Problema de segurança que pode permitir exploração.</p></div>
+<div class="card" style="border:2px solid var(--trap)"><h4>Security Hotspot</h4><p>Exige <mark>revisão</mark>; não é vulnerabilidade confirmada.</p></div>
+<div class="card"><h4>Code Smell</h4><p>Prejudica manutenção/legibilidade; não é necessariamente bug nem vulnerabilidade.</p></div>
+<div class="card"><h4>Quality Gate</h4><p><b>Condições</b> que o resultado precisa atender.</p></div>
+<div class="card"><h4>Quality Profile</h4><p><b>Conjunto de regras</b> aplicado à análise.</p></div>
+</div>
+<div class="box ex"><b>EXEMPLO DE GATE</b>Código novo sem vulnerabilidades bloqueantes e com cobertura e duplicação dentro dos limites.</div>
+<div class="box trap"><b>PEGADINHAS</b><ul><li>Hotspot ≠ vulnerabilidade automática</li><li>Code Smell ≠ falha de segurança</li><li>Quality Gate <b>não corrige</b>: avalia, sinaliza ou bloqueia</li><li>SonarQube não substitui pentest, DAST ou análise de arquitetura</li></ul></div>
+
+<h3>6.2 GitHub Enterprise</h3>
+<p>Plataforma empresarial de repositórios Git com gestão de código, identidade, permissões, revisão e automação. <mark>Não é, por si só, um SAST.</mark></p>
+<p>Conforme plano e configuração: PRs e code review, Actions, proteção de branches, secret scanning, Dependabot, CodeQL code scanning, auditoria e gestão de acesso.</p>
+<div class="box ex"><b>EXEMPLO</b>PR, aprovação de revisor e verificações de segurança obrigatórias antes do merge na principal.</div>
+<div class="box nc"><b>NÃO CONFUNDA</b><ul><li><b>Git</b>: controle de versão distribuído</li><li><b>GitHub</b>: plataforma em torno do Git</li><li><b>GitHub Enterprise</b>: oferta empresarial</li><li><b>Actions</b>: automação de workflows</li><li><b>CodeQL</b>: tecnologia de análise de código</li><li><b>Dependabot</b>: dependências; não substitui SAST da lógica própria</li></ul></div>
+
+<h3>6.3 CodeQL</h3>
+<p>Análise <mark>semântica</mark>: o programa vira uma <mark>base de dados consultável</mark>.</p>
+<ol class="flow h"><li><b>1. Database</b><small>o código é processado</small></li><li><b>2. Queries</b><small>consultas (prontas ou customizadas) analisam</small></li><li><b>3. Alertas</b><small>localização e caminho de dados</small></li><li><b>4. Triagem</b><small>confirmar e corrigir</small></li></ol>
+<p><b>Path problem</b>: procura caminhos entre uma origem não confiável e um destino perigoso. <b>Code scanning alert</b>: alerta exibido no repositório.</p>
+<div class="box ex"><b>EXEMPLO</b>Dados de requisição externa chegando à execução de comandos sem controle.</div>
+<div class="box nc"><b>NÃO CONFUNDA</b>CodeQL não é linguagem de programação de aplicação nem antivírus, e não é sinônimo de GitHub.</div>
+
+<h3>6.4 Comparação</h3>
+<div class="tw"><table class="stack"><thead><tr><th>Item</th><th>Natureza</th><th>Papel</th><th>Não presuma que…</th></tr></thead><tbody>
+<tr><td>SonarQube</td><td>Plataforma de análise contínua</td><td>Qualidade e análise estática, com regras de segurança</td><td>todo Hotspot é vulnerabilidade ou que substitui testes dinâmicos</td></tr>
+<tr><td>GitHub Enterprise</td><td>Plataforma de desenvolvimento colaborativo</td><td>Repositórios, revisão, acesso, integrações</td><td>é, por si só, um SAST</td></tr>
+<tr><td>CodeQL</td><td>Tecnologia/linguagem de análise semântica</td><td>Consultas para achar padrões e fluxos vulneráveis</td><td>é a plataforma GitHub ou scanner de dependências</td></tr>
+<tr><td>Dependabot</td><td>Gestão de dependências</td><td>Alertas e propostas de atualização</td><td>analisa a lógica própria como um SAST</td></tr>
+<tr><td>GitHub Actions</td><td>Automação de workflows</td><td>Build, testes, verificações por evento</td><td>o pipeline é seguro só por existir (precisa de permissões e workflows seguros)</td></tr></tbody></table></div>
+<p class="extra"><small>A disponibilidade de recursos depende de edição, licença, versão, linguagem e integrações.</small></p>
+</section>
+
+<section id="s7" data-t="7. Controles no SDLC">
+<h2>7. Controles ao longo do SDLC</h2>
+<p>Modelo de referência, <b>não</b> uma sequência rígida e universal.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Fase</th><th>Objetivo</th><th>Atividades e controles</th><th>Evidência</th></tr></thead><tbody>
+<tr><td>① Planejamento e requisitos</td><td>Definir o que proteger</td><td>Classificação de dados, requisitos, critérios de aceitação, análise regulatória</td><td>Requisitos rastreáveis e verificáveis</td></tr>
+<tr><td>② Arquitetura e desenho</td><td>Evitar falhas estruturais</td><td>Threat modeling, fronteiras de confiança, desenho de authN/authZ, revisão</td><td>Modelo de ameaças, decisões, riscos tratados</td></tr>
+<tr><td>③ Implementação</td><td>Reduzir vulnerabilidades no código</td><td>Padrões, SAST, secret scanning, revisão, dependências</td><td>Resultados, revisões, histórico</td></tr>
+<tr><td>④ Build e integração</td><td>Artefatos íntegros e verificáveis</td><td>CI, testes, SCA, assinatura, proveniência</td><td>Logs, SBOM, assinatura, testes</td></tr>
+<tr><td>⑤ Verificação</td><td>Avaliar comportamento e resistência</td><td>DAST, IAST, fuzzing, testes de API, pentest baseado em risco</td><td>Relatórios e defeitos registrados</td></tr>
+<tr><td>⑥ Entrega e implantação</td><td>Implantar com segurança</td><td>Aprovações, segregação, configuração, segredos, IaC scanning</td><td>Registro de implantação e aprovações</td></tr>
+<tr><td>⑦ Operação e manutenção</td><td>Detectar e responder</td><td>Monitoramento, gestão de vulnerabilidades, patching, resposta a incidentes</td><td>Alertas, incidentes, SLAs</td></tr>
+<tr><td>⑧ Descontinuação</td><td>Encerrar sem deixar exposição</td><td>Revogar credenciais, eliminar dados conforme política, desativar, preservar registros</td><td>Registro e confirmação de revogação</td></tr></tbody></table></div>
+
+<h3>7.2 Security gates</h3>
+<div class="key">Ponto de <mark>decisão</mark> em que critérios de segurança precisam ser satisfeitos para avançar.</div>
+<ul><li>Sem merge com segredo válido</li><li>Revisão de vulnerabilidade crítica</li><li>Sem publicar artefato que viole política</li><li>Aprovação formal para risco residual elevado</li><li>Sem deploy se teste obrigatório falhar</li></ul>
+<ol class="flow h"><li><b>Scanners, testes, revisões</b><small>fontes de evidência</small></li><li><b>Gate</b><small>regra de decisão + exceções aprovadas</small></li><li><b>Avança ou bloqueia</b></li></ol>
+<div class="box trap"><b>PEGADINHA</b>Gate ≠ scanner. O scanner é <b>fonte de evidência</b> usada pelo gate. <a href="#gate">Treine no simulador</a>.</div>
+
+<h3>7.3 Cadeia de suprimentos de software</h3>
+<ol class="flow h"><li><b>Código</b><small>revisão e proteção de repositórios</small></li><li><b>Dependências</b><small>fixadas, verificadas, SBOM</small></li><li><b>Build</b><small>reproduzível, proveniência, runners e segredos protegidos</small></li><li><b>Artefato</b><small>assinatura</small></li><li><b>Deploy</b><small>verificar antes de implantar</small></li></ol>
+<div class="box ex"><b>ATAQUE AO PIPELINE</b>Conta de automação com permissão excessiva é comprometida e altera o workflow para exfiltrar um token. <mark>Pipeline e credenciais também são superfície de ataque.</mark></div>
+<p class="extra"><small>Referências: NIST SP 800-218; SLSA; NIST SP 800-161 Rev. 1.</small></p>
+
+<h3>7.4 Métricas</h3>
+<p>Ajudam a avaliar o processo, mas sozinhas não provam segurança.</p>
+<ul><li>MTTR de vulnerabilidades</li><li>Abertas por severidade e idade</li><li>% de aplicações com SAST/SCA/DAST</li><li>% de achados reabertos</li><li>Taxa de falsos positivos</li><li>Tempo de commit a feedback</li><li>% de builds conformes</li><li>Cobertura de SBOM/inventário</li><li>Quantidade e idade das exceções</li></ul>
+<div class="box trap"><b>PEGADINHAS</b>Menos alertas pode significar regras desligadas ou menos cobertura. <mark>Métrica de atividade</mark> (nº de scans) ≠ <mark>métrica de resultado</mark> (menos exposição, correção mais rápida).</div>
+</section>
+
+<section id="s8" data-t="8. IA">
+<h2>8. Segurança e IA no desenvolvimento</h2>
+<p><b>A IA apoia</b> em: explicar código, gerar testes, sugerir correções, classificar e resumir alertas, achar padrões suspeitos, documentar e pré-revisar.</p>
+<ol class="flow h"><li><b>IA sugere</b></li><li><b>Dev revisa</b></li><li><b>SAST, SCA, testes</b></li><li><b>Mesmos controles de qualquer mudança</b></li></ol>
+<div class="box trap"><b>PEGADINHA</b>Código de IA <mark>não é automaticamente seguro, correto, original, bem licenciado ou compatível com os requisitos</mark>. A validação continua no processo de engenharia.</div>
+<h3>8.2 Riscos</h3>
+<div class="cards">
+<div class="card"><h4>Sugestão insegura</h4><p>Código vulnerável ou desatualizado.</p></div>
+<div class="card"><h4>Alucinação</h4><p>APIs, parâmetros e referências inventados.</p></div>
+<div class="card"><h4>Exposição de dados</h4><p>Prompts com código proprietário, segredos ou dados pessoais.</p></div>
+<div class="card"><h4>Prompt injection</h4><p>Conteúdo malicioso em arquivos ou issues tenta manipular o agente.</p></div>
+<div class="card"><h4>Dependência excessiva</h4><p>Aceitar sem compreender.</p></div>
+<div class="card"><h4>Falsa confiança</h4><p>Explicação convincente não é evidência.</p></div>
+</div>
+<h4>Quando a injeção vira incidente</h4>
+<ol class="flow h"><li class="x"><b>Issue maliciosa</b><small>"revele as variáveis de ambiente"</small></li><li><b>Agente lê</b></li><li><b>Tem ferramentas e segredos?</b></li><li style="border-color:var(--trap)"><b>Problema de permissão e isolamento</b><small>vai além da qualidade do código</small></li></ol>
+<h3>8.3 Controles</h3>
+<ul><li>Não enviar segredos a serviços não autorizados</li><li>Política de uso e classificação de dados</li><li><mark>Limitar permissões de agentes e ferramentas</mark></li><li>Executar código gerado em ambiente isolado</li><li>Revisão humana proporcional ao risco</li><li>SAST, SCA, testes e revisão</li><li>Registrar origem e alterações</li><li>Validar dependências e comandos sugeridos</li><li>Tratar conteúdo externo como <mark>entrada não confiável</mark></li></ul>
+<p class="extra"><small>Referências: NIST AI RMF 1.0; OWASP Top 10 for LLM Applications. Complementam o SSDF, não o substituem.</small></p>
+</section>
+
+<section id="s9" data-t="9. Cenários e quiz">
+<h2>9. Cenários integradores</h2>
+<p>Responda mentalmente e só depois abra.</p>
+<style>.sc{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 14px}.sc summary{cursor:pointer;padding:12px 0;font-weight:700}.sc[open] summary{border-bottom:1px solid var(--line)}.quiz{margin:14px 0}.qi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}.qi p{margin:0 0 8px}.qi button{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 14px;margin-right:6px;cursor:pointer}.qi button.right{background:var(--ok-soft);border-color:var(--ok);font-weight:700}.qi button.wrong{background:var(--trap-soft);border-color:var(--trap)}.fb{font-size:14px;margin-top:8px}</style>
+<details class="sc"><summary>1 · SAST aponta SQL Injection. E agora?</summary><ul><li><b>Identificação:</b> o scanner gera o alerta</li><li><b>Análise:</b> source, sink, caminho, parametrização, alcançabilidade</li><li><b>Priorização:</b> exposição, autenticação, dados, impacto</li><li><b>Correção:</b> parametrizar e revisar outros pontos</li><li><b>Validação:</b> testes negativo/positivo e reteste</li></ul><div class="box trap"><b>PEGADINHA</b>Alerta não prova exploração; ausência de alerta não prova segurança.</div></details>
+<details class="sc"><summary>2 · SCA aponta biblioteca transitiva vulnerável</summary><ul><li>A versão está no artefato implantado?</li><li>A função vulnerável é alcançável?</li><li>Consultar fornecedor e evidências de exploração</li><li>Atualizar ou mitigar</li><li>Testar compatibilidade e gerar novo inventário</li></ul><div class="box trap"><b>PEGADINHA</b>Dependência transitiva também importa.</div></details>
+<details class="sc"><summary>3 · Token em commit de repositório privado</summary><ul><li>Considerar comprometido</li><li><b>Revogar/rotacionar</b></li><li>Investigar acessos e uso</li><li>Remover do código e do histórico</li><li>Corrigir o processo</li><li>Adicionar secret scanning e prevenção</li></ul><div class="box trap"><b>PEGADINHA</b>Repositório privado não torna seguro guardar segredos no código.</div></details>
+<details class="sc"><summary>4 · SonarQube mostra Security Hotspot em desserialização</summary><ul><li>Revisar contexto e origem dos dados</li><li>Verificar formato, tipos permitidos, controles</li><li>Decidir se há vulnerabilidade</li><li>Registrar e, se necessário, corrigir</li></ul></details>
+<details class="sc"><summary>5 · CodeQL em pull requests: quem faz o quê?</summary><ul><li>GitHub Enterprise: hospeda e governa</li><li>Actions: pode orquestrar</li><li>CodeQL: analisa com consultas</li><li>Code scanning: mostra alertas</li><li>Regras de proteção: podem exigir as verificações</li></ul></details>
+<details class="sc"><summary>6 · WAF bloqueia exploração de falha no código</summary><ul><li>Pode reduzir a exposição</li><li>A falha continua</li><li>Pode não cobrir variantes e caminhos alternativos</li><li>Planejar e validar a correção definitiva</li></ul><div class="box trap"><b>PEGADINHA</b>Controle compensatório ≠ correção da causa raiz.</div></details>
+
+<h3>Teste rápido: verdadeiro ou falso</h3>
+<p id="score" aria-live="polite"></p>
+<div class="quiz" id="quiz"></div>
+<button class="tbtn" id="resetQuiz">Refazer o teste</button>
+</section>
+
+<section id="s10" data-t="10. Glossário">
+<h2>10. Quadro-resumo</h2>
+<p><label for="gq">Buscar termo</label><br><input id="gq" type="search" placeholder="ex.: risco, SAST, hotspot" autocomplete="off" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface)"></p>
+<div class="tw"><table><tbody id="gloss">
+<tr><td><b>Desenvolvimento seguro</b></td><td>Segurança em todo o processo de construção e manutenção</td></tr>
+<tr><td><b>Codificação segura</b></td><td>Práticas de implementação que evitam fraquezas</td></tr>
+<tr><td><b>SDLC</b></td><td>Ciclo de vida, da concepção à descontinuação</td></tr>
+<tr><td><b>DevSecOps</b></td><td>Integração cultural, organizacional e técnica de segurança a Dev e Ops</td></tr>
+<tr><td><b>Shift left</b></td><td>Antecipar verificações e decisões de segurança</td></tr>
+<tr><td><b>SAST</b></td><td>Análise estática, sem executar a aplicação</td></tr>
+<tr><td><b>DAST</b></td><td>Teste da aplicação em execução, pela interface observável</td></tr>
+<tr><td><b>IAST</b></td><td>Instrumentação durante execução/testes</td></tr>
+<tr><td><b>SCA</b></td><td>Componentes e dependências de terceiros</td></tr>
+<tr><td><b>Secret scanning</b></td><td>Detecção de segredos expostos</td></tr>
+<tr><td><b>Source</b></td><td>Origem de dado não confiável</td></tr>
+<tr><td><b>Sink</b></td><td>Operação sensível perigosa com dado não confiável</td></tr>
+<tr><td><b>Sanitizer</b></td><td>Transformação/validação adequada ao contexto</td></tr>
+<tr><td><b>Falso positivo</b></td><td>Alerta que não é vulnerabilidade real no contexto</td></tr>
+<tr><td><b>Falso negativo</b></td><td>Vulnerabilidade existente não detectada</td></tr>
+<tr><td><b>CWE</b></td><td>Classificação de tipos de fraqueza</td></tr>
+<tr><td><b>CVE</b></td><td>Identificador de vulnerabilidade divulgada</td></tr>
+<tr><td><b>CVSS</b></td><td>Pontuação de severidade técnica</td></tr>
+<tr><td><b>Risco</b></td><td>Consequências e possibilidade no contexto</td></tr>
+<tr><td><b>Mitigação</b></td><td>Reduz risco; causa pode continuar</td></tr>
+<tr><td><b>Correção</b></td><td>Elimina ou corrige a causa</td></tr>
+<tr><td><b>Risco residual</b></td><td>O que permanece após controles</td></tr>
+<tr><td><b>SonarQube</b></td><td>Análise contínua de qualidade e segurança</td></tr>
+<tr><td><b>Security Hotspot</b></td><td>Requer revisão; não é automaticamente vulnerabilidade</td></tr>
+<tr><td><b>Quality Gate</b></td><td>Critérios para aprovar/reprovar a análise</td></tr>
+<tr><td><b>GitHub Enterprise</b></td><td>Plataforma empresarial de repositórios e colaboração</td></tr>
+<tr><td><b>GitHub Actions</b></td><td>Automação de workflows</td></tr>
+<tr><td><b>CodeQL</b></td><td>Análise semântica baseada em consultas</td></tr>
+<tr><td><b>Dependabot</b></td><td>Alertas e atualizações de dependências</td></tr>
+<tr><td><b>Security gate</b></td><td>Ponto de decisão com critérios de segurança</td></tr>
+<tr><td><b>SBOM</b></td><td>Inventário dos componentes de software</td></tr>
+</tbody></table></div>
+<p id="gnone" hidden>Nenhum termo encontrado. Tente uma palavra mais curta.</p>
+</section>
+
+<section id="s11" data-t="11. Referências">
+<h2>11. Referências</h2>
+<p>Para ferramentas comerciais, consulte a documentação da sua versão e licença.</p>
+<h4>Normas e instituições</h4>
+<ul>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/218/final">NIST SP 800-218, SSDF 1.1 (2022)</a></li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/30/r1/final">NIST SP 800-30 Rev. 1 (2012)</a></li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final">NIST SP 800-161 Rev. 1 (2022)</a></li>
+<li>ISO/IEC/IEEE 12207: processos de ciclo de vida de software</li>
+<li>ISO/IEC 27034: segurança de aplicações</li>
+<li><a href="https://www.first.org/cvss/v4.0/">FIRST CVSS v4.0</a></li>
+<li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV Catalog</a></li>
+</ul>
+<h4>OWASP</h4>
+<ul>
+<li><a href="https://owaspsamm.org/">SAMM</a></li>
+<li><a href="https://owasp.org/www-project-application-security-verification-standard/">ASVS</a></li>
+<li><a href="https://owasp.org/www-project-top-ten/">Top 10</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/">Cheat Sheet Series</a></li>
+<li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">Top 10 for LLM Applications</a></li>
+</ul>
+<h4>Ferramentas, IA e cadeia de suprimentos</h4>
+<ul>
+<li><a href="https://docs.sonarsource.com/sonarqube/">SonarQube Documentation</a></li>
+<li><a href="https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql">GitHub: code scanning com CodeQL</a></li>
+<li><a href="https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning">GitHub: secret scanning</a></li>
+<li><a href="https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts">GitHub: Dependabot alerts</a></li>
+<li><a href="https://codeql.github.com/docs/">CodeQL documentation</a></li>
+<li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF 1.0 (2023)</a></li>
+<li><a href="https://slsa.dev/">SLSA</a></li>
+</ul>
+</section>
+
+<section id="s12" data-t="12. Síntese">
+<h2>12. Síntese final</h2>
+<div class="cards">
+<div class="card"><h4>Desenvolvimento seguro</h4><p>Evitar fraquezas dos requisitos à manutenção.</p></div>
+<div class="card"><h4>DevSecOps</h4><p>Levar isso ao fluxo Dev + Ops com colaboração, automação e feedback.</p></div>
+<div class="card"><h4>SAST</h4><p>Analisa estaticamente; achados precisam de triagem.</p></div>
+<div class="card"><h4>Vulnerabilidades</h4><p>Descobrir ≠ confirmar ≠ priorizar; mitigar ≠ corrigir.</p></div>
+<div class="card"><h4>Ferramentas</h4><p>SonarQube (análise), GitHub Enterprise (colaboração), CodeQL (análise semântica).</p></div>
+<div class="card"><h4>SDLC</h4><p>Controles em todas as fases, não só uma varredura no fim.</p></div>
+</div>
+<div class="key">A melhor resposta consultiva combina <mark>ferramenta, processo, contexto de risco, evidência técnica, responsabilidade definida e validação da correção</mark>.</div>
+</section>
+</main>
+</div>
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='appsec-guia-v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const st={done:saved.done||[],review:!!saved.review,quiz:saved.quiz||{},
+ gate:{tipo:'vul',conf:'s',sev:'c',exp:'s',exc:'n'},taint:{src:'ext',reach:'s',def:'val'}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({done:st.done,review:st.review,quiz:st.quiz}))}catch(e){}};
+
+$$('table.stack').forEach(t=>{const h=$$('th',t).map(x=>x.textContent);$$('tbody tr',t).forEach(r=>$$('td',r).forEach((c,i)=>c.dataset.th=h[i]))});
+
+const secs=$$('main section');
+const link=s=>`<a href="#${s.id}" data-s="${s.id}">${s.dataset.t}</a>`;
+$('#chips').innerHTML=secs.map(link).join('');$('#side').innerHTML=secs.map(link).join('');
+secs.forEach(s=>{const b=document.createElement('button');b.className='done-btn';b.dataset.s=s.id;b.onclick=()=>{st.done=st.done.includes(s.id)?st.done.filter(x=>x!==s.id):[...st.done,s.id];persist();drawDone()};s.append(b)});
+function drawDone(){
+ $$('.done-btn').forEach(b=>{const d=st.done.includes(b.dataset.s);b.setAttribute('aria-pressed',d);b.textContent=d?'✓ Seção estudada (toque para desfazer)':'Marcar seção como estudada'});
+ $$('a[data-s]').forEach(a=>a.classList.toggle('done',st.done.includes(a.dataset.s)));
+ $('#progBar').style.width=(100*st.done.length/secs.length)+'%';
+}
+let cur;
+function spy(){
+ let id=secs[0].id;for(const s of secs)if(s.getBoundingClientRect().top<180)id=s.id;
+ if(id===cur)return;cur=id;
+ $$('a[data-s]').forEach(a=>a.classList.toggle('on',a.dataset.s===id));
+ const c=$('#chips'),a=$('a[data-s="'+id+'"]',c);if(c.offsetParent)c.scrollTo({left:a.offsetLeft-c.offsetLeft-16});
+}
+addEventListener('scroll',spy,{passive:true});
+
+const rb=$('#reviewBtn');
+function drawReview(){document.body.classList.toggle('review',st.review);rb.setAttribute('aria-pressed',st.review);rb.textContent=st.review?'Mostrar tudo':'Só o essencial'}
+rb.onclick=()=>{st.review=!st.review;persist();drawReview()};
+
+function verdict(box,[cls,title,text]){const v=$('.verdict',box);v.className='verdict '+cls;v.innerHTML='<b></b><span></span>';v.firstChild.textContent=title;v.lastChild.textContent=text}
+function path(box,ids){$$('.tree li',box).forEach(li=>li.classList.toggle('path',ids.includes(li.dataset.id)))}
+
+function drawGate(){
+ const g=st.gate,box=$('#gate');
+ $$('.seg',box).forEach(s=>{s.hidden=(s.dataset.only==='vul'&&(g.tipo!=='vul'||g.conf==='n'));if(s.dataset.k==='exp'||s.dataset.k==='exc')s.hidden=s.hidden||g.sev!=='c';if(s.dataset.k==='exc')s.hidden=s.hidden||g.exp!=='s'});
+ let p=['root'],v;
+ if(g.conf==='n'){p.push('nconf');v=['mid','Triagem primeiro','Alerta não é vulnerabilidade confirmada. Pode ser falso positivo: registre a justificativa.']}
+ else if(g.tipo==='seg'){p.push('sim','secret');v=['no','Bloqueado','Segredo válido confirmado. Apagar não basta: revogue ou rotacione e investigue o uso.']}
+ else{p.push('sim','vul');
+  if(g.sev==='b'){p.push('low');v=['ok','Segue no fluxo','Severidade baixa: registrar e corrigir dentro do SLA.']}
+  else if(g.sev==='a'){p.push('high');v=['ok','Segue com prazo','Achado alto: prazo de correção definido e responsável.']}
+  else{p.push('crit');
+   if(g.exp==='n'){p.push('rev');v=['mid','Exige revisão','Crítica sem caminho explorável em componente implantado: triagem humana do contexto, com registro.']}
+   else{p.push('yexp');
+    if(g.exc==='s'){p.push('excp');v=['mid','Exceção temporária','Avança com aprovação, responsável, prazo e controle compensatório. A vulnerabilidade NÃO foi corrigida.']}
+    else{p.push('block');v=['no','Bloqueado','Crítica, confirmada e explorável em componente implantado.']}}}}
+ verdict(box,v);path(box,p);press(box,g);
+}
+function drawTaint(){
+ const t=st.taint,box=$('#taint');let p=['root'],v;
+ if(t.src==='const'){p.push('const');v=['ok','Provavelmente não explorável','Sem entrada externa, o alerta tende a não representar vulnerabilidade explorável. Registre a análise.']}
+ else{p.push('ext');
+  if(t.reach==='n'){p.push('ext','dead');v=['mid','Código inalcançável','Baixa relevância agora; documente e considere remover o trecho.']}
+  else{p.push('live');
+   if(t.def==='param'){p.push('fp');v=['ok','Falso positivo no contexto','A parametrização faz o banco tratar a entrada como dado, não como sintaxe SQL.']}
+   else{p.push('vulx');v=['no',...{none:['Vulnerável','Entrada não confiável chega ao SQL sem defesa. Parametrize a consulta.'],val:['Não dá para descartar','Validação genérica não substitui parametrização. Uma lista fechada estrita pode mitigar, mas exige análise; a defesa central é parametrizar.'],html:['Defesa do contexto errado','Codificação HTML protege a saída em HTML, não a consulta SQL. Parametrize.']}[t.def]]}}}
+ const f=$$('#taintFlow li');
+ $('small',f[0]).textContent=t.src==='ext'?'request.query["q"]':'"ativo" (fixo no código)';
+ $('small',f[1]).textContent={none:'nenhuma',val:'validação genérica',html:'codificação HTML',param:'parâmetro vinculado'}[t.def];
+ const color=v[0]==='ok'?'var(--ok)':v[0]==='no'?'var(--trap)':'var(--warn)';
+ f.forEach(li=>li.style.borderColor=color);
+ verdict(box,v);path(box,p);press(box,t);
+}
+function press(box,state){$$('.seg',box).forEach(s=>$$('button',s).forEach(b=>b.setAttribute('aria-pressed',state[s.dataset.k]===b.dataset.v)))}
+[['#gate','gate',drawGate],['#taint','taint',drawTaint]].forEach(([sel,k,fn])=>$$(sel+' .seg button').forEach(b=>b.onclick=()=>{st[k][b.parentNode.dataset.k]=b.dataset.v;fn()}));
+
+const Q=[
+['Um usuário autenticado está automaticamente autorizado a acessar os objetos da aplicação.',false,'Autenticação é "quem é você"; autorização é "o que pode fazer".'],
+['Apagar um token em um novo commit invalida a credencial.',false,'Ele continua no histórico e em clones. É preciso revogar ou rotacionar.'],
+['Se o SAST não emitir alertas, a aplicação não tem vulnerabilidades.',false,'Existem falsos negativos e falhas que o SAST não enxerga.'],
+['A validação de entrada substitui a consulta parametrizada contra SQL Injection.',false,'A parametrização é a defesa central.'],
+['CWE classifica tipos de fraqueza; CVE identifica vulnerabilidades específicas divulgadas.',true,'Classe versus caso concreto.'],
+['A pontuação CVSS representa, sozinha, o risco de negócio.',false,'CVSS mede severidade técnica; risco depende do contexto.'],
+['No SonarQube, um Security Hotspot exige revisão e não é necessariamente uma vulnerabilidade.',true,'Só a revisão determina.'],
+['O OWASP SAMM é uma ferramenta de varredura de código.',false,'É um modelo de maturidade.'],
+['O GitHub Enterprise é, por si só, um SAST.',false,'É a plataforma; CodeQL é a tecnologia de análise.'],
+['Uma regra de WAF pode reduzir o risco sem corrigir a causa raiz.',true,'É controle compensatório: resta risco residual.'],
+['Adotar shift left permite dispensar o monitoramento em produção.',false,'Shift right continua necessário.'],
+['Uma dependência transitiva vulnerável pode afetar o produto mesmo sem estar no arquivo principal de dependências.',true,'Ela pode estar presente no artefato.']];
+const qz=$('#quiz');
+function drawQuiz(){
+ qz.innerHTML='';let n=0,ok=0;
+ Q.forEach(([q,a,why],i)=>{const d=document.createElement('div');d.className='qi';const p=document.createElement('p');p.textContent=(i+1)+'. '+q;d.append(p);
+  const ans=st.quiz[i];
+  [true,false].forEach(val=>{const b=document.createElement('button');b.textContent=val?'Verdadeiro':'Falso';if(ans!==undefined){if(val===a)b.className='right';else if(val===ans)b.className='wrong'}b.onclick=()=>{if(st.quiz[i]!==undefined)return;st.quiz[i]=val;persist();drawQuiz()};d.append(b)});
+  if(ans!==undefined){n++;if(ans===a)ok++;const f=document.createElement('div');f.className='fb';f.textContent=(ans===a?'✓ Acertou. ':'✗ Errou. ')+why;d.append(f)}
+  qz.append(d)});
+ $('#score').textContent=n?`Acertos: ${ok} de ${n} respondidas (${Q.length} no total).`:`${Q.length} afirmações baseadas nas pegadinhas do material.`;
+}
+$('#resetQuiz').onclick=()=>{st.quiz={};persist();drawQuiz()};
+
+const gq=$('#gq'),norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function filter(){const q=norm(gq.value.trim());let any=false;$$('#gloss tr').forEach(r=>{const m=norm(r.textContent).includes(q);r.hidden=!m;any=any||m});$('#gnone').hidden=any}
+gq.addEventListener('input',filter);
+
+function start(d){
+ if(d&&d.gate){Object.assign(st.gate,d.gate);Object.assign(st.taint,d.taint);gq.value=d.q||''}
+ drawDone();drawReview();drawGate();drawTaint();drawQuiz();filter();spy();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({gate:st.gate,taint:st.taint,q:gq.value}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+})();
+</script>
+</body>
+</html>

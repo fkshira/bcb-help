@@ -1,0 +1,908 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Segurança de nuvem e contêineres</title><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=IBM+Plex+Sans:wght@400;650;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#f2f5fa;--card:#fff;--ink:#17233b;--mut:#56627a;--ln:#d5ddea;--ac:#2456d6;--P:#d3efe9;--C:#ffe6c2;--S:#e6defa;--peg:#b4234a;--pbg:#fdecf1;--hl:#ffe58a;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1626;--card:#182238;--ink:#e5ebf7;--mut:#a3aec6;--ln:#2c3955;--ac:#8fb0ff;--P:#124a43;--C:#60420f;--S:#3d3269;--peg:#ff8fab;--pbg:#3a1c2a;--hl:#6b5708}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "IBM Plex Sans",system-ui,sans-serif}
+header{padding:40px 20px 28px;border-bottom:4px solid var(--ac);background:var(--card)}header div,.lay{max-width:1120px;margin:auto}
+h1,h2,h3,h4{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.2}h1{font-size:clamp(1.8rem,5vw,3rem);margin:0 0 10px;max-width:22ch}
+.lay{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;padding:20px}
+nav{position:sticky;top:10px;align-self:start;max-height:96vh;overflow:auto;font-size:.85rem}nav a{display:block;color:var(--mut);text-decoration:none;padding:3px 0}nav .l2{color:var(--ink);font-weight:700;margin-top:10px}nav .l3{padding-left:12px}nav a.done::after{content:" ✓";color:var(--ac)}
+progress{width:100%;accent-color:var(--ac)}button{font:inherit;padding:6px 14px;border:1px solid var(--ac);border-radius:6px;background:none;color:var(--ac);cursor:pointer}button.on{background:var(--ac);color:var(--card)}
+h2{margin-top:56px;border-bottom:2px solid var(--ln);padding-bottom:6px;font-size:1.8rem}h3{margin:36px 0 4px;color:var(--ac)}[id]{scroll-margin-top:10px}
+strong{font-weight:650;background:linear-gradient(transparent 68%,var(--hl) 68%)}mark{background:var(--hl);color:inherit}
+.ok,small{font-size:.8rem;color:var(--mut)}
+.ex,.dist,.peg{padding:10px 14px;border-left:4px solid var(--mut);background:var(--card)}li.ex,li.dist,li.peg{margin:6px 0}.dist{border-color:var(--ac)}.peg,.peg+ul{border-left:4px solid var(--peg);background:var(--pbg)}.peg+ul{padding-block:8px}
+blockquote{margin:0;color:var(--mut);font-size:.92rem}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card);font-size:.9rem;min-width:520px}td,th{border:1px solid var(--ln);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--S)}
+.quiz td+td{cursor:pointer}.quiz td+td:not(.see){color:transparent;background:var(--ln)}
+figure{margin:28px 0;padding:18px;background:var(--card);border:2px solid var(--ac);border-radius:12px}figcaption{font-weight:700;margin-bottom:12px}
+.sw{display:block;padding:4px 0}output{display:block;margin:10px 0;padding:10px;background:var(--S);border-radius:6px;font-weight:700}
+.flow{display:flex;gap:8px;align-items:stretch}.flow i{align-self:center;font-style:normal}.bx{flex:1;border:1px solid var(--ln);border-radius:8px;padding:10px;text-align:center;background:var(--P)}.bx span{display:block;font-size:.82rem}.wrap{background:var(--S)}.wrap .flow{margin-top:10px}.bad{background:var(--pbg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.st{display:flex;flex-direction:column;gap:4px;text-align:center}.st span{padding:8px;background:var(--bg);border:1px solid var(--ln);font-size:.85rem}.st .hi{background:var(--C)}.br{border-top:4px solid var(--ac);font-size:.9rem;padding-top:6px}
+.tabs{display:flex;gap:8px}.P{background:var(--P)}.C{background:var(--C)}.S{background:var(--S)}.key span{padding:3px 8px;margin-right:6px;font-size:.8rem;display:inline-block}#stack div{padding:8px 12px;margin:4px 0;border-radius:6px;font-size:.88rem}
+@media(max-width:800px){.lay{grid-template-columns:minmax(0,1fr)}nav{position:static;max-height:260px;border:1px solid var(--ln);padding:10px;background:var(--card)}.flow{flex-direction:column}.flow i{transform:rotate(90deg)}}
+@media print{nav,button{display:none}.lay{display:block}}
+</style></head><body><header><div><h1>4. Segurança de nuvem, contêineres e orquestração</h1><p>Guia de estudo: conceitos, diagramas interativos, pegadinhas e revisão para prova.</p></div></header><div class="lay"><nav><progress></progress><small id="pc"></small><p><button id="only">Só pegadinhas</button></p><a class="l2" href="#s1">4.1. Ambientes de nuvem</a><a class="l3" href="#s2">4.1.1. Conceito de computação em nuvem</a><a class="l3" href="#s3">4.1.2. Modelos de implantação: pública, privada, híbrida e multicloud</a><a class="l3" href="#s4">4.1.3. Comparação dos modelos de implantação</a><a class="l3" href="#s5">4.1.4. Modelos de serviço: IaaS, PaaS e SaaS</a><a class="l2" href="#s6">4.2. Gestão de identidades e acessos em nuvem</a><a class="l3" href="#s7">4.2.1. Identidade digital</a><a class="l3" href="#s8">4.2.2. IAM — Identity and Access Management</a><a class="l3" href="#s9">4.2.3. Autenticação, autorização e auditoria</a><a class="l3" href="#s10">4.2.4. Princípio do menor privilégio</a><a class="l3" href="#s11">4.2.5. RBAC, ABAC e políticas de acesso</a><a class="l3" href="#s12">4.2.6. Identidades humanas e não humanas</a><a class="l3" href="#s13">4.2.7. Federação de identidades e logon único</a><a class="l3" href="#s14">4.2.8. Microsoft Entra ID</a><a class="l2" href="#s15">4.3. Configuração segura de nuvem</a><a class="l3" href="#s16">4.3.1. Configuração segura (secure configuration)</a><a class="l3" href="#s17">4.3.2. Hardening</a><a class="l3" href="#s18">4.3.3. Baselines e benchmarks de segurança</a><a class="l3" href="#s19">4.3.4. Gestão da configuração e desvio de configuração</a><a class="l3" href="#s20">4.3.5. Infraestrutura como código (IaC)</a><a class="l3" href="#s21">4.3.6. Segurança de rede em nuvem</a><a class="l3" href="#s22">4.3.7. Exposição pública e armazenamento</a><a class="l3" href="#s23">4.3.8. CSPM e gestão da postura de segurança</a><a class="l2" href="#s24">4.4. Proteção de cargas de trabalho e dados</a><a class="l3" href="#s25">4.4.1. Carga de trabalho (workload)</a><a class="l3" href="#s26">4.4.2. Proteção de cargas de trabalho</a><a class="l3" href="#s27">4.4.3. Máquinas virtuais, contêineres e serverless</a><a class="l3" href="#s28">4.4.4. Segurança de imagens e registros de contêineres</a><a class="l3" href="#s29">4.4.5. Orquestração de contêineres</a><a class="l3" href="#s30">4.4.6. Proteção de dados em nuvem</a><a class="l3" href="#s31">4.4.7. Criptografia em trânsito e em repouso</a><a class="l3" href="#s32">4.4.8. Gestão de chaves e segredos</a><a class="l3" href="#s33">4.4.9. Backup, recuperação e resiliência</a><a class="l3" href="#s34">4.4.10. Monitoramento, detecção e resposta em nuvem</a><a class="l2" href="#s35">4.5. Responsabilidades de segurança em nuvem</a><a class="l3" href="#s36">4.5.1. Modelo de responsabilidade compartilhada</a><a class="l3" href="#s37">4.5.2. Responsabilidades típicas do provedor</a><a class="l3" href="#s38">4.5.3. Responsabilidades típicas do contratante</a><a class="l3" href="#s39">4.5.4. Como a responsabilidade varia por modelo de serviço</a><a class="l3" href="#s40">4.5.5. Responsabilidade compartilhada não é responsabilidade dividida pela metade</a><a class="l3" href="#s41">4.5.6. Contrato, governança e diligência sobre o provedor</a><a class="l3" href="#s42">4.5.7. LGPD e papéis no tratamento de dados pessoais</a><a class="l2" href="#s43">4.6. Quadro de revisão: conceitos que não devem ser confundidos</a><a class="l2" href="#s44">4.7. Cenários práticos para fixação</a><a class="l3" href="#s45">Cenário 1 — Armazenamento exposto</a><a class="l3" href="#s46">Cenário 2 — Conta administrativa comprometida</a><a class="l3" href="#s47">Cenário 3 — Imagem vulnerável em produção</a><a class="l3" href="#s48">Cenário 4 — Uso de múltiplos provedores</a><a class="l2" href="#s49">4.8. Referências teóricas e normativas</a><a class="l3" href="#s50">Como utilizar as referências</a><a class="l2" href="#s51">4.9. Síntese final para prova</a></nav><main>
+<blockquote>
+<p><strong>Objetivo do material:</strong> apresentar os fundamentos de segurança de ambientes de nuvem, com foco em arquitetura, identidade e acesso, configuração segura, proteção de cargas de trabalho e dados e divisão de responsabilidades entre provedor e contratante. O conteúdo foi organizado para estudo e consulta, com exemplos, distinções conceituais e pontos que costumam gerar pegadinhas.</p>
+<p><strong>Nota de escopo:</strong> o título do item menciona contêineres e ambientes de orquestração, mas os subitens fornecidos não detalham Kubernetes, Docker ou segurança de clusters. Por isso, este material aborda esses temas de forma transversal quando relacionados à proteção de cargas de trabalho em nuvem, sem substituir um estudo específico de segurança de contêineres e orquestração caso isso apareça em outro item do edital.</p>
+</blockquote>
+<h2 id="s1">4.1. Ambientes de nuvem</h2>
+<h3 id="s2">4.1.1. Conceito de computação em nuvem</h3><label class="ok"><input type="checkbox" data-k="s2"> estudado</label>
+<p><strong>Computação em nuvem (cloud computing)</strong> é um modelo de disponibilização de recursos computacionais — como servidores, armazenamento, redes, bancos de dados, plataformas e aplicações — por meio de uma rede, normalmente com provisionamento sob demanda, elasticidade, acesso amplo pela rede e medição do uso.</p>
+<p>A definição clássica do NIST (SP 800-145) descreve cinco características essenciais:</p>
+<ol>
+<li><strong>Autosserviço sob demanda:</strong> o consumidor pode provisionar recursos sem interação humana direta com o provedor.</li>
+<li><strong>Amplo acesso à rede:</strong> os recursos são acessíveis por mecanismos padronizados de rede.</li>
+<li><strong>Agrupamento de recursos (resource pooling):</strong> recursos físicos e virtuais são compartilhados entre consumidores, com alocação dinâmica.</li>
+<li><strong>Elasticidade rápida:</strong> a capacidade pode aumentar ou diminuir rapidamente conforme a demanda.</li>
+<li><strong>Serviço mensurável:</strong> o uso é monitorado, controlado e reportado.</li>
+</ol>
+<p class="ex"><strong>Exemplo:</strong> uma aplicação institucional aumenta automaticamente de duas para dez instâncias de processamento durante um pico de acesso e reduz a capacidade quando a demanda cai.</p>
+<p class="dist"><strong>Atenção:</strong> hospedar um servidor em um datacenter remoto não torna, por si só, a solução uma nuvem. É necessário observar as características do modelo, especialmente autosserviço, elasticidade, agrupamento de recursos e mensuração.</p>
+<h3 id="s3">4.1.2. Modelos de implantação: pública, privada, híbrida e multicloud</h3><label class="ok"><input type="checkbox" data-k="s3"> estudado</label>
+<p>Os modelos de implantação descrevem como a infraestrutura de nuvem é organizada, utilizada e administrada. Não devem ser confundidos com modelos de serviço, como IaaS, PaaS e SaaS.</p>
+<h4>a) Nuvem pública</h4>
+<p>É a infraestrutura disponibilizada para uso de consumidores em geral ou de um amplo conjunto de clientes, sendo operada por um provedor de serviços de nuvem. A infraestrutura é compartilhada logicamente entre diferentes clientes, embora os dados e ambientes de cada um devam permanecer isolados.</p>
+<p class="ex"><strong>Exemplo:</strong> uma organização utiliza serviços de computação, armazenamento e banco de dados de um provedor comercial de nuvem pública.</p>
+<p><strong>Implicações de segurança:</strong></p>
+<ul>
+<li>O cliente deve configurar corretamente identidades, permissões, redes, dados e serviços que estejam sob seu controle.</li>
+<li>O provedor administra a infraestrutura física e os componentes que integram a camada de serviço contratada.</li>
+<li>O isolamento entre clientes é essencial, mas não elimina riscos de configuração incorreta, vulnerabilidades ou falhas de identidade.</li>
+<li>A localização dos dados, os requisitos regulatórios, a jurisdição e as condições contratuais devem ser avaliados.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> nuvem pública <mark>não significa que os dados sejam públicos</mark>, abertos ou acessíveis a qualquer pessoa. “Pública” caracteriza o modelo de disponibilização da infraestrutura, não a publicidade dos dados.</p>
+<h4>b) Nuvem privada</h4>
+<p>É uma infraestrutura de nuvem destinada ao uso exclusivo de uma única organização. Pode ser operada pela própria organização, por terceiro ou por uma combinação de ambos, e pode estar localizada nas instalações da organização ou fora delas.</p>
+<p class="ex"><strong>Exemplo:</strong> um órgão mantém uma plataforma de nuvem de uso exclusivo, com recursos virtualizados e provisionamento automatizado, administrada por equipe própria ou por empresa contratada.</p>
+<p><strong>Implicações de segurança:</strong></p>
+<ul>
+<li>A organização pode ter maior controle sobre arquitetura, localização, políticas e componentes.</li>
+<li>O controle ampliado também pode significar maior responsabilidade operacional: atualização, hardening, monitoramento, gestão de vulnerabilidades, continuidade e resposta a incidentes.</li>
+<li>O caráter privado não garante segurança automaticamente. Uma nuvem privada mal configurada pode ser menos segura que uma nuvem pública bem administrada.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> nuvem privada não é sinônimo de servidor físico exclusivo, datacenter próprio ou ambiente local tradicional. Para ser nuvem privada, deve apresentar as características de computação em nuvem e ser destinada ao uso exclusivo de uma organização.</p>
+<h4>c) Nuvem híbrida</h4>
+<p>É a composição de duas ou mais infraestruturas distintas de nuvem — por exemplo, privada e pública — que permanecem entidades separadas, mas são conectadas por tecnologia que permite portabilidade de dados ou aplicações.</p>
+<p class="ex"><strong>Exemplo:</strong> uma organização mantém dados altamente sensíveis em uma nuvem privada e utiliza recursos de nuvem pública para aplicações de atendimento ao cidadão, integrando os ambientes por conexão segura e mecanismos de identidade federada.</p>
+<p><strong>Implicações de segurança:</strong></p>
+<ul>
+<li>É necessário estabelecer controles coerentes entre ambientes, sem presumir que uma política aplicada em um deles se propague automaticamente ao outro.</li>
+<li>Integrações, APIs, túneis de rede, federação de identidades e movimentação de dados podem ampliar a superfície de ataque.</li>
+<li>Devem ser definidos responsáveis por cada componente e por cada fluxo de informação.</li>
+<li>A classificação da informação deve orientar onde os dados podem ser armazenados e processados.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> híbrida não significa apenas utilizar equipamentos locais e serviços externos. O conceito pressupõe integração entre infraestruturas de nuvem distintas. Também não significa que todos os recursos estejam fundidos em uma única infraestrutura.</p>
+<h4>d) Ambiente multicloud</h4>
+<p>É o uso de serviços de nuvem de dois ou mais provedores. Pode envolver provedores de nuvem pública diferentes e, conforme a arquitetura adotada, coexistir com uma estratégia híbrida.</p>
+<p class="ex"><strong>Exemplo:</strong> uma organização utiliza um provedor para hospedar aplicações, outro para serviços de análise de dados e um terceiro para cópias de segurança.</p>
+<p><strong>Implicações de segurança:</strong></p>
+<ul>
+<li>Cada provedor possui serviços, nomenclaturas, controles e modelos de configuração próprios.</li>
+<li>A organização precisa manter inventário, governança de identidades, registros de auditoria e políticas de segurança consistentes.</li>
+<li>A centralização da visibilidade é importante para detectar ataques que atravessem provedores.</li>
+<li>A dependência de múltiplos fornecedores pode reduzir certos riscos de concentração, mas aumenta a complexidade operacional e de governança.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> multicloud não é sinônimo de nuvem híbrida. Multicloud enfatiza a utilização de múltiplos provedores; nuvem híbrida enfatiza a composição integrada de diferentes infraestruturas de nuvem. Um ambiente pode ser híbrido e multicloud ao mesmo tempo.</p>
+<h3 id="s4">4.1.3. Comparação dos modelos de implantação</h3><label class="ok"><input type="checkbox" data-k="s4"> estudado</label>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th>Característica central</th>
+<th>Exemplo</th>
+<th>Principal atenção de segurança</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pública</td>
+<td>Infraestrutura oferecida por provedor para diversos clientes</td>
+<td>Serviço contratado de um provedor público</td>
+<td>Configuração do cliente e isolamento lógico</td>
+</tr>
+<tr>
+<td>Privada</td>
+<td>Uso exclusivo de uma organização</td>
+<td>Nuvem exclusiva de um órgão</td>
+<td>Capacidade interna de operar e proteger a infraestrutura</td>
+</tr>
+<tr>
+<td>Híbrida</td>
+<td>Integração entre infraestruturas distintas de nuvem</td>
+<td>Nuvem privada integrada à pública</td>
+<td>Segurança das conexões, identidades e fluxos de dados</td>
+</tr>
+<tr>
+<td>Multicloud</td>
+<td>Uso de mais de um provedor</td>
+<td>Dois ou mais provedores públicos</td>
+<td>Governança e controles consistentes entre provedores</td>
+</tr>
+</tbody>
+</table></div>
+<figure><figcaption>Classifique o ambiente: marque as condições</figcaption><label class="sw"><input type="checkbox" id="c1"> Uso exclusivo de uma organização</label><label class="sw"><input type="checkbox" id="c2"> Infraestruturas de nuvem distintas e integradas</label><label class="sw"><input type="checkbox" id="c3"> Serviços de 2 ou mais provedores</label><output id="o1"></output><small>Pressupõe que há características de nuvem (NIST).</small></figure><h3 id="s5">4.1.4. Modelos de serviço: IaaS, PaaS e SaaS</h3><label class="ok"><input type="checkbox" data-k="s5"> estudado</label>
+<p>Embora não estejam listados expressamente nos subitens, esses modelos são fundamentais para compreender a responsabilidade de segurança em nuvem.</p>
+<ul>
+<li><strong>IaaS (Infrastructure as a Service — Infraestrutura como Serviço):</strong> o provedor oferece recursos fundamentais, como processamento, armazenamento e rede virtualizada. O cliente normalmente administra sistemas operacionais, aplicações, dados, identidades e configurações que estiverem sob sua responsabilidade.<ul>
+<li class="ex"><em>Exemplo:</em> contratar máquinas virtuais e instalar nelas o sistema operacional e a aplicação institucional.</li>
+</ul>
+</li>
+<li><strong>PaaS (Platform as a Service — Plataforma como Serviço):</strong> o provedor oferece uma plataforma gerenciada para desenvolver, executar ou hospedar aplicações. O cliente concentra-se na aplicação, nos dados, nas identidades e nas configurações disponibilizadas ao consumidor.<ul>
+<li class="ex"><em>Exemplo:</em> publicar uma aplicação em um serviço gerenciado de hospedagem, sem administrar diretamente o sistema operacional dos servidores.</li>
+</ul>
+</li>
+<li><strong>SaaS (Software as a Service — Software como Serviço):</strong> o provedor disponibiliza uma aplicação pronta, normalmente acessada por navegador ou cliente, e administra grande parte da pilha tecnológica.<ul>
+<li class="ex"><em>Exemplo:</em> utilizar uma plataforma corporativa de correio eletrônico e colaboração como serviço.</li>
+</ul>
+</li>
+</ul>
+<p class="dist"><strong>Distinção importante:</strong> IaaS, PaaS e SaaS são modelos de serviço; pública, privada, híbrida e multicloud são modelos ou estratégias de implantação. Uma nuvem pública pode oferecer IaaS, PaaS e SaaS.</p>
+<p class="dist"><strong>Regra geral:</strong> quanto mais gerenciado for o serviço (de IaaS para PaaS e SaaS), maior tende a ser a parcela de infraestrutura administrada pelo provedor. Isso não elimina a responsabilidade do cliente por usuários, permissões, dados, configurações e uso seguro do serviço.</p>
+<h2 id="s6">4.2. Gestão de identidades e acessos em nuvem</h2>
+<h3 id="s7">4.2.1. Identidade digital</h3><label class="ok"><input type="checkbox" data-k="s7"> estudado</label>
+<p><strong>Identidade digital</strong> é a representação, em um sistema, de uma entidade que pode ser autenticada e receber autorizações. A entidade pode ser uma pessoa, aplicação, dispositivo, serviço, máquina virtual ou outra carga de trabalho.</p>
+<p>Uma identidade pode conter atributos como identificador, nome, departamento, vínculo, grupos, função, estado da conta e métodos de autenticação.</p>
+<p class="ex"><strong>Exemplo:</strong> uma servidora possui uma identidade corporativa associada ao seu vínculo institucional, enquanto uma aplicação possui uma identidade própria para acessar um banco de dados.</p>
+<p class="dist"><strong>Distinções:</strong></p>
+<ul>
+<li><strong>Identidade:</strong> representa quem ou o que está tentando acessar.</li>
+<li><strong>Conta:</strong> registro técnico pelo qual a identidade é representada em determinado sistema. Uma pessoa pode possuir contas em vários sistemas.</li>
+<li><strong>Credencial:</strong> elemento usado para comprovar a identidade, como senha, certificado, chave ou token.</li>
+<li><strong>Permissão:</strong> autorização para executar uma ação sobre um recurso.</li>
+<li><strong>Sessão:</strong> contexto de acesso estabelecido após a autenticação, sujeito a controles como expiração e revalidação.</li>
+</ul>
+<h3 id="s8">4.2.2. IAM — Identity and Access Management</h3><label class="ok"><input type="checkbox" data-k="s8"> estudado</label>
+<p><strong>IAM (Gestão de Identidades e Acessos)</strong> é o conjunto de políticas, processos, tecnologias e controles utilizados para administrar identidades e determinar quais recursos podem ser acessados, por quem, em quais condições e para realizar quais ações.</p>
+<p>O IAM em nuvem normalmente abrange:</p>
+<ul>
+<li>criação, alteração, revisão, suspensão e exclusão de identidades;</li>
+<li>autenticação de usuários e cargas de trabalho;</li>
+<li>autorização e aplicação de políticas de acesso;</li>
+<li>gestão de grupos, funções e atributos;</li>
+<li>federação de identidades e logon único;</li>
+<li>autenticação multifator;</li>
+<li>gestão de credenciais, segredos, certificados e chaves;</li>
+<li>auditoria de acessos e revisão periódica de privilégios.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> ao ingressar na organização, uma pessoa recebe uma identidade corporativa e permissões compatíveis com sua função. Ao mudar de setor, seus acessos são ajustados; ao desligar-se, a conta é desabilitada e as credenciais e sessões são revogadas.</p>
+<p class="peg"><strong>Pegadinha:</strong> IAM não é apenas gerenciamento de senhas. Abrange o ciclo de vida das identidades, autenticação, autorização, governança, auditoria e, em muitos ambientes, identidades não humanas.</p>
+<h3 id="s9">4.2.3. Autenticação, autorização e auditoria</h3><label class="ok"><input type="checkbox" data-k="s9"> estudado</label>
+<p>Esses três conceitos são relacionados, mas não equivalentes:</p>
+<ul>
+<li><strong>Autenticação:</strong> processo de verificar a identidade alegada.<ul>
+<li class="ex"><em>Exemplo:</em> a pessoa comprova sua identidade por senha e chave de segurança.</li>
+</ul>
+</li>
+<li><strong>Autorização:</strong> processo de determinar quais ações a identidade autenticada pode executar.<ul>
+<li class="ex"><em>Exemplo:</em> após autenticar-se, a pessoa pode consultar relatórios, mas não alterar configurações de rede.</li>
+</ul>
+</li>
+<li><strong>Auditoria (accountability):</strong> registro e análise das ações realizadas, permitindo atribuição de responsabilidade e investigação.<ul>
+<li class="ex"><em>Exemplo:</em> o log registra qual identidade acessou um cofre, qual segredo foi consultado e quando isso ocorreu.</li>
+</ul>
+</li>
+</ul>
+<p class="peg"><strong>Pegadinha clássica:</strong> autenticar não significa estar autorizado a acessar todos os recursos. A autenticação responde “quem é?”; a autorização responde “o que pode fazer?”. A auditoria permite verificar “o que fez?”.</p>
+<h3 id="s10">4.2.4. Princípio do menor privilégio</h3><label class="ok"><input type="checkbox" data-k="s10"> estudado</label>
+<p>O <strong>princípio do menor privilégio</strong> determina que cada identidade receba <mark>apenas as permissões estritamente necessárias</mark> para executar suas tarefas, pelo período necessário.</p>
+<p class="ex"><strong>Exemplo:</strong> um analista que precisa consultar métricas recebe permissão de leitura, mas não permissão para excluir máquinas virtuais ou alterar políticas de segurança.</p>
+<p>Aplicações práticas:</p>
+<ul>
+<li>evitar contas administrativas permanentes para atividades comuns;</li>
+<li>separar funções de administração, operação e auditoria;</li>
+<li>conceder permissões específicas e limitadas;</li>
+<li>revisar acessos periodicamente;</li>
+<li>remover permissões quando deixarem de ser necessárias;</li>
+<li>usar elevação temporária de privilégios quando apropriado.</li>
+</ul>
+<p class="dist"><strong>Distinção:</strong> menor privilégio limita o alcance das permissões. <strong>Necessidade de conhecer (need to know)</strong> restringe o acesso à informação necessária para determinada atividade. Os princípios são complementares, mas não idênticos.</p>
+<h3 id="s11">4.2.5. RBAC, ABAC e políticas de acesso</h3><label class="ok"><input type="checkbox" data-k="s11"> estudado</label>
+<ul>
+<li><strong>RBAC (Role-Based Access Control — controle de acesso baseado em papéis):</strong> permissões são associadas a papéis ou funções, e usuários recebem esses papéis.<ul>
+<li class="ex"><em>Exemplo:</em> o papel “Administrador de Banco de Dados” permite executar tarefas de administração do banco.</li>
+</ul>
+</li>
+<li><strong>ABAC (Attribute-Based Access Control — controle de acesso baseado em atributos):</strong> decisões consideram atributos da identidade, do recurso, da ação e do contexto.<ul>
+<li class="ex"><em>Exemplo:</em> permitir acesso a um documento apenas se a pessoa pertencer à unidade responsável, estiver em dispositivo gerenciado e acessar a partir de uma localização ou condição aprovada.</li>
+</ul>
+</li>
+<li><strong>Políticas baseadas em recursos:</strong> controles são associados diretamente ao recurso ou serviço, indicando quais identidades podem acessá-lo.<ul>
+<li class="ex"><em>Exemplo:</em> uma política vinculada a um repositório de armazenamento permite leitura apenas a uma aplicação específica.</li>
+</ul>
+</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> RBAC não significa que todos os usuários com o mesmo cargo devam necessariamente ter acesso irrestrito aos mesmos dados. Papéis precisam ser bem delimitados e podem ser combinados com atributos, condições e políticas específicas.</p>
+<h3 id="s12">4.2.6. Identidades humanas e não humanas</h3><label class="ok"><input type="checkbox" data-k="s12"> estudado</label>
+<p><strong>Identidades humanas</strong> representam pessoas, como servidores, empregados, fornecedores e administradores.</p>
+<p><strong>Identidades não humanas</strong> representam aplicações, serviços, processos automatizados, dispositivos e cargas de trabalho. Também podem ser chamadas de identidades de máquina ou de workload identities, conforme o contexto.</p>
+<p class="ex"><strong>Exemplo:</strong> uma função de execução de aplicação recebe uma identidade de serviço para ler objetos de um armazenamento, sem precisar guardar uma senha estática no código.</p>
+<p><strong>Riscos e controles:</strong></p>
+<ul>
+<li>credenciais de máquina podem permanecer ativas por longos períodos;</li>
+<li>segredos embutidos em código, imagens de contêiner ou arquivos de configuração podem ser expostos;</li>
+<li>permissões excessivas podem permitir movimentação lateral;</li>
+<li>devem ser preferidas identidades gerenciadas, credenciais de curta duração, rotação e escopo mínimo.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> IAM não se limita a usuários humanos. Aplicações e serviços também precisam de identidades, autenticação e autorização.</p>
+<h3 id="s13">4.2.7. Federação de identidades e logon único</h3><label class="ok"><input type="checkbox" data-k="s13"> estudado</label>
+<p><strong>Federação de identidades</strong> permite que uma organização ou sistema confie em uma identidade autenticada por outro provedor de identidade, segundo uma relação de confiança e protocolos estabelecidos.</p>
+<p><strong>SSO (Single Sign-On — logon único)</strong> permite que o usuário, após autenticar-se em um provedor de identidade, acesse múltiplas aplicações integradas sem realizar um novo processo completo de autenticação para cada uma, respeitadas as políticas de sessão.</p>
+<p>Protocolos e padrões comuns:</p>
+<ul>
+<li><strong>SAML 2.0:</strong> padrão baseado em XML, amplamente usado para intercâmbio de declarações de autenticação e atributos entre provedor de identidade e aplicação.</li>
+<li><strong>OpenID Connect (OIDC):</strong> camada de identidade construída sobre OAuth 2.0, utilizada para autenticação e obtenção de informações de identidade.</li>
+<li><strong>OAuth 2.0:</strong> estrutura de autorização delegada; <mark>não é, isoladamente, um protocolo de autenticação</mark>.</li>
+<li><strong>SCIM:</strong> padrão para provisionamento e gerenciamento de identidades entre sistemas.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> um usuário autentica-se no provedor corporativo e acessa uma aplicação SaaS integrada por SAML ou OIDC, sem manter uma senha local independente na aplicação.</p>
+<p class="peg"><strong>Pegadinha importante:</strong> OAuth 2.0 trata de autorização delegada; OIDC acrescenta uma camada de autenticação sobre OAuth 2.0. SSO é uma experiência/capacidade de acesso, não um protocolo específico.</p>
+<h3 id="s14">4.2.8. Microsoft Entra ID</h3><label class="ok"><input type="checkbox" data-k="s14"> estudado</label>
+<p><strong>Microsoft Entra ID</strong> é o serviço de gerenciamento de identidades e acessos em nuvem da Microsoft, anteriormente denominado <strong>Azure Active Directory (Azure AD)</strong>. Ele fornece recursos de identidade para usuários, grupos, aplicações e dispositivos, além de autenticação, SSO, federação e políticas de acesso.</p>
+<p>Entre suas capacidades relevantes estão:</p>
+<ul>
+<li>autenticação de usuários e aplicações;</li>
+<li>gerenciamento de usuários, grupos e registros de aplicações;</li>
+<li>SSO para aplicações integradas;</li>
+<li>autenticação multifator (MFA);</li>
+<li>Acesso Condicional (Conditional Access);</li>
+<li>integração com identidades locais, quando configurada;</li>
+<li>gerenciamento de identidades e privilégios por recursos complementares do ecossistema Microsoft Entra;</li>
+<li>registros de entrada e auditoria.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma organização integra aplicações corporativas ao Microsoft Entra ID. Um usuário precisa realizar MFA e atender às condições de dispositivo e risco definidas pela política antes de acessar uma aplicação.</p>
+<h4>Microsoft Entra ID não é o mesmo que Active Directory Domain Services</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Microsoft Entra ID</th>
+<th>Active Directory Domain Services (AD DS)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Natureza</td>
+<td>Serviço de identidade e acesso orientado a nuvem</td>
+<td>Serviço de diretório tradicional, normalmente baseado em domínio Windows</td>
+</tr>
+<tr>
+<td>Protocolos e recursos típicos</td>
+<td>OAuth 2.0, OIDC, SAML, tokens, SSO e APIs</td>
+<td>Kerberos, LDAP, NTLM, Group Policy</td>
+</tr>
+<tr>
+<td>Administração</td>
+<td>Identidades, aplicações, dispositivos e acesso a serviços</td>
+<td>Domínios, unidades organizacionais, computadores e políticas de domínio</td>
+</tr>
+<tr>
+<td>Uso típico</td>
+<td>Acesso a aplicações SaaS e recursos modernos</td>
+<td>Autenticação e administração de recursos integrados a domínio tradicional</td>
+</tr>
+</tbody>
+</table></div>
+<p class="dist"><strong>Atenção:</strong> Microsoft Entra ID não é simplesmente “o Active Directory na nuvem” com todas as funcionalidades do AD DS. Os serviços têm arquiteturas e finalidades relacionadas, mas distintas. Uma organização pode integrar ou sincronizar identidades entre ambientes, conforme a solução adotada.</p>
+<h4>Acesso Condicional</h4>
+<p>O <strong>Acesso Condicional</strong> avalia sinais — como identidade, aplicação, dispositivo, localização, risco e contexto — para aplicar decisões de acesso.</p>
+<p class="ex"><strong>Exemplo:</strong> exigir MFA quando o acesso ocorre de um dispositivo não gerenciado ou bloquear uma tentativa classificada como de alto risco.</p>
+<p class="dist"><strong>Distinção:</strong> MFA é um método/controle de autenticação; Acesso Condicional é um mecanismo de decisão de política que pode exigir MFA, bloquear acesso, limitar sessão ou aplicar outra condição. Não são sinônimos.</p>
+<figure><figcaption>Da identidade ao registro</figcaption><div class="flow"><div class="bx "><b>Autenticação</b><span>quem é?</span></div><i>➜</i><div class="bx "><b>Autorização</b><span>o que pode fazer?</span></div><i>➜</i><div class="bx "><b>Auditoria</b><span>o que fez?</span></div></div><p><b>Simule o Acesso Condicional</b> (política de exemplo)</p><label class="sw"><input type="checkbox" id="a1"> Dispositivo não gerenciado</label><label class="sw"><input type="checkbox" id="a2"> Tentativa de alto risco</label><output id="o2"></output></figure><h2 id="s15">4.3. Configuração segura de nuvem</h2>
+<h3 id="s16">4.3.1. Configuração segura (secure configuration)</h3><label class="ok"><input type="checkbox" data-k="s16"> estudado</label>
+<p><strong>Configuração segura</strong> é o processo de definir, implementar, validar e manter parâmetros de serviços e recursos de nuvem de forma a reduzir exposição, vulnerabilidades e oportunidades de uso indevido, em conformidade com requisitos de negócio, risco e regulamentação.</p>
+<p>Abrange, entre outros:</p>
+<ul>
+<li>autenticação e autorização;</li>
+<li>exposição de rede e conectividade;</li>
+<li>criptografia e gestão de chaves;</li>
+<li>registro e monitoramento;</li>
+<li>configurações de armazenamento e compartilhamento;</li>
+<li>atualização e hardening;</li>
+<li>segregação de ambientes;</li>
+<li>proteção de APIs;</li>
+<li>cópias de segurança e recuperação;</li>
+<li>configurações de serviços gerenciados.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> ao criar um armazenamento de objetos, a organização bloqueia acesso público por padrão, exige criptografia, registra operações administrativas e concede acesso apenas a identidades autorizadas.</p>
+<p class="dist"><strong>Distinção:</strong> configuração segura não é uma atividade realizada apenas na implantação inicial. É um processo contínuo, pois serviços, ameaças, permissões e requisitos mudam.</p>
+<h3 id="s17">4.3.2. Hardening</h3><label class="ok"><input type="checkbox" data-k="s17"> estudado</label>
+<p><strong>Hardening</strong> é o fortalecimento da configuração de um sistema, serviço ou componente por meio da redução de funcionalidades desnecessárias, remoção de padrões inseguros e aplicação de controles técnicos.</p>
+<p class="ex"><strong>Exemplo:</strong> desabilitar portas e serviços não utilizados, remover contas padrão, restringir protocolos antigos e aplicar parâmetros seguros em uma máquina virtual.</p>
+<p class="dist"><strong>Diferença entre hardening e configuração segura:</strong></p>
+<ul>
+<li>hardening é uma parte da configuração segura, com foco no fortalecimento do componente;</li>
+<li>configuração segura tem escopo mais amplo e inclui também arquitetura, identidade, rede, dados, monitoramento, governança e operação.</li>
+</ul>
+<h3 id="s18">4.3.3. Baselines e benchmarks de segurança</h3><label class="ok"><input type="checkbox" data-k="s18"> estudado</label>
+<p><strong>Baseline de segurança</strong> é uma configuração mínima ou padrão aprovado que serve de referência para implantar e avaliar recursos.</p>
+<p><strong>Benchmark de segurança</strong> é um conjunto estruturado de recomendações e parâmetros de configuração para determinada tecnologia ou plataforma.</p>
+<p class="ex"><strong>Exemplo:</strong> a organização define uma baseline para máquinas virtuais Linux e utiliza recomendações do CIS Benchmark para avaliar configurações do sistema operacional.</p>
+<p>Referências comuns:</p>
+<ul>
+<li><strong>CIS Benchmarks:</strong> recomendações de configuração segura para sistemas, serviços e plataformas.</li>
+<li><strong>NIST SP 800-53:</strong> catálogo de controles de segurança e privacidade.</li>
+<li><strong>NIST SP 800-190:</strong> orientações de segurança para contêineres de aplicações.</li>
+<li><strong>NIST SP 800-207:</strong> arquitetura Zero Trust.</li>
+<li><strong>Microsoft Cloud Security Benchmark:</strong> conjunto de recomendações de segurança para ambientes Microsoft Azure, com controles organizados por domínios.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> benchmark não é necessariamente uma certificação nem garante, sozinho, que o ambiente esteja seguro. É uma referência para avaliação e implementação de controles, que deve ser adaptada ao contexto.</p>
+<h3 id="s19">4.3.4. Gestão da configuração e desvio de configuração</h3><label class="ok"><input type="checkbox" data-k="s19"> estudado</label>
+<p><strong>Gestão de configuração</strong> compreende identificar, registrar, controlar e acompanhar configurações dos ativos e serviços.</p>
+<p><strong>Desvio de configuração (configuration drift)</strong> ocorre quando o estado real de um recurso se afasta da configuração aprovada ou esperada.</p>
+<p class="ex"><strong>Exemplo:</strong> uma regra de firewall inicialmente restrita é alterada manualmente para permitir acesso amplo à internet. O ambiente passa a divergir da baseline.</p>
+<p>Controles recomendados:</p>
+<ul>
+<li>infraestrutura como código (IaC);</li>
+<li>revisão e aprovação de alterações;</li>
+<li>versionamento de templates;</li>
+<li>detecção contínua de desvios;</li>
+<li>correção automatizada quando segura e autorizada;</li>
+<li>inventário atualizado;</li>
+<li>segregação de funções e trilhas de auditoria.</li>
+</ul>
+<p class="dist"><strong>Distinção:</strong> gestão de mudanças controla a introdução de alterações; gestão de configuração mantém a visão e o controle do estado dos itens; detecção de drift identifica divergências entre o estado observado e o desejado.</p>
+<h3 id="s20">4.3.5. Infraestrutura como código (IaC)</h3><label class="ok"><input type="checkbox" data-k="s20"> estudado</label>
+<p><strong>Infrastructure as Code</strong> é a prática de definir e provisionar infraestrutura por meio de arquivos declarativos ou código versionado, em vez de depender exclusivamente de configurações manuais.</p>
+<p class="ex"><strong>Exemplo:</strong> uma equipe define redes, máquinas virtuais, regras de firewall e permissões em templates revisados e armazenados em repositório de código.</p>
+<p>Benefícios de segurança:</p>
+<ul>
+<li>repetibilidade e padronização;</li>
+<li>revisão por pares antes da implantação;</li>
+<li>rastreabilidade de alterações;</li>
+<li>detecção de configurações inadequadas antes do provisionamento;</li>
+<li>reconstrução consistente de ambientes.</li>
+</ul>
+<p>Riscos:</p>
+<ul>
+<li>templates podem conter permissões excessivas;</li>
+<li>segredos podem ser gravados indevidamente em arquivos;</li>
+<li>uma alteração maliciosa pode se propagar para muitos recursos;</li>
+<li>módulos e dependências podem conter vulnerabilidades.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> <mark>automatizar não significa tornar seguro</mark>. IaC reproduz tanto configurações corretas quanto erros, podendo disseminar uma configuração insegura em larga escala.</p>
+<h3 id="s21">4.3.6. Segurança de rede em nuvem</h3><label class="ok"><input type="checkbox" data-k="s21"> estudado</label>
+<p>A configuração segura de rede procura limitar a conectividade ao necessário e controlar os fluxos entre usuários, aplicações, serviços e ambientes.</p>
+<p>Controles típicos:</p>
+<ul>
+<li>segmentação de redes e sub-redes;</li>
+<li>regras de entrada e saída restritivas;</li>
+<li>firewalls de rede e de aplicação;</li>
+<li>VPN ou conectividade privada, quando apropriado;</li>
+<li>proteção contra negação de serviço;</li>
+<li>controle de DNS e resolução de nomes;</li>
+<li>inspeção e registro de tráfego;</li>
+<li>proteção de APIs e endpoints;</li>
+<li>princípio de negar por padrão e permitir explicitamente o necessário.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> um banco de dados não recebe conexões diretamente da internet; aceita tráfego apenas da camada de aplicação autorizada, em uma rede segmentada.</p>
+<p class="dist"><strong>Distinções:</strong></p>
+<ul>
+<li><strong>Firewall de rede:</strong> controla tráfego conforme regras de rede, como endereço, porta e protocolo.</li>
+<li><strong>WAF (Web Application Firewall):</strong> protege aplicações web contra padrões de ataque na camada de aplicação, como determinadas formas de injeção e exploração de requisições.</li>
+<li><strong>Grupo de segurança/regra de segurança de rede:</strong> mecanismo de filtragem associado a interfaces, sub-redes ou recursos, conforme o provedor.</li>
+<li><strong>Segmentação:</strong> separa domínios de comunicação; não é, por si só, sinônimo de firewall, embora possa ser implementada com controles de filtragem.</li>
+</ul>
+<h3 id="s22">4.3.7. Exposição pública e armazenamento</h3><label class="ok"><input type="checkbox" data-k="s22"> estudado</label>
+<p>Configurações de armazenamento devem impedir exposição não intencional de dados.</p>
+<p>Boas práticas:</p>
+<ul>
+<li>bloquear acesso público por padrão;</li>
+<li>conceder acesso por identidade e finalidade;</li>
+<li>utilizar links compartilhados com prazo e escopo limitados;</li>
+<li>aplicar criptografia em repouso e em trânsito;</li>
+<li>monitorar alterações de políticas;</li>
+<li>classificar dados e aplicar regras de retenção;</li>
+<li>evitar credenciais e segredos em objetos armazenados;</li>
+<li>testar permissões efetivas.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> um bucket de armazenamento com documentos internos deve permitir leitura apenas a uma aplicação autorizada e a um grupo específico, e não a qualquer usuário da internet.</p>
+<p class="peg"><strong>Pegadinha:</strong> criptografar um objeto não corrige uma política de acesso público. <mark>Criptografia e controle de acesso são controles complementares</mark>.</p>
+<h3 id="s23">4.3.8. CSPM e gestão da postura de segurança</h3><label class="ok"><input type="checkbox" data-k="s23"> estudado</label>
+<p><strong>CSPM (Cloud Security Posture Management)</strong> refere-se a ferramentas e processos para avaliar continuamente a postura de segurança de ambientes de nuvem, identificando configurações incorretas, violações de políticas, riscos e desvios de conformidade.</p>
+<p class="ex"><strong>Exemplo:</strong> uma solução CSPM detecta que uma máquina virtual possui porta administrativa exposta à internet ou que um armazenamento permite acesso público.</p>
+<p class="dist"><strong>Distinções:</strong></p>
+<ul>
+<li>CSPM concentra-se na postura e configuração de recursos de nuvem.</li>
+<li><strong>CWPP (Cloud Workload Protection Platform)</strong> concentra-se na proteção de cargas de trabalho, como máquinas virtuais, contêineres e funções.</li>
+<li><strong>CIEM (Cloud Infrastructure Entitlement Management)</strong> concentra-se em permissões e direitos de acesso em infraestrutura de nuvem.</li>
+<li><strong>CNAPP (Cloud-Native Application Protection Platform)</strong> integra capacidades de segurança de aplicações nativas de nuvem, podendo reunir CSPM, CWPP, CIEM e recursos de segurança no ciclo de desenvolvimento.</li>
+</ul>
+<p>As fronteiras comerciais entre essas categorias podem variar entre fabricantes; para prova, é importante identificar o foco predominante de cada sigla.</p>
+<figure><figcaption>Siglas de postura: o foco de cada uma</figcaption><div class="bx wrap"><b>CNAPP</b><span>integra capacidades (pode incluir desenvolvimento)</span><div class="flow"><div class="bx "><b>CSPM</b><span>configuração e postura</span></div><div class="bx "><b>CWPP</b><span>cargas de trabalho</span></div><div class="bx "><b>CIEM</b><span>permissões e direitos</span></div></div></div></figure><h2 id="s24">4.4. Proteção de cargas de trabalho e dados</h2>
+<h3 id="s25">4.4.1. Carga de trabalho (workload)</h3><label class="ok"><input type="checkbox" data-k="s25"> estudado</label>
+<p><strong>Carga de trabalho</strong> é uma aplicação, serviço, processo ou conjunto de componentes computacionais que executa uma função de negócio ou técnica. Em nuvem, pode ser executada em máquinas virtuais, contêineres, plataformas gerenciadas, funções serverless ou outros serviços.</p>
+<p class="ex"><strong>Exemplo:</strong> um sistema de protocolo eletrônico composto por uma aplicação web, uma API, um banco de dados e tarefas assíncronas constitui uma carga de trabalho.</p>
+<p class="peg"><strong>Pegadinha:</strong> carga de trabalho não é sinônimo de máquina virtual. Uma workload pode abranger vários recursos e pode ser executada sem que o cliente administre servidores.</p>
+<h3 id="s26">4.4.2. Proteção de cargas de trabalho</h3><label class="ok"><input type="checkbox" data-k="s26"> estudado</label>
+<p>A proteção de workloads envolve controles para prevenir, detectar, conter e corrigir ameaças contra aplicações e seus componentes em nuvem.</p>
+<p>Controles comuns:</p>
+<ul>
+<li>imagens e sistemas operacionais atualizados;</li>
+<li>gestão de vulnerabilidades;</li>
+<li>hardening;</li>
+<li>proteção de endpoints e processos;</li>
+<li>controle de execução e integridade;</li>
+<li>gestão de identidades de workload;</li>
+<li>segmentação de rede;</li>
+<li>proteção de APIs;</li>
+<li>logs e telemetria;</li>
+<li>isolamento e contenção;</li>
+<li>cópias de segurança e recuperação;</li>
+<li>segurança no pipeline de desenvolvimento e implantação.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma aplicação em máquina virtual utiliza agente de proteção de workload, recebe atualizações de segurança, executa com conta sem privilégios administrativos e envia logs para uma plataforma centralizada.</p>
+<h3 id="s27">4.4.3. Máquinas virtuais, contêineres e serverless</h3><label class="ok"><input type="checkbox" data-k="s27"> estudado</label>
+<ul>
+<li><strong>Máquina virtual (VM):</strong> ambiente computacional virtualizado que executa seu próprio sistema operacional convidado.<ul>
+<li><em>Risco/controle:</em> vulnerabilidades do sistema operacional, exposição de serviços, imagens desatualizadas e privilégios excessivos; aplicar hardening, patching, proteção de endpoint e segmentação.</li>
+</ul>
+</li>
+<li><strong>Contêiner:</strong> unidade de empacotamento e execução de aplicação com dependências, que <mark>compartilha o kernel do sistema operacional hospedeiro</mark>.<ul>
+<li><em>Risco/controle:</em> imagens vulneráveis, execução como root, capacidades excessivas, segredos embutidos e escape de contêiner; usar imagens mínimas e confiáveis, varredura, assinatura, usuário não privilegiado, isolamento e políticas restritivas.</li>
+</ul>
+</li>
+<li><strong>Serverless/FaaS:</strong> modelo em que o provedor administra a infraestrutura de execução e o cliente implanta funções ou código acionado por eventos.<ul>
+<li><em>Risco/controle:</em> permissões excessivas da função, dependências vulneráveis, exposição de endpoints, eventos maliciosos e vazamento de segredos; aplicar IAM mínimo, validação de entradas, proteção de segredos e monitoramento.</li>
+</ul>
+</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> contêiner não é uma máquina virtual leve em sentido estrito. Em geral, contêineres compartilham o kernel do host, enquanto VMs executam sistemas operacionais convidados sobre uma camada de virtualização. Contêineres e VMs podem coexistir: é comum executar contêineres dentro de VMs.</p>
+<figure><figcaption>VM × contêiner (de cima para baixo)</figcaption><div class="two"><div class="st"><b>Máquinas virtuais</b><span class="">App A | App B</span><span class="hi">SO convidado | SO convidado</span><span class="">Virtualização</span><span class="">Hardware</span></div><div class="st"><b>Contêineres</b><span class="">App A | App B</span><span class="">Dependências de cada app</span><span class="hi">Kernel do host compartilhado</span><span class="">Hardware ou VM</span></div></div></figure><h3 id="s28">4.4.4. Segurança de imagens e registros de contêineres</h3><label class="ok"><input type="checkbox" data-k="s28"> estudado</label>
+<p>A imagem de contêiner é um artefato que contém a aplicação e suas dependências. Um registro (registry) armazena e distribui imagens.</p>
+<p>Boas práticas:</p>
+<ul>
+<li>utilizar imagens-base confiáveis e mantidas;</li>
+<li>reduzir componentes desnecessários;</li>
+<li>verificar vulnerabilidades e licenças das dependências;</li>
+<li>assinar imagens e validar sua origem;</li>
+<li>controlar quem pode publicar e baixar imagens;</li>
+<li>não inserir senhas, tokens ou chaves na imagem;</li>
+<li>reconstruir imagens quando houver correções;</li>
+<li>aplicar políticas de admissão antes da execução.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> o pipeline de CI/CD bloqueia a publicação de uma imagem que contenha vulnerabilidade crítica não aceita pela política ou um segredo detectado no sistema de arquivos.</p>
+<p class="dist"><strong>Distinção:</strong> varredura de imagem analisa o artefato; proteção em tempo de execução observa o comportamento do contêiner ativo. São controles complementares.</p>
+<h3 id="s29">4.4.5. Orquestração de contêineres</h3><label class="ok"><input type="checkbox" data-k="s29"> estudado</label>
+<p><strong>Orquestração de contêineres</strong> é a automação da implantação, do escalonamento, da comunicação, da recuperação e da administração de contêineres em um conjunto de máquinas.</p>
+<p>O Kubernetes é um exemplo amplamente utilizado. Sua segurança envolve:</p>
+<ul>
+<li>autenticação e autorização de usuários e componentes;</li>
+<li>RBAC do cluster;</li>
+<li>proteção do plano de controle e da API;</li>
+<li>isolamento entre namespaces;</li>
+<li>políticas de rede;</li>
+<li>segurança de pods e contêineres;</li>
+<li>gestão de segredos;</li>
+<li>controle de admissão;</li>
+<li>atualização de nós e componentes;</li>
+<li>auditoria e monitoramento.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> em um cluster Kubernetes, uma aplicação recebe uma conta de serviço com permissões apenas para consultar os objetos necessários em seu namespace, e uma política de rede impede comunicação direta com outros serviços não autorizados.</p>
+<p class="peg"><strong>Pegadinhas:</strong></p>
+<ul>
+<li>namespace é uma forma de organização e isolamento lógico, mas <mark>não constitui, sozinho, uma fronteira de segurança completa</mark>;</li>
+<li>RBAC controla ações sobre recursos da API, mas não substitui políticas de rede ou segurança do contêiner;</li>
+<li>Secret do Kubernetes é um objeto para armazenar dados sensíveis, mas sua mera utilização não garante proteção suficiente: devem ser avaliados criptografia em repouso, RBAC, acesso ao etcd, rotação e integração com cofres externos;</li>
+<li>o plano de controle também precisa ser protegido; não basta proteger apenas os pods.</li>
+</ul>
+<h3 id="s30">4.4.6. Proteção de dados em nuvem</h3><label class="ok"><input type="checkbox" data-k="s30"> estudado</label>
+<p>A proteção de dados deve considerar o ciclo de vida da informação: criação, coleta, armazenamento, processamento, transmissão, compartilhamento, arquivamento e descarte.</p>
+<p>Controles fundamentais:</p>
+<ul>
+<li>classificação e inventário de dados;</li>
+<li>controle de acesso e segregação;</li>
+<li>criptografia em trânsito e em repouso;</li>
+<li>gestão de chaves criptográficas;</li>
+<li>prevenção contra perda de dados (DLP);</li>
+<li>mascaramento, anonimização ou pseudonimização, conforme o caso;</li>
+<li>retenção e descarte seguro;</li>
+<li>backup e recuperação;</li>
+<li>monitoramento de acesso e transferência;</li>
+<li>requisitos de localização, soberania e tratamento de dados.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> dados pessoais armazenados em banco de dados gerenciado são criptografados em repouso, transmitidos por TLS, acessados por identidades de aplicação com privilégios mínimos e submetidos a políticas de retenção.</p>
+<p class="dist"><strong>Distinção:</strong> segurança da informação protege confidencialidade, integridade e disponibilidade. Privacidade trata do tratamento adequado de dados pessoais e dos direitos e expectativas dos titulares. Há interseção, mas não são conceitos equivalentes.</p>
+<h3 id="s31">4.4.7. Criptografia em trânsito e em repouso</h3><label class="ok"><input type="checkbox" data-k="s31"> estudado</label>
+<ul>
+<li><strong>Criptografia em trânsito:</strong> protege dados enquanto trafegam por redes.<ul>
+<li class="ex"><em>Exemplo:</em> utilizar TLS para proteger a comunicação entre navegador e aplicação.</li>
+</ul>
+</li>
+<li><strong>Criptografia em repouso:</strong> protege dados armazenados em discos, bancos de dados, backups e objetos.<ul>
+<li class="ex"><em>Exemplo:</em> criptografar volumes de máquinas virtuais e objetos em armazenamento.</li>
+</ul>
+</li>
+<li><strong>Criptografia em uso:</strong> conjunto de técnicas voltadas a proteger dados durante o processamento, como ambientes de execução confiáveis e computação confidencial, conforme a tecnologia.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> criptografia em repouso não protege automaticamente dados durante o processamento nem impede que uma aplicação autorizada, mas comprometida, leia os dados em texto claro.</p>
+<h3 id="s32">4.4.8. Gestão de chaves e segredos</h3><label class="ok"><input type="checkbox" data-k="s32"> estudado</label>
+<p><strong>Chave criptográfica</strong> é o valor utilizado por um algoritmo criptográfico para cifrar, decifrar, assinar ou verificar dados.</p>
+<p><strong>Segredo</strong> é uma informação confidencial utilizada para autenticação ou acesso, como senha, token, chave de API ou credencial de serviço. Uma chave criptográfica pode ser tratada como segredo, mas nem todo segredo é uma chave criptográfica.</p>
+<p>Boas práticas:</p>
+<ul>
+<li>armazenar segredos em cofres apropriados;</li>
+<li>evitar inclusão de segredos em código, imagens e repositórios;</li>
+<li>limitar quem pode consultar ou administrar chaves;</li>
+<li>rotacionar chaves e credenciais;</li>
+<li>separar funções de administração e uso;</li>
+<li>registrar operações relevantes;</li>
+<li>planejar backup, recuperação e revogação;</li>
+<li>avaliar HSM ou serviços de gestão de chaves quando o risco exigir.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma aplicação recupera uma credencial de banco de dados de um serviço de gerenciamento de segredos em tempo de execução, em vez de manter a senha em texto claro no arquivo de configuração.</p>
+<p class="dist"><strong>Distinção:</strong> KMS (Key Management Service) administra o ciclo de vida de chaves; um cofre de segredos armazena e controla o acesso a credenciais e outros segredos. Há serviços que combinam as duas capacidades, mas as funções conceituais são distintas.</p>
+<h3 id="s33">4.4.9. Backup, recuperação e resiliência</h3><label class="ok"><input type="checkbox" data-k="s33"> estudado</label>
+<p><strong>Backup</strong> é uma cópia de dados mantida para possibilitar restauração após perda, corrupção, exclusão ou incidente.</p>
+<p><strong>Recuperação</strong> é o processo de restaurar dados, sistemas e serviços a um estado operacional aceitável.</p>
+<p><strong>Resiliência</strong> é a capacidade de resistir, adaptar-se, recuperar-se e continuar prestando serviços diante de falhas, incidentes ou mudanças adversas.</p>
+<p>Boas práticas:</p>
+<ul>
+<li>definir RPO e RTO conforme impacto de negócio;</li>
+<li>manter cópias isoladas ou imutáveis quando apropriado;</li>
+<li>proteger backups com criptografia e controle de acesso;</li>
+<li>separar credenciais de produção e backup;</li>
+<li>testar restaurações periodicamente;</li>
+<li>manter cópias em domínios de falha distintos, conforme análise de risco;</li>
+<li>monitorar sucesso e integridade das cópias.</li>
+</ul>
+<p class="dist"><strong>Distinções:</strong></p>
+<ul>
+<li><strong>RPO (Recovery Point Objective):</strong> perda máxima de dados, expressa como intervalo de tempo aceitável entre o estado recuperado e o momento da interrupção.</li>
+<li><strong>RTO (Recovery Time Objective):</strong> tempo-alvo para restaurar um serviço ou processo.</li>
+<li>Backup não é sinônimo de alta disponibilidade: backup permite restauração; alta disponibilidade busca manter o serviço funcionando diante de falhas.</li>
+<li>Replicação não é necessariamente backup: <mark>exclusões ou corrupção podem ser replicadas</mark> para a cópia.</li>
+</ul>
+<figure><figcaption>RPO × RTO na linha do tempo</figcaption><div class="flow"><div class="bx "><b>Último ponto recuperável</b><span></span></div><i>➜</i><div class="bx bad"><b>⚡ Interrupção</b><span></span></div><i>➜</i><div class="bx "><b>Serviço restaurado</b><span></span></div></div><div class="two"><div class="br"><b>RPO</b> olha para trás: quanto de dado posso perder</div><div class="br"><b>RTO</b> olha para frente: em quanto tempo volto</div></div></figure><h3 id="s34">4.4.10. Monitoramento, detecção e resposta em nuvem</h3><label class="ok"><input type="checkbox" data-k="s34"> estudado</label>
+<p>A proteção de workloads e dados depende de telemetria suficiente para identificar comportamentos anômalos e investigar incidentes.</p>
+<p>Fontes de registro:</p>
+<ul>
+<li>logs de autenticação e acesso;</li>
+<li>logs de auditoria do plano de controle;</li>
+<li>logs de rede e firewall;</li>
+<li>logs de aplicações e bancos de dados;</li>
+<li>eventos de contêineres e orquestradores;</li>
+<li>alertas de ferramentas de postura e proteção de workloads.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma sequência incomum de falhas de autenticação, seguida de criação de credencial privilegiada e exportação de grande volume de dados, gera alerta e inicia procedimento de resposta.</p>
+<p class="dist"><strong>Distinções:</strong></p>
+<ul>
+<li><strong>Plano de controle (control plane):</strong> camada usada para administrar e configurar recursos da nuvem.</li>
+<li><strong>Plano de dados (data plane):</strong> camada pela qual os recursos executam operações e processam ou transportam dados.</li>
+<li>A auditoria do plano de controle registra ações administrativas; a telemetria do plano de dados pode registrar acessos e operações realizadas pelos serviços. Ambos são importantes.</li>
+</ul>
+<h2 id="s35">4.5. Responsabilidades de segurança em nuvem</h2>
+<h3 id="s36">4.5.1. Modelo de responsabilidade compartilhada</h3><label class="ok"><input type="checkbox" data-k="s36"> estudado</label>
+<p>O <strong>modelo de responsabilidade compartilhada</strong> estabelece que a segurança em nuvem é dividida entre o provedor e o cliente, de acordo com o modelo de serviço contratado, a arquitetura e os termos do contrato.</p>
+<p>Em termos gerais:</p>
+<ul>
+<li>o <strong>provedor</strong> protege a infraestrutura e os componentes que administra para entregar o serviço;</li>
+<li>o <strong>cliente/contratante</strong> protege suas identidades, dados, aplicações e configurações sob seu controle;</li>
+<li>algumas responsabilidades variam conforme IaaS, PaaS ou SaaS e conforme o serviço específico.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> em uma VM IaaS, o provedor protege o datacenter e a infraestrutura física, enquanto o cliente normalmente administra o sistema operacional convidado, as aplicações, as contas, as regras de acesso e os dados.</p>
+<p class="peg"><strong>Pegadinha central:</strong> contratar um serviço de nuvem <mark>não transfere automaticamente toda a responsabilidade</mark> pela segurança ao provedor. O cliente continua responsável por decisões e controles que permanecem sob seu domínio.</p>
+<h3 id="s37">4.5.2. Responsabilidades típicas do provedor</h3><label class="ok"><input type="checkbox" data-k="s37"> estudado</label>
+<p>Dependendo do serviço, o provedor pode ser responsável por:</p>
+<ul>
+<li>segurança física de datacenters;</li>
+<li>controle de acesso às instalações;</li>
+<li>energia, climatização e proteção ambiental;</li>
+<li>infraestrutura física de rede, armazenamento e processamento;</li>
+<li>camada de virtualização e componentes gerenciados;</li>
+<li>disponibilidade e manutenção da plataforma, conforme contrato;</li>
+<li>correções de componentes sob sua administração;</li>
+<li>controles internos, auditorias e evidências de conformidade;</li>
+<li>proteção e operação dos serviços gerenciados contratados.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> o provedor mantém controles de acesso físico ao datacenter e protege a camada de virtualização que sustenta as máquinas virtuais.</p>
+<p class="dist"><strong>Atenção:</strong> a extensão exata depende do serviço. Em SaaS, o provedor administra muito mais componentes da pilha tecnológica do que em IaaS, mas não necessariamente decide quais usuários do cliente devem ter acesso a cada documento.</p>
+<h3 id="s38">4.5.3. Responsabilidades típicas do contratante</h3><label class="ok"><input type="checkbox" data-k="s38"> estudado</label>
+<p>O cliente normalmente responde por:</p>
+<ul>
+<li>classificar os dados e definir requisitos de proteção;</li>
+<li>escolher serviços e regiões adequados;</li>
+<li>configurar identidades, grupos e permissões;</li>
+<li>proteger contas privilegiadas;</li>
+<li>habilitar MFA e políticas de acesso;</li>
+<li>configurar redes e exposição pública sob seu controle;</li>
+<li>proteger aplicações e dados;</li>
+<li>gerir segredos e credenciais;</li>
+<li>configurar logs, alertas e retenção quando disponibilizados como responsabilidade do cliente;</li>
+<li>manter sistemas operacionais e aplicações em IaaS, conforme o contrato;</li>
+<li>testar backup e recuperação;</li>
+<li>administrar usuários e desligamentos;</li>
+<li>avaliar fornecedores, riscos, requisitos legais e contratuais.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> mesmo que o provedor ofereça armazenamento com criptografia, cabe ao cliente configurar corretamente quem pode ler os objetos e evitar compartilhamentos públicos indevidos.</p>
+<h3 id="s39">4.5.4. Como a responsabilidade varia por modelo de serviço</h3><label class="ok"><input type="checkbox" data-k="s39"> estudado</label>
+<p>A tabela apresenta uma regra geral, não uma matriz universal. A fronteira real deve ser confirmada na documentação do serviço e no contrato.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Camada ou atividade</th>
+<th>IaaS</th>
+<th>PaaS</th>
+<th>SaaS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Datacenter e infraestrutura física</td>
+<td>Provedor</td>
+<td>Provedor</td>
+<td>Provedor</td>
+</tr>
+<tr>
+<td>Hardware e virtualização subjacente</td>
+<td>Provedor</td>
+<td>Provedor</td>
+<td>Provedor</td>
+</tr>
+<tr>
+<td>Sistema operacional do host/serviço</td>
+<td>Provedor</td>
+<td>Provedor</td>
+<td>Provedor</td>
+</tr>
+<tr>
+<td>Sistema operacional convidado da VM</td>
+<td>Cliente</td>
+<td>Em geral, provedor</td>
+<td>Provedor</td>
+</tr>
+<tr>
+<td>Runtime/plataforma gerenciada</td>
+<td>Cliente administra ou instala, conforme arquitetura</td>
+<td>Provedor administra a plataforma</td>
+<td>Provedor</td>
+</tr>
+<tr>
+<td>Aplicação</td>
+<td>Cliente</td>
+<td>Cliente desenvolve/configura; provedor mantém a plataforma</td>
+<td>Provedor mantém a aplicação; cliente configura uso e acesso</td>
+</tr>
+<tr>
+<td>Dados e classificação</td>
+<td>Cliente</td>
+<td>Cliente</td>
+<td>Cliente continua responsável pelo uso e governança dos dados</td>
+</tr>
+<tr>
+<td>Usuários, permissões e autenticação do cliente</td>
+<td>Compartilhada conforme recursos</td>
+<td>Compartilhada conforme recursos</td>
+<td>Cliente administra identidades e acessos no serviço, com capacidades fornecidas pelo provedor</td>
+</tr>
+<tr>
+<td>Configuração de rede e exposição</td>
+<td>Maior controle do cliente</td>
+<td>Compartilhada, conforme abstração do serviço</td>
+<td>Mais limitada ao que o SaaS oferece</td>
+</tr>
+</tbody>
+</table></div>
+<p class="dist"><strong>Regra de memorização:</strong> em IaaS, o cliente administra mais camadas; em PaaS, o provedor administra a plataforma; em SaaS, o provedor administra a aplicação. Em todos os casos, o cliente deve cuidar de seus dados, usuários e uso adequado do serviço.</p>
+<figure><figcaption>Quem cuida de cada camada?</figcaption><div class="tabs"><button data-m="0">IaaS</button><button data-m="1">PaaS</button><button data-m="2">SaaS</button></div><p class="key"><span class="C">Cliente</span><span class="S">Compartilhada / depende</span><span class="P">Provedor</span></p><div id="stack"></div></figure><h3 id="s40">4.5.5. Responsabilidade compartilhada não é responsabilidade dividida pela metade</h3><label class="ok"><input type="checkbox" data-k="s40"> estudado</label>
+<p>O modelo não significa uma divisão fixa de 50% para cada parte. A distribuição depende de:</p>
+<ul>
+<li>tipo de serviço;</li>
+<li>funcionalidades contratadas;</li>
+<li>configurações escolhidas;</li>
+<li>controles disponibilizados pelo provedor;</li>
+<li>contrato e acordos de nível de serviço;</li>
+<li>legislação e regulamentação aplicáveis;</li>
+<li>arquitetura de integração e operação.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> em um banco de dados totalmente gerenciado, o provedor pode administrar sistema operacional e aplicação de banco, mas o cliente ainda precisa configurar autenticação, permissões, classificação, retenção e acesso de rede conforme os recursos oferecidos.</p>
+<h3 id="s41">4.5.6. Contrato, governança e diligência sobre o provedor</h3><label class="ok"><input type="checkbox" data-k="s41"> estudado</label>
+<p>A organização deve avaliar o provedor antes e durante a contratação. A análise não deve se limitar à disponibilidade técnica ou ao preço.</p>
+<p>Aspectos relevantes:</p>
+<ul>
+<li>localização e transferência internacional de dados;</li>
+<li>subcontratados e cadeia de fornecimento;</li>
+<li>controles de acesso e segregação;</li>
+<li>criptografia e gestão de chaves;</li>
+<li>registros, monitoramento e acesso a evidências;</li>
+<li>notificação e cooperação em incidentes;</li>
+<li>continuidade, recuperação e portabilidade;</li>
+<li>eliminação ou devolução de dados ao término do contrato;</li>
+<li>auditorias, certificações e relatórios independentes;</li>
+<li>níveis de serviço e consequências de descumprimento;</li>
+<li>suporte a obrigações legais e regulatórias.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> antes de contratar um SaaS que armazenará dados pessoais, a organização verifica onde os dados serão tratados, quais suboperadores participarão, como incidentes serão comunicados e como os dados serão exportados ou eliminados ao fim do contrato.</p>
+<p class="peg"><strong>Pegadinha:</strong> certificação do provedor não significa que a configuração e o uso realizados pelo cliente estejam automaticamente conformes. Certificações e relatórios são evidências relevantes, mas não substituem avaliação de risco e governança do contratante.</p>
+<h3 id="s42">4.5.7. LGPD e papéis no tratamento de dados pessoais</h3><label class="ok"><input type="checkbox" data-k="s42"> estudado</label>
+<p>Quando houver tratamento de dados pessoais, a organização deve considerar a Lei Geral de Proteção de Dados Pessoais (LGPD), além dos requisitos de segurança da informação.</p>
+<p>Na LGPD:</p>
+<ul>
+<li><strong>Controlador:</strong> pessoa natural ou jurídica a quem competem as decisões referentes ao tratamento de dados pessoais.</li>
+<li><strong>Operador:</strong> pessoa natural ou jurídica que realiza o tratamento em nome do controlador.</li>
+<li><strong>Encarregado:</strong> pessoa indicada para atuar como canal de comunicação entre controlador, titulares e Autoridade Nacional de Proteção de Dados, nos termos da legislação e regulamentação aplicáveis.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> um órgão público define a finalidade e os meios essenciais do tratamento de dados em um sistema e contrata um provedor para hospedar e operar parte da solução. Conforme as circunstâncias concretas, o órgão pode atuar como controlador e o fornecedor como operador.</p>
+<p class="dist"><strong>Distinção essencial:</strong> os papéis de controlador e operador da LGPD <mark>não são equivalentes, de forma automática</mark>, a “provedor” e “cliente” no modelo de responsabilidade compartilhada em nuvem. A qualificação depende das decisões efetivamente tomadas sobre o tratamento. Um provedor pode, em determinadas operações, atuar como controlador independente, operador ou exercer papéis diferentes em atividades distintas.</p>
+<h2 id="s43">4.6. Quadro de revisão: conceitos que não devem ser confundidos</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Conceitos</th>
+<th>Diferença essencial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nuvem pública × dados públicos</td>
+<td>Pública descreve a disponibilização da infraestrutura; <mark>não significa que os dados sejam públicos</mark>.</td>
+</tr>
+<tr>
+<td>Nuvem privada × datacenter próprio</td>
+<td>Nuvem privada é de uso exclusivo e deve apresentar características de nuvem; datacenter próprio pode ser infraestrutura tradicional.</td>
+</tr>
+<tr>
+<td>Híbrida × multicloud</td>
+<td>Híbrida enfatiza integração entre infraestruturas distintas; multicloud enfatiza múltiplos provedores.</td>
+</tr>
+<tr>
+<td>Modelo de implantação × modelo de serviço</td>
+<td>Pública/privada/híbrida/multicloud descrevem implantação; IaaS/PaaS/SaaS descrevem o serviço oferecido.</td>
+</tr>
+<tr>
+<td>Identidade × conta × credencial</td>
+<td>Identidade representa a entidade; conta é o registro; credencial comprova a identidade.</td>
+</tr>
+<tr>
+<td>Autenticação × autorização × auditoria</td>
+<td>Verificar quem é; decidir o que pode fazer; registrar o que fez.</td>
+</tr>
+<tr>
+<td>RBAC × ABAC</td>
+<td>Permissões por papéis; decisões por atributos e contexto.</td>
+</tr>
+<tr>
+<td>OAuth 2.0 × OIDC</td>
+<td>OAuth 2.0 trata de autorização delegada; OIDC acrescenta autenticação.</td>
+</tr>
+<tr>
+<td>MFA × Acesso Condicional</td>
+<td>MFA exige múltiplos fatores; Acesso Condicional avalia sinais e aplica políticas, podendo exigir MFA.</td>
+</tr>
+<tr>
+<td>Entra ID × AD DS</td>
+<td>Serviço moderno de identidade em nuvem; serviço de diretório tradicional baseado em domínio.</td>
+</tr>
+<tr>
+<td>Hardening × configuração segura</td>
+<td>Hardening fortalece o componente; configuração segura inclui arquitetura e controles mais amplos.</td>
+</tr>
+<tr>
+<td>Baseline × benchmark</td>
+<td>Baseline é padrão de configuração aprovado; benchmark é conjunto de recomendações para avaliação e configuração.</td>
+</tr>
+<tr>
+<td>CSPM × CWPP × CIEM</td>
+<td>Postura/configuração de nuvem; proteção de workloads; permissões e direitos de acesso.</td>
+</tr>
+<tr>
+<td>VM × contêiner</td>
+<td>VM executa sistema operacional convidado; contêiner compartilha o kernel do host, em regra.</td>
+</tr>
+<tr>
+<td>Backup × replicação</td>
+<td>Backup viabiliza restauração; replicação mantém cópia sincronizada e pode replicar corrupção/exclusão.</td>
+</tr>
+<tr>
+<td>Criptografia × controle de acesso</td>
+<td>Criptografia protege o conteúdo; controle de acesso define quem pode realizar operações.</td>
+</tr>
+<tr>
+<td>Responsabilidade compartilhada × transferência integral</td>
+<td>O provedor assume determinadas camadas; o cliente continua responsável por dados, identidades e configurações sob seu controle.</td>
+</tr>
+<tr>
+<td>Provedor/cliente × controlador/operador (LGPD)</td>
+<td>Primeiro par descreve responsabilidades de segurança do serviço; segundo par descreve papéis no tratamento de dados pessoais.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s44">4.7. Cenários práticos para fixação</h2>
+<h3 id="s45">Cenário 1 — Armazenamento exposto</h3><label class="ok"><input type="checkbox" data-k="s45"> estudado</label>
+<p>Uma organização contrata armazenamento em nuvem e publica documentos internos em um contêiner ou bucket com acesso anônimo.</p>
+<ul>
+<li><strong>Falha principal:</strong> configuração inadequada de acesso.</li>
+<li><strong>Controles:</strong> bloqueio de acesso público por padrão, revisão de políticas, IAM mínimo, alertas de alteração e classificação dos dados.</li>
+<li><strong>Responsabilidade:</strong> normalmente do cliente, quanto à política e configuração de acesso que administra.</li>
+<li class="peg"><strong>Pegadinha:</strong> o fato de o provedor oferecer criptografia não impede que um usuário autorizado pela política — inclusive anônimo, se assim configurado — obtenha os dados.</li>
+</ul>
+<h3 id="s46">Cenário 2 — Conta administrativa comprometida</h3><label class="ok"><input type="checkbox" data-k="s46"> estudado</label>
+<p>Um atacante obtém a credencial de um administrador e cria recursos e permissões na conta de nuvem.</p>
+<ul>
+<li><strong>Falha principal:</strong> comprometimento de identidade privilegiada.</li>
+<li><strong>Controles:</strong> MFA resistente a phishing quando viável, privilégio mínimo, acesso privilegiado temporário, alertas para ações administrativas, proteção de credenciais e resposta a incidentes.</li>
+<li><strong>Responsabilidade:</strong> o cliente deve administrar as identidades e políticas de acesso de suas contas; o provedor pode fornecer os mecanismos de proteção.</li>
+<li class="peg"><strong>Pegadinha:</strong> MFA reduz risco, mas não elimina todos os ataques, especialmente se houver roubo de sessão, abuso de token ou comprometimento do dispositivo.</li>
+</ul>
+<h3 id="s47">Cenário 3 — Imagem vulnerável em produção</h3><label class="ok"><input type="checkbox" data-k="s47"> estudado</label>
+<p>Uma equipe publica uma imagem de contêiner com bibliotecas desatualizadas e segredo embutido.</p>
+<ul>
+<li><strong>Falhas principais:</strong> gestão inadequada de vulnerabilidades e exposição de segredos.</li>
+<li><strong>Controles:</strong> varredura no pipeline, imagens confiáveis, assinatura, gestão de segredos, atualização e política de admissão.</li>
+<li><strong>Responsabilidade:</strong> em regra, a equipe/organização que constrói e implanta a imagem deve proteger o artefato; o provedor gerencia a infraestrutura subjacente conforme o serviço.</li>
+<li class="peg"><strong>Pegadinha:</strong> o fato de o cluster ser gerenciado pelo provedor não torna automaticamente seguras as imagens implantadas pelo cliente.</li>
+</ul>
+<h3 id="s48">Cenário 4 — Uso de múltiplos provedores</h3><label class="ok"><input type="checkbox" data-k="s48"> estudado</label>
+<p>Uma organização utiliza três provedores e mantém políticas diferentes em cada um.</p>
+<ul>
+<li><strong>Risco:</strong> lacunas de governança, permissões inconsistentes e baixa visibilidade.</li>
+<li><strong>Controles:</strong> inventário centralizado, federação de identidades, padrões de configuração, gestão de postura, logs centralizados e gestão de riscos de terceiros.</li>
+<li class="peg"><strong>Pegadinha:</strong> contratar vários provedores não garante redundância efetiva. É preciso verificar dependências comuns, integração, portabilidade e testes de continuidade.</li>
+</ul>
+<h2 id="s49">4.8. Referências teóricas e normativas</h2>
+<p>As referências abaixo fundamentam os conceitos e oferecem material para aprofundamento. A edição aplicável deve ser conferida na fonte oficial, especialmente em documentos sujeitos a atualização.</p>
+<ol>
+<li><strong>NIST SP 800-145 — The NIST Definition of Cloud Computing (2011).</strong> Referência clássica para definição de computação em nuvem, cinco características essenciais, modelos de serviço e modelos de implantação.</li>
+<li><strong>NIST SP 800-144 — Guidelines on Security and Privacy in Public Cloud Computing (2011).</strong> Orientações sobre riscos e considerações de segurança e privacidade em nuvem pública.</li>
+<li><strong>NIST SP 800-146 — Cloud Computing Synopsis and Recommendations (2012).</strong> Visão geral de computação em nuvem, modelos, benefícios, riscos e recomendações.</li>
+<li><strong>NIST SP 800-210 — General Access Control Guidance for Cloud Systems (2020).</strong> Orientações sobre controle de acesso em sistemas de nuvem, incluindo diferentes modelos de serviço.</li>
+<li><strong>NIST SP 800-207 — Zero Trust Architecture (2020).</strong> Fundamenta a arquitetura Zero Trust, na qual não se presume confiança implícita apenas pela localização de rede.</li>
+<li><strong>NIST SP 800-190 — Application Container Security Guide (2017).</strong> Referência para riscos e controles de segurança em contêineres.</li>
+<li><strong>NIST SP 800-53 Rev. 5 — Security and Privacy Controls for Information Systems and Organizations.</strong> Catálogo de controles de segurança e privacidade, útil para governança, acesso, auditoria, configuração e proteção.</li>
+<li><strong>NIST Cybersecurity Framework 2.0 (2024).</strong> Estrutura de gestão de riscos cibernéticos organizada nas funções Govern, Identify, Protect, Detect, Respond e Recover.</li>
+<li><strong>ISO/IEC 27017:2015 — Code of practice for information security controls based on ISO/IEC 27002 for cloud services.</strong> Orientações de controles de segurança específicas para serviços de nuvem, incluindo responsabilidades de provedores e clientes.</li>
+<li><strong>ISO/IEC 27018:2019 — Protection of personally identifiable information (PII) in public clouds acting as PII processors.</strong> Orientações para proteção de informações pessoais identificáveis em nuvens públicas quando o provedor atua como processador.</li>
+<li><strong>CIS Critical Security Controls e CIS Benchmarks.</strong> Referências práticas para priorização de controles e configuração segura de tecnologias.</li>
+<li><strong>Microsoft Learn — Microsoft Entra ID documentation.</strong> Documentação oficial sobre identidades, autenticação, SSO, MFA, Acesso Condicional e integração de aplicações.</li>
+<li><strong>Microsoft Cloud Security Benchmark.</strong> Recomendações de segurança para serviços e ambientes Microsoft Azure.</li>
+<li><strong>Cloud Security Alliance (CSA) — Security Guidance for Critical Areas of Focus in Cloud Computing e Cloud Controls Matrix (CCM).</strong> Referências de governança e controles de segurança em nuvem.</li>
+<li><strong>Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais (LGPD).</strong> Base normativa brasileira para os conceitos de controlador, operador, encarregado e segurança no tratamento de dados pessoais.</li>
+</ol>
+<h3 id="s50">Como utilizar as referências</h3><label class="ok"><input type="checkbox" data-k="s50"> estudado</label>
+<ul>
+<li>Para <strong>definição de nuvem e modelos</strong>, priorize NIST SP 800-145.</li>
+<li>Para <strong>segurança e privacidade em nuvem pública</strong>, consulte NIST SP 800-144 e SP 800-146.</li>
+<li>Para <strong>IAM e controle de acesso</strong>, consulte NIST SP 800-210, NIST SP 800-53 e a documentação do Microsoft Entra ID.</li>
+<li>Para <strong>Zero Trust</strong>, utilize NIST SP 800-207.</li>
+<li>Para <strong>contêineres</strong>, utilize NIST SP 800-190 e orientações de hardening do orquestrador adotado.</li>
+<li>Para <strong>governança e responsabilidade compartilhada</strong>, consulte ISO/IEC 27017, CSA CCM e a documentação contratual do provedor.</li>
+<li>Para <strong>dados pessoais</strong>, consulte a LGPD e regulamentações/orientações vigentes da ANPD.</li>
+</ul>
+<h2 id="s51">4.9. Síntese final para prova</h2>
+<ol>
+<li>Computação em nuvem caracteriza-se por autosserviço sob demanda, amplo acesso à rede, agrupamento de recursos, elasticidade rápida e serviço mensurável.</li>
+<li>Nuvem pública, privada, híbrida e multicloud são modelos/estratégias de implantação; IaaS, PaaS e SaaS são modelos de serviço.</li>
+<li>Nuvem pública não significa dado público; nuvem privada não significa necessariamente datacenter próprio.</li>
+<li>Híbrida enfatiza integração de infraestruturas; multicloud enfatiza múltiplos provedores.</li>
+<li>IAM abrange ciclo de vida de identidades, autenticação, autorização, governança e auditoria, incluindo identidades não humanas.</li>
+<li>Autenticação verifica identidade; autorização define permissões; auditoria registra ações.</li>
+<li>Menor privilégio reduz permissões ao mínimo necessário; RBAC usa papéis e ABAC considera atributos e contexto.</li>
+<li>OAuth 2.0 é voltado à autorização delegada; OIDC acrescenta autenticação. SAML é outro padrão de federação/SSO.</li>
+<li>Microsoft Entra ID é o serviço de identidade e acesso em nuvem da Microsoft, anteriormente Azure AD; não é idêntico ao AD DS.</li>
+<li>Configuração segura é contínua. Hardening, baseline, benchmark, IaC e CSPM são conceitos relacionados, mas distintos.</li>
+<li>Uma configuração automatizada pode propagar erros em larga escala; IaC exige revisão, testes e controle de mudanças.</li>
+<li>Workload pode ser VM, contêiner, aplicação gerenciada ou função serverless; não é sinônimo de máquina virtual.</li>
+<li>Contêiner compartilha, em regra, o kernel do host; VM executa sistema operacional convidado.</li>
+<li>Segurança de contêiner envolve imagens, registros, segredos, runtime, orquestrador, API, RBAC e políticas de rede.</li>
+<li>Proteção de dados exige classificação, controle de acesso, criptografia, gestão de chaves, retenção, descarte e recuperação.</li>
+<li>Criptografia em repouso não substitui controle de acesso; replicação não substitui backup.</li>
+<li>Responsabilidade compartilhada varia conforme IaaS, PaaS, SaaS e serviço contratado; não representa transferência integral da segurança ao provedor.</li>
+<li>Papéis de provedor/cliente em nuvem não se confundem automaticamente com controlador/operador da LGPD.</li>
+</ol>
+
+</main></div><script>
+const $=s=>document.querySelector(s),A=s=>[...document.querySelectorAll(s)];
+let st={};try{st=JSON.parse(localStorage.getItem('nuvem4'))||{}}catch(e){}
+const boxes=A('[data-k]');
+function prog(){let n=0;boxes.forEach(c=>{n+=c.checked;$('nav a[href="#'+c.dataset.k+'"]').classList.toggle('done',c.checked)});$('progress').value=n/boxes.length;$('#pc').textContent=n+' de '+boxes.length+' tópicos estudados'}
+boxes.forEach(c=>{c.checked=!!st[c.dataset.k];c.onchange=()=>{st[c.dataset.k]=c.checked;try{localStorage.setItem('nuvem4',JSON.stringify(st))}catch(e){}prog()}});prog();
+function cl(){const e=$('#c1').checked,h=$('#c2').checked,m=$('#c3').checked,r=[];r.push(h?'Híbrida':e?'Privada':'Pública');if(m)r.push('Multicloud');$('#o1').textContent=r.join(' + ')+(h&&e?' (o uso exclusivo descreve só o componente privado)':'')}
+function ac(){$('#o2').textContent=$('#a2').checked?'⛔ Bloquear o acesso':$('#a1').checked?'🔐 Exigir MFA':'✅ Permitir após a autenticação, conforme as permissões'}
+['c1','c2','c3'].forEach(i=>$('#'+i).onchange=cl);['a1','a2'].forEach(i=>$('#'+i).onchange=ac);cl();ac();
+const tables=A('table'),resp=tables.find(t=>t.rows[0].cells[1].textContent=='IaaS'),map=['PPP','PPP','PPP','CPP','CPP','CSS','CCC','SSC','CSS'];
+function stack(m){A('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m==m));$('#stack').innerHTML=[...resp.rows].slice(1).map((r,i)=>'<div class="'+map[i][m]+'"><b>'+r.cells[0].innerHTML+':</b> '+r.cells[+m+1].innerHTML+'</div>').join('')}
+A('.tabs button').forEach(b=>b.onclick=()=>stack(b.dataset.m));stack(0);
+const q=tables.find(t=>t.rows[0].cells[0].textContent=='Conceitos'),qb=document.createElement('button');qb.textContent='Testar memória (ocultar respostas)';q.parentNode.before(qb);
+qb.onclick=()=>{const on=q.classList.toggle('quiz');qb.textContent=on?'Mostrar todas as respostas':'Testar memória (ocultar respostas)';A('.see').forEach(c=>c.classList.remove('see'))};q.onclick=e=>e.target.closest('td')?.classList.add('see');
+$('#only').onclick=e=>{const on=e.target.classList.toggle('on');const P=A('.peg');let d=$('#pl');if(d){d.remove();return}d=document.createElement('div');d.id='pl';d.innerHTML='<h2>Só as pegadinhas</h2>';P.forEach(p=>{let h=p;while(h&&!/^H[234]$/.test(h.tagName))h=h.previousElementSibling||h.parentElement;d.insertAdjacentHTML('beforeend','<small>'+(h?.textContent||'')+'</small><p class="peg">'+p.innerHTML+'</p>'+(p.nextElementSibling?.tagName=='UL'&&p.textContent.startsWith('Pegadinhas')?p.nextElementSibling.outerHTML:''))});$('main').prepend(d);d.scrollIntoView()};
+</script></body></html>

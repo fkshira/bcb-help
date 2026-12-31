@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7. Controles de segurança: arquitetura, risco e efetividade</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#14233b;--mut:#536278;--line:#cbd5df;--p:#1d63c4;--d:#a86500;--r:#b4275c;--hl:#ffe680}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101826;--card:#182335;--ink:#e6edf7;--mut:#a3b1c6;--line:#31405a;--p:#73adff;--d:#f0b349;--r:#ff7ca8;--hl:#665300}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,serif}
+h1,h2,h3,nav,button,th,.box{font-family:system-ui,sans-serif;line-height:1.3}
+header,main{max-width:880px;margin:auto;padding:20px 16px}
+h1{font-size:clamp(1.7rem,6vw,2.6rem);margin:.3em 0}
+nav{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px;justify-content:safe center}
+nav a{color:var(--ink);text-decoration:none;white-space:nowrap;padding:6px 10px;border-radius:6px}nav a.on{background:var(--ink);color:var(--card)}
+section{margin-bottom:56px}h2{border-bottom:3px solid var(--ink);padding-bottom:6px}
+mark{background:var(--hl);color:inherit;padding:0 3px}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0}
+.box{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c,var(--ink));border-radius:8px;padding:12px;font-size:.93rem}
+.box b:first-child{display:block;color:var(--c,var(--ink))}
+.p{--c:var(--p)}.d{--c:var(--d)}.r{--c:var(--r)}
+.alert{border-left:5px solid var(--r);padding:6px 14px;background:var(--card);margin:14px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card);font-size:.88rem}th,td{border:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}.flow span{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:6px 10px;font:600 .88rem system-ui}.flow i{font-style:normal;color:var(--mut)}
+button{cursor:pointer;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.9rem}
+button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.layer{display:block;width:100%;margin:4px auto;border-color:var(--c)}.layer.off{opacity:.45;text-decoration:line-through;border-style:dashed}
+.out{font:600 1rem system-ui;border:2px solid var(--ink);border-radius:8px;padding:12px;margin:10px 0;background:var(--card)}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0}summary{cursor:pointer;font:600 .95rem system-ui}
+label{display:block;padding:4px 0}
+@media print{nav,button#all{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Arquitetura, planejamento e avaliação de controles de segurança</h1>
+<p>Capítulo 7. <mark>Uma medida isolada raramente basta</mark>: a proteção vem de controles integrados, escolhidos pelo risco e avaliados continuamente. A seleção considera legislação, normas, criticidade, contexto e apetite a risco.</p>
+<div class="flow"><span>O que proteger, contra quais riscos?</span><i>➜</i><span>Que controles adotar?</span><i>➜</i><span>Como se organizam?</span><i>➜</i><span>Funcionam?</span></div>
+</header>
+<nav><a href="#tipos">7.1 Tipos</a><a href="#arq">7.2 Arquitetura</a><a href="#risco">7.3 Riscos</a><a href="#efet">7.4 Efetividade</a><a href="#prova">Revisão</a></nav>
+<main>
+
+<section id="tipos">
+<h2>7.1 Tipos de controles</h2>
+<p><b>Controle</b> é salvaguarda <mark>administrativa, técnica ou física</mark> que <mark>modifica o risco</mark>: evita, reduz probabilidade ou impacto, detecta, responde ou apoia a recuperação.</p>
+<div class="alert">Controle <b>não é</b> sinônimo de ferramenta nem de política, não precisa ser tecnológico e em geral <b>não elimina o risco</b> (sobra o residual).</div>
+<div class="g">
+<div class="box p"><b>Preventivo: como evitar?</b>Atua antes e reduz a probabilidade. MFA, menor privilégio, correção de falhas, segmentação, treinamento antiphishing, revisão de código. <em>Limite: pode ser contornado.</em></div>
+<div class="box d"><b>Detectivo: como perceber?</b>Identifica, registra, sinaliza. Logs, SIEM, EDR, IDS, auditoria, alarmes, reconciliação. <em>Limite: falso positivo ou falha; alerta sem resposta não basta.</em></div>
+<div class="box r"><b>Responsivo: como conter e tratar?</b>Isolar estação, desabilitar conta, bloquear indicadores, acionar plano, restaurar, comunicar, analisar. <em>Limite: agir tarde ou mal.</em></div>
+</div>
+<h3>Função × natureza: as duas classificações se cruzam</h3>
+<p>Natureza = que mecanismo é. Função = o que faz diante do evento.</p>
+<div class="scroll"><table><tr><th></th><th>Preventivo</th><th>Detectivo</th><th>Responsivo</th></tr>
+<tr><th>Administrativo</th><td>Segregação de funções</td><td>Auditoria de alterações</td><td>Plano de resposta</td></tr>
+<tr><th>Técnico</th><td>MFA</td><td>Alerta no SIEM</td><td>Isolamento via EDR</td></tr>
+<tr><th>Físico</th><td>Fechadura, catraca</td><td>Alarme de abertura</td><td>Combate a incêndio</td></tr></table></div>
+<div class="alert"><b>Pegadinhas:</b> um controle pode ter várias funções (firewall bloqueia e registra). <b>Dissuasório</b> desestimula (placa); preventivo bloqueia (trava). <b>Monitorar</b> é observar; <b>detectar</b> é reconhecer o sinal relevante. Backup sozinho não é plano de continuidade.</div>
+<h3>Resposta e seus termos (podem se sobrepor)</h3>
+<div class="g">
+<div class="box r"><b>Resposta</b>Gerenciar o incidente e limitar sua evolução.</div>
+<div class="box r"><b>Contenção</b>Impedir que se espalhe.</div>
+<div class="box r"><b>Erradicação</b>Remover causa ou agente malicioso.</div>
+<div class="box r"><b>Recuperação</b>Restaurar operação confiável.</div>
+<div class="box r"><b>Correção</b>Eliminar a falha que permitiu.</div>
+</div>
+<details><summary>Os 9 itens de um controle bem definido</summary><p>Objetivo, escopo, responsável, gatilho e frequência, procedimento, <mark>evidência</mark>, critério de sucesso, exceções e dependências.</p><p>Ex. concessão de acesso: gestor aprova, equipe de identidade provisiona; evidência em chamado e log; exceção com prazo.</p></details>
+<h3>Defesa em profundidade: desligue camadas e veja</h3>
+<p>A falha de uma medida não deve comprometer o ativo sozinha. Toque para simular falhas num sistema público (modelo simplificado).</p>
+<div id="layers"></div><div class="out" id="lout" aria-live="polite"></div>
+<p>Não é acumular ferramentas: camadas coerentes, independentes quando possível e testadas. Identifique o <mark>ponto único de falha</mark>. Cadeia: prevenir ➜ detectar ➜ responder ➜ recuperar ➜ aprender (causa-raiz).</p>
+</section>
+
+<section id="arq">
+<h2>7.2 Arquitetura de segurança</h2>
+<p><mark>Organização estruturada</mark> de princípios, requisitos, componentes, controles, padrões, responsabilidades e relações que protegem ativos e serviços. <b>Não é</b> só diagrama de rede nem lista de produtos.</p>
+<div class="flow"><span>Arquitetura: segmentar redes</span><i>➜</i><span>Infraestrutura: switches, roteadores</span><i>➜</i><span>Solução: firewall</span></div>
+<h3>Princípios</h3><div class="g" id="princ"></div>
+<div class="alert">Zero Trust não é produto nem “não confiar em ninguém”: é não conceder <b>confiança implícita</b>, avaliando identidade, contexto, dispositivo, política e risco (NIST SP 800-207).</div>
+<h3>Domínios (organizam, não são fases)</h3><div class="scroll"><table id="dom"></table></div>
+<h3>Da situação atual ao alvo</h3>
+<div class="flow"><span>As-is: contas compartilhadas</span><i>➜</i><span>Gap: legados incompatíveis</span><i>➜</i><span>Roadmap: por criticidade</span><i>➜</i><span>To-be: contas individuais + PAM</span></div>
+<p>A arquitetura parte de: missão, processos e ativos, criticidade, cenários de risco, requisitos, apetite, lacunas e plano de evolução.</p>
+<h3>Frameworks apoiam, não substituem</h3>
+<div class="g"><div class="box"><b>NIST CSF 2.0 (framework)</b>Govern, Identify, Protect, Detect, Respond, Recover. Orientado a resultados.</div><div class="box"><b>ISO 27001 (requisitos)</b>Requisitos do SGSI.</div><div class="box"><b>SP 800-53 (catálogo)</b>Controles selecionáveis; a ISO 27002 orienta sobre controles.</div><div class="box"><b>Arquitetura</b>Traduz escolhas institucionais em desenho concreto.</div></div>
+</section>
+
+<section id="risco">
+<h2>7.3 Alinhamento aos riscos</h2>
+<p>Selecionar, dimensionar, priorizar e revisar controles pelos riscos aos objetivos, de forma <mark>proporcional e justificável</mark>.</p>
+<div class="flow"><span>Ameaça: phishing</span><i>+</i><span>Vulnerabilidade: admin sem MFA</span><i>➜</i><span>Evento: registros alterados</span><i>➜</i><span>Impacto: integridade e serviço</span></div>
+<p><b>Ativo</b> é o que tem valor. <b>Risco</b> é o efeito da incerteza sobre objetivos; não é ameaça, vulnerabilidade nem incidente.</p>
+<h3>Processo em 10 passos</h3>
+<ol><li>Contexto</li><li>Ativos e processos críticos</li><li>Cenários de risco</li><li>Análise (probabilidade × impacto)</li><li>Tratamento</li><li>Seleção de controles</li><li>Viabilidade e proporcionalidade</li><li>Responsáveis e prazos</li><li>Risco residual</li><li>Monitorar e revisar</li></ol>
+<p><b>Priorize por:</b> criticidade, impacto, probabilidade, exposição, obrigação legal, eficácia esperada, custo, urgência, dependências e capacidade de manter.</p>
+<div class="g"><div class="box"><b>Evitar</b>Não iniciar ou interromper a atividade.</div><div class="box"><b>Mitigar</b>Reduzir probabilidade ou impacto.</div><div class="box"><b>Compartilhar/transferir</b>Contrato ou seguro; <mark>não elimina a responsabilidade</mark>.</div><div class="box"><b>Aceitar</b>Autoridade competente, limites, justificativa, monitoramento.</div></div>
+<div class="flow"><span>Risco inerente (antes dos controles)</span><i>➜ controles efetivos ➜</i><span>Risco residual</span></div>
+<div class="alert">Controle <b>planejado ≠ efetivo</b>. “Bruto” e “líquido” variam conforme a metodologia adotada.</div>
+<h3>Matriz de rastreabilidade</h3><div class="scroll"><table id="mat"></table></div>
+<p>A relação não é um para um: um controle trata vários riscos e um risco pede vários controles.</p>
+</section>
+
+<section id="efet">
+<h2>7.4 Efetividade</h2>
+<p>Grau em que o controle, <mark>bem desenhado, implementado e operado</mark>, alcança o resultado e reduz o risco.</p>
+<h3>Diagnóstico: marque o que foi comprovado</h3>
+<div class="box" id="chk">
+<label><input type="checkbox"> Desenho: trata o risco certo?</label>
+<label><input type="checkbox"> Implementação: cobre todo o escopo?</label>
+<label><input type="checkbox"> Operação: funciona de forma consistente no período?</label>
+<label><input type="checkbox"> Resultado: reduz o risco aos limites?</label></div>
+<div class="out" id="eout" aria-live="polite"></div>
+<p><b>Teste de desenho:</b> se executado, trataria o risco? <b>Teste operacional:</b> foi executado? (amostrar solicitações reais).</p>
+<p><b>Métodos:</b> documentos, entrevista, observação, inspeção técnica, teste, amostragem, logs, simulação, restauração. Entrevista isolada raramente basta.</p>
+<p><b>Evidências:</b> relevantes, suficientes, confiáveis, atuais e rastreáveis.</p>
+<div class="g"><div class="box"><b>Eficiência</b>Uso dos recursos: menos horas por revisão.</div><div class="box"><b>Eficácia</b>Meta alcançada: revisões concluídas.</div><div class="box"><b>Efetividade</b>Impacto: acessos indevidos removidos.</div></div>
+<p><b>Indicadores:</b> cobertura de MFA, correção no SLA, MTTD, MTTR (defina qual R e os marcos), falsos positivos, sucesso de restauração, revisões feitas, reincidência. <b>KPI</b> mede desempenho; <b>KRI</b>, exposição ao risco. Cada um com objetivo, fórmula, fonte, periodicidade, responsável e limiar.</p>
+<div class="g"><div class="box d"><b>Controle compensatório</b>Alternativa (ex.: legado sem MFA com acesso restrito e sessões monitoradas). Exige avaliação, aprovação e prazo.</div><div class="box r"><b>Deficiência</b>Falha de desenho, implementação ou operação. Registrar, classificar, atribuir e acompanhar.</div></div>
+<div class="flow"><span>Planejar</span><i>➜</i><span>Executar</span><i>➜</i><span>Verificar</span><i>➜</i><span>Agir</span><i>↺</i></div>
+<p>Reavalie após mudanças (sistema, fornecedor, lei, ameaça, apetite, arquitetura), incidentes ou falhas em teste.</p>
+</section>
+
+<section id="prova">
+<h2>Revisão para prova</h2>
+<h3>Não confunda</h3><div class="scroll"><table id="conf"></table></div>
+<h3>Pegadinhas: julgue antes de abrir</h3><button id="all">Abrir ou fechar todas</button><div id="peg"></div>
+<details><summary>Roteiro para caso prático (12 perguntas)</summary><ol><li>Objetivo ameaçado?</li><li>Ativo ou serviço?</li><li>Cenário de risco?</li><li>Função do controle?</li><li>Natureza?</li><li>Coerente com a arquitetura?</li><li>Quem executa e supervisiona?</li><li>Qual evidência?</li><li>Como testar desenho e operação?</li><li>Qual indicador?</li><li>Qual risco residual?</li><li>Quando revisar?</li></ol></details>
+<details><summary>Referências e como usar</summary><p>Controles: NIST SP 800-53 r5, ISO 27002. Gestão por resultados: NIST CSF 2.0. Riscos: SP 800-30 r1. Zero Trust: SP 800-207. Governança: ISO 27001, COBIT 2019, COSO ERM. Também: CIS Controls v8.1.</p><p>Material didático: não substitui as normas oficiais nem a avaliação do ambiente.</p></details>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const rows=(id,t)=>$(id).innerHTML=t.split(';').map((r,i)=>'<tr>'+r.split('|').map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')+'</tr>').join('');
+$('#princ').innerHTML="Security by design|desde a concepção;Secure by default|sem senhas padrão nem admin exposto;Menor privilégio|só o necessário, pelo tempo necessário;Need to know|acesso à informação por necessidade funcional;Segregação de funções|quem solicita não aprova e executa sozinho;Defesa em profundidade|camadas complementares;Zero Trust|avaliação contínua do acesso;Resiliência|antecipar, resistir, absorver, adaptar e recuperar".split(';').map(x=>{const[a,b]=x.split('|');return`<div class="box"><b>${a}</b>${b}</div>`}).join('');
+rows('#dom',"Domínio|Controles;Governança e risco|Política, gestão de riscos, indicadores;Identidade e acesso|IAM, MFA, PAM, revisão;Dados|Criptografia, DLP, chaves, retenção;Aplicações|SAST, DAST, revisão de código, dependências;Rede|Firewall, VPN, IDS/IPS, NAC;Infraestrutura|Hardening, EDR, configuração;Física|Crachás, visitantes, vigilância;Operações|SIEM, SOC, logs;Incidentes e continuidade|Playbooks, backup, DRP, testes");
+rows('#mat',"Objetivo|Risco|Controle|Tipo|Evidência;Portal disponível|Ataque ou falha|Anti-DDoS e redundância|Preventivo/resiliência|Testes, disponibilidade, capacidade;Integridade cadastral|Alteração indevida|Segregação e aprovação|Preventivo|Trilhas e amostras;Contas privilegiadas|Roubo de credencial|MFA e PAM|Preventivo|Cobertura e sessões;Detectar comprometimento|Ação despercebida|SIEM/EDR|Detectivo|MTTD, alertas validados;Conter incidente|Propagação de malware|Playbook e isolamento|Responsivo|Tempo e exercícios");
+rows('#conf',"Par|Diferença;Preventivo × detectivo|Reduzir a chance × identificar;Detectivo × responsivo|Identificar × agir;Controle × ferramenta|Medida × tecnologia;Arquitetura × infraestrutura|Organização × recursos concretos;Arquitetura × framework|Desenho concreto × referência;Ameaça × vulnerabilidade|Fonte potencial × fragilidade;Risco × incidente|Possibilidade × fato ocorrido;Inerente × residual|Antes × depois dos controles;Planejado × efetivo|Previsto × operando com resultado;Desenho × operação|Adequação × execução;Eficiência × eficácia × efetividade|Recursos × meta × impacto;Monitoramento × detecção|Observar × reconhecer;Resposta × recuperação|Conter × restaurar");
+$('#peg').innerHTML="Firewall elimina o risco de invasão|É um controle entre vários.;Ter política comprova efetividade|Verifique implementação, operação e resultado.;Todo controle é tecnológico|Há administrativos, humanos e físicos.;Detectivos sempre impedem o incidente|A função é identificar.;O SIEM sozinho responde ao incidente|Resposta exige processo, autoridade e pessoas.;Arquitetura é só a topologia de rede|Inclui identidade, dados, pessoas, processos.;Todo o catálogo deve ser aplicado|Selecione por risco e contexto.;Residual considera controles só planejados|Só os efetivamente considerados.;Sem incidentes, os controles funcionam|Pode haver falha de detecção ou subnotificação.;Mais controles sempre é mais segurança|Podem gerar complexidade e falhas.;Aceitar risco é ignorá-lo|É decisão autorizada, documentada e monitorada.;Compensatório equivale ao original|A suficiência precisa ser demonstrada.".split(';').map(x=>{const[q,a]=x.split('|');return`<details class="q"><summary>“${q}.”</summary><p><mark>Incorreto.</mark> ${a}</p></details>`}).join('');
+$('#all').onclick=()=>{const q=[...document.querySelectorAll('.q')],o=q.some(d=>!d.open);q.forEach(d=>d.open=o)};
+const L=[['WAF','p'],['Autenticação forte','p'],['Segregação de rede','p'],['Logs e SIEM','d'],['EDR','d'],['Plano de resposta','r'],['Backup e recuperação','v']],on=L.map(()=>1);
+function draw(){const has=k=>L.some((l,i)=>l[1]==k&&on[i]),n=L.filter((l,i)=>l[1]=='p'&&on[i]).length;
+let m=[n==3?'Prevenção completa.':n?'Prevenção parcial: restam barreiras, mas há lacunas.':'Sem prevenção: o ataque tende a passar.'];
+m.push(has('d')?(has('r')?'Há como detectar e conter.':'Detecta, mas sem plano a contenção fica improvisada.'):'Sem detecção: o incidente pode passar despercebido e a resposta atrasa.');
+m.push(has('v')?'É possível restaurar (se o backup foi testado).':'Recuperação comprometida.');$('#lout').textContent=m.join(' ')}
+L.forEach(([t,k],i)=>{const b=document.createElement('button');b.className='layer '+k;b.textContent=t;b.setAttribute('aria-label',t+' (ligar ou desligar)');b.onclick=()=>{on[i]^=1;b.classList.toggle('off',!on[i]);draw()};$('#layers').append(b)});draw();
+const c=[...document.querySelectorAll('#chk input')];
+function ev(){const f=c.findIndex(x=>!x.checked);$('#eout').textContent=['Desenho não comprovado: mesmo bem executado, pode não tratar o risco.','Desenho ok, implementação não comprovada: controle no papel ou com escopo incompleto.','Implantado, mas sem prova de operação consistente. Implantar é necessário, não suficiente.','Opera, mas sem demonstrar redução do risco: atividade não é resultado.'][f]||'Efetividade demonstrada no período. Não é permanente: reavalie quando houver mudanças.'}
+c.forEach(x=>x.onchange=ev);ev();
+const links=[...document.querySelectorAll('nav a')];
+const obs=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&links.forEach(a=>a.classList.toggle('on',a.hash=='#'+e.target.id))),{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('section').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

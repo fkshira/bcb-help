@@ -1,0 +1,1220 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Defesa cibernética, SOC e incidentes</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#16263a;--mut:#56687c;--line:#cfd9e2;--acc:#1f5fbf;--warn:#b4471f;--ex:#13776a;--mark:#ffe58a;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#101a27;--card:#172435;--ink:#e3ebf3;--mut:#9fb0c3;--line:#2d4058;--acc:#7fb0ff;--warn:#ff9b73;--ex:#5fd0bd;--mark:#6d5a10}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-wrap:break-word}
+header{padding:40px 20px 28px;background:#132c4c;color:#fff}header h1{font:700 clamp(1.6rem,5vw,2.7rem)/1.15 Archivo,sans-serif;max-width:22ch;margin:0 0 8px}
+#bar{position:fixed;top:0;left:0;height:4px;background:#f0a020;z-index:9}
+.tools{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;gap:8px}
+button{font:inherit;font-size:.9rem;background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}button[aria-pressed=true]{background:var(--acc);color:var(--card)}
+.wrap{display:grid;grid-template-columns:270px minmax(0,820px);gap:32px;justify-content:center;padding:20px}
+nav{position:sticky;top:60px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:.86rem}nav a{display:block;color:var(--mut);text-decoration:none;padding:3px 10px;border-left:2px solid var(--line)}nav .l1{font-weight:700;color:var(--ink);margin-top:8px}nav a.on{border-color:var(--acc);color:var(--acc)}
+h1,h2,h3{font-family:Archivo,sans-serif;line-height:1.25;scroll-margin-top:64px}main h1{font-size:1.7rem;border-top:4px solid var(--acc);padding-top:14px;margin-top:56px}main h2{font-size:1.28rem;margin-top:36px}a{color:var(--acc)}
+mark{background:var(--mark);color:inherit;padding:0 2px}
+.c,blockquote{margin:16px 0;padding:2px 16px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 8px 8px 0}.warn{border-color:var(--warn)}.warn>p>strong:first-child{color:var(--warn)}.ex{border-color:var(--ex)}.ex>p>strong:first-child{color:var(--ex)}
+.tw{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;background:var(--card);font-size:.9rem}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#132c4c;color:#fff}col{width:auto!important}
+figure{margin:22px 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:10px}figcaption{font-weight:700;margin-bottom:12px}small{display:block;color:var(--mut)}
+.flow{display:grid;gap:22px}.flow>div{position:relative;border:2px solid var(--acc);border-radius:8px;padding:8px 12px;text-align:center}.flow>div+div:before{content:"↓";position:absolute;top:-27px;left:50%;color:var(--acc)}.loop{font-size:.92rem;color:var(--mut)}
+.sim label{display:block;padding:4px 0}output{display:block;margin:10px 0 18px;padding:10px 14px;border:2px dashed var(--acc);border-radius:8px}
+.mx,.cov{display:grid;gap:4px;text-align:center;font-size:.85rem}.mx{grid-template-columns:auto 1fr 1fr}.cov{grid-template-columns:auto repeat(5,minmax(0,1fr))}.mx>*,.cov>*{padding:8px 3px;border-radius:5px}.cov span{border:1px solid var(--line)}.cov .on{background:var(--acc);color:var(--card)}
+.ok{border:2px solid var(--ex)}.mid{border:2px dashed var(--warn)}.bad{background:var(--warn);color:var(--card)}
+.two,.tl{display:grid;gap:10px;grid-template-columns:1fr 1fr}.two>div{border:1px solid var(--line);padding:12px;border-radius:8px}.two .first{border:3px solid var(--warn)}em{display:block;font-weight:700}
+.tl{grid-template-columns:repeat(3,1fr);text-align:center;font-size:.88rem}.tl div{border-bottom:5px solid var(--acc);padding:6px}.tl .inc{border-color:var(--warn);font-weight:700}.tl span:nth-of-type(1){grid-column:1/3}
+ul.task-list{list-style:none;padding:0}.task-list input{margin-right:8px}
+body.rev main>:not(h1,h2,h3,.warn,figure){display:none}
+#menu{display:none}
+@media(max-width:860px){.wrap{display:block;padding:14px}#menu{display:block}nav{display:none;position:fixed;top:52px;left:0;right:0;bottom:0;max-height:none;background:var(--card);padding:12px;z-index:6}nav.open{display:block}
+thead{display:none}table,tbody,tr,td{display:block}tr{margin-bottom:12px;border:2px solid var(--line)}td[data-th]:before{content:attr(data-th);display:block;font-size:.75rem;font-weight:700;color:var(--acc)}}
+@media print{nav,.tools,#bar{display:none}.wrap{display:block}}
+</style></head><body><div id="bar"></div><header><h1>Defesa cibernética, inteligência de ameaças e resposta a incidentes</h1>Tópicos 2.7 a 2.11: material de estudo e consulta</header><div class="tools"><button id="menu">Sumário</button><button id="rev" aria-pressed="false">Revisar pegadinhas e diagramas</button></div><div class="wrap"><nav><a class="l1" href="#visão-integrada-como-os-tópicos-se-conectam">1. Visão integrada: como os tópicos se conectam</a><a class="l2" href="#evento-alerta-incidente-e-problema-não-são-sinônimos">1.1 Evento, alerta, incidente e problema: não são sinônimos</a><a class="l1" href="#centro-de-operações-de-segurança-soc">2.7. Centro de Operações de Segurança (SOC)</a><a class="l2" href="#conceito-de-soc">2.7.1. Conceito de SOC</a><a class="l2" href="#objetivos-e-responsabilidades-típicas">2.7.2. Objetivos e responsabilidades típicas</a><a class="l2" href="#arquitetura-de-soc">2.7.3. Arquitetura de SOC</a><a class="l2" href="#modelos-organizacionais-de-soc">2.7.4. Modelos organizacionais de SOC</a><a class="l2" href="#funcionamento-de-soc-pessoas-e-níveis-de-atuação">2.7.5. Funcionamento de SOC: pessoas e níveis de atuação</a><a class="l2" href="#processos-de-soc">2.7.6. Processos de SOC</a><a class="l1" href="#soluções-de-segurança">2.8. Soluções de segurança</a><a class="l2" href="#visão-geral-e-comparação">2.8.1. Visão geral e comparação</a><a class="l2" href="#siem-security-information-and-event-management">2.8.2. SIEM — Security Information and Event Management</a><a class="l2" href="#soar-security-orchestration-automation-and-response">2.8.3. SOAR — Security Orchestration, Automation and Response</a><a class="l2" href="#edr-endpoint-detection-and-response">2.8.4. EDR — Endpoint Detection and Response</a><a class="l2" href="#xdr-extended-detection-and-response">2.8.5. XDR — Extended Detection and Response</a><a class="l2" href="#ndr-network-detection-and-response">2.8.6. NDR — Network Detection and Response</a><a class="l2" href="#como-as-soluções-trabalham-em-conjunto">2.8.7. Como as soluções trabalham em conjunto</a><a class="l1" href="#identificação-e-análise-de-incidentes">2.9. Identificação e análise de incidentes</a><a class="l2" href="#identificação-de-incidentes-cibernéticos">2.9.1. Identificação de incidentes cibernéticos</a><a class="l2" href="#classificação-de-incidentes-cibernéticos">2.9.2. Classificação de incidentes cibernéticos</a><a class="l2" href="#investigação-de-incidentes-cibernéticos">2.9.3. Investigação de incidentes cibernéticos</a><a class="l2" href="#análise-de-incidentes-cibernéticos">2.9.4. Análise de incidentes cibernéticos</a><a class="l1" href="#tratamento-de-incidentes">2.10. Tratamento de incidentes</a><a class="l2" href="#visão-geral-do-tratamento">2.10.1. Visão geral do tratamento</a><a class="l2" href="#contenção-de-incidentes">2.10.2. Contenção de incidentes</a><a class="l2" href="#erradicação-de-incidentes">2.10.3. Erradicação de incidentes</a><a class="l2" href="#recuperação-após-incidentes">2.10.4. Recuperação após incidentes</a><a class="l2" href="#prevenção-de-recorrência-de-incidentes">2.10.5. Prevenção de recorrência de incidentes</a><a class="l2" href="#sequência-ilustrativa-de-resposta">2.10.6. Sequência ilustrativa de resposta</a><a class="l1" href="#detecção-e-melhoria-contínua">2.11. Detecção e melhoria contínua</a><a class="l2" href="#detecção-de-ameaças">2.11.1. Detecção de ameaças</a><a class="l2" href="#qualidade-e-cobertura-da-detecção">2.11.2. Qualidade e cobertura da detecção</a><a class="l2" href="#melhoria-contínua-dos-mecanismos-de-defesa">2.11.3. Melhoria contínua dos mecanismos de defesa</a><a class="l2" href="#mitre-attck-e-cobertura-defensiva">2.11.4. MITRE ATT&amp;CK e cobertura defensiva</a><a class="l2" href="#governança-documentação-e-aprendizado">2.11.5. Governança, documentação e aprendizado</a><a class="l1" href="#distinções-que-mais-geram-confusão">3. Distinções que mais geram confusão</a><a class="l1" href="#estudo-de-caso-integrador">4. Estudo de caso integrador</a><a class="l2" href="#cenário-comprometimento-de-conta-e-possível-exfiltração">Cenário: comprometimento de conta e possível exfiltração</a><a class="l1" href="#checklist-de-revisão-para-prova-e-consulta">5. Checklist de revisão para prova e consulta</a><a class="l1" href="#referências-teóricas-e-fontes-para-aprofundamento">6. Referências teóricas e fontes para aprofundamento</a><a class="l2" href="#referências-normativas-e-institucionais">6.1. Referências normativas e institucionais</a><a class="l2" href="#modelos-de-ameaças-e-comportamento-adversário">6.2. Modelos de ameaças e comportamento adversário</a><a class="l2" href="#como-utilizar-as-referências">6.3. Como utilizar as referências</a></nav><main><blockquote>
+<p><strong>Escopo.</strong> Este material desenvolve os tópicos do edital relativos a Centro de Operações de Segurança (SOC), soluções SIEM/SOAR/EDR/XDR/NDR, identificação e análise de incidentes, tratamento e melhoria contínua. A abordagem é conceitual e independente de fabricante.</p>
+<p><strong>Nota de atualização.</strong> Para resposta a incidentes, a referência principal mais recente utilizada é o <strong>NIST SP 800-61 Rev. 3 (2025)</strong>, que substituiu a Rev. 2 (2012) e integra a resposta ao gerenciamento de riscos e ao NIST Cybersecurity Framework 2.0. Materiais antigos continuam úteis para compreender fases tradicionais, mas não devem ser tratados como a versão vigente do guia do NIST.</p>
+</blockquote>
+
+<h1 id="visão-integrada-como-os-tópicos-se-conectam">1. Visão integrada: como os tópicos se conectam</h1>
+<p>Um SOC é uma <mark>capacidade organizacional</mark> — formada por pessoas, processos, tecnologia e governança — que monitora o ambiente, identifica comportamentos suspeitos, analisa alertas e coordena ou executa respostas. SIEM, SOAR, EDR, XDR e NDR são classes de soluções que podem apoiar essa capacidade; <mark>nenhuma delas, isoladamente, equivale</mark> a um SOC.</p>
+<p>O fluxo simplificado é:</p>
+<ol type="1">
+<li><strong>Coletar sinais:</strong> endpoints, servidores, aplicações, identidade, nuvem, dispositivos de rede e outros ativos geram telemetria e registros.</li>
+<li><strong>Detectar:</strong> regras, análises comportamentais e correlações identificam eventos potencialmente relevantes.</li>
+<li><strong>Triar e investigar:</strong> analistas verificam contexto, escopo, legitimidade e impacto.</li>
+<li><strong>Declarar e classificar:</strong> decide-se se há incidente de segurança e qual sua prioridade/severidade.</li>
+<li><strong>Responder:</strong> conter, erradicar a causa e os artefatos maliciosos e recuperar os serviços.</li>
+<li><strong>Aprender:</strong> registrar lições, corrigir lacunas e melhorar controles e detecções.</li>
+</ol>
+<div class="c ex"><p><strong>Exemplo integrado:</strong> um usuário recebe uma mensagem de phishing e fornece sua senha. O provedor de identidade registra autenticação atípica; o EDR identifica execução suspeita no computador; o SIEM correlaciona os sinais; o analista investiga e confirma comprometimento; um playbook SOAR pode abrir chamado e, mediante autorização, suspender a conta; a equipe revoga sessões, remove persistência, verifica movimentação lateral e recupera o equipamento. Depois, ajusta-se a regra de detecção e reforça-se a autenticação.</p></div>
+<h2 id="evento-alerta-incidente-e-problema-não-são-sinônimos">1.1 Evento, alerta, incidente e problema: <mark>não são sinônimos</mark></h2><figure><figcaption>Teste as condições: o que é isto?</figcaption><div class="sim"><label><input type="checkbox" id="q1"> Uma regra ou sensor sinalizou a ocorrência</label><label><input type="checkbox" id="q2"> Há atividade maliciosa de fato</label><label><input type="checkbox" id="q3"> Atende aos critérios de incidente da organização</label><output id="res"></output></div>
+<div class="mx"><i></i><b>Houve alerta</b><b>Sem alerta</b><b>Malicioso</b><span class="ok">Verdadeiro positivo</span><span class="bad">Falso negativo</span><b>Legítimo</b><span class="mid">Falso positivo</span><span class="ok">Verdadeiro negativo</span></div></figure>
+<div class="tw"><table style="width:97%;">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 26%" />
+<col style="width: 23%" />
+<col style="width: 24%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Termo</th>
+<th style="text-align: left;">Significado</th>
+<th style="text-align: left;">Exemplo</th>
+<th style="text-align: left;">Cuidado em prova</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Evento</strong></td>
+<td style="text-align: left;">Ocorrência observável em um sistema ou rede. Pode ser normal ou anômala.</td>
+<td style="text-align: left;">Login bem-sucedido às 9h.</td>
+<td style="text-align: left;">Todo incidente envolve eventos, mas nem todo evento é incidente.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Alerta</strong></td>
+<td style="text-align: left;">Notificação produzida por uma regra, sensor ou ferramenta porque algo merece avaliação.</td>
+<td style="text-align: left;">Alerta de login de país incomum.</td>
+<td style="text-align: left;">Alerta é uma indicação; pode ser falso positivo.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Incidente de segurança</strong></td>
+<td style="text-align: left;">Ocorrência que compromete ou ameaça comprometer confidencialidade, integridade ou disponibilidade, ou viola políticas de segurança. A definição operacional deve ser estabelecida pela organização.</td>
+<td style="text-align: left;">Conta comprometida usada para acessar dados sem autorização.</td>
+<td style="text-align: left;">Um alerta só se torna incidente após avaliação segundo critérios definidos; em emergências, a resposta pode começar antes da confirmação completa.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Problema</strong></td>
+<td style="text-align: left;">Causa subjacente ou condição que explica um ou mais incidentes, no sentido de gestão de serviços.</td>
+<td style="text-align: left;">Falha de configuração que permite autenticação fraca repetidamente.</td>
+<td style="text-align: left;">Incidente é a ocorrência; problema é a causa a ser eliminada. O uso do termo pode variar entre disciplinas.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Indicador de comprometimento (IOC)</strong></td>
+<td style="text-align: left;">Evidência observável associada a possível comprometimento.</td>
+<td style="text-align: left;">Hash de arquivo malicioso, domínio de comando e controle ou endereço IP suspeito.</td>
+<td style="text-align: left;">IOC isolado não prova necessariamente comprometimento; contexto e validade temporal importam.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Falso positivo</strong> é um alerta que indica incorretamente atividade maliciosa; <strong>falso negativo</strong> é uma atividade maliciosa que não foi detectada. Um <strong>verdadeiro positivo</strong> é uma detecção correta; um <strong>verdadeiro negativo</strong>, uma atividade legítima corretamente não sinalizada. Não confunda falso positivo com incidente falso: o primeiro descreve o resultado da detecção, não necessariamente uma conclusão formal de gestão de incidentes.</p>
+
+<h1 id="centro-de-operações-de-segurança-soc">2.7. Centro de Operações de Segurança (SOC)</h1>
+<h2 id="conceito-de-soc">2.7.1. Conceito de SOC</h2>
+<p><strong>SOC (Security Operations Center, Centro de Operações de Segurança)</strong> é uma função ou unidade responsável por coordenar e executar atividades contínuas de monitoramento, detecção, análise e resposta a ameaças e incidentes de segurança cibernética.</p>
+<p>Um SOC não é apenas uma sala física com telas. Pode ser distribuído, remoto, terceirizado ou híbrido. O essencial é a existência de responsabilidades, processos, competências, fontes de dados, ferramentas, governança e capacidade de atuação.</p>
+<div class="c ex"><p><strong>Exemplo:</strong> uma organização mantém analistas em turnos, recebe logs de servidores e serviços em nuvem, investiga alertas no SIEM e aciona a equipe de infraestrutura para isolar um servidor comprometido.</p></div>
+<div class="c warn"><p><strong>Não confundir:</strong></p>
+<ul>
+<li><strong>SOC × NOC:</strong> o SOC concentra-se em segurança e ameaças; o NOC (Network Operations Center) concentra-se na disponibilidade, desempenho e operação da infraestrutura de rede. Há sobreposição e cooperação, mas objetivos primários distintos.</li>
+<li><strong>SOC × CSIRT/CERT:</strong> o SOC monitora e opera continuamente a segurança; um CSIRT (Computer Security Incident Response Team) é uma equipe com mandato e competências para coordenar a resposta a incidentes. Uma organização pode integrar as funções ou manter equipes separadas.</li>
+<li><strong>SOC × SIEM:</strong> SOC é <mark>capacidade organizacional</mark>; SIEM é uma tecnologia que coleta, normaliza, correlaciona e permite analisar registros e eventos.</li>
+<li><strong>SOC × sala de monitoramento:</strong> a sala é apenas o espaço físico. Um SOC eficaz depende de processos, pessoas e autoridade para agir.</li>
+</ul></div>
+<h2 id="objetivos-e-responsabilidades-típicas">2.7.2. Objetivos e responsabilidades típicas</h2>
+<p>Um SOC costuma:</p>
+<ul>
+<li>monitorar continuamente ou em regime definido os ativos e serviços relevantes;</li>
+<li>coletar e correlacionar registros e telemetria;</li>
+<li>detectar atividades suspeitas e ameaças;</li>
+<li>realizar triagem, investigação e análise inicial;</li>
+<li>classificar e priorizar alertas e incidentes;</li>
+<li>executar ações de resposta autorizadas ou coordená-las com outras equipes;</li>
+<li>manter registros, evidências e trilhas de auditoria;</li>
+<li>produzir indicadores e relatórios para gestão; - apoiar caça a ameaças (<em>threat hunting</em>);</li>
+<li>aprimorar regras, casos de uso, procedimentos e controles.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> ao detectar possível exfiltração de dados, o SOC correlaciona volume de tráfego, identidade do usuário e classificação da informação, preserva evidências e aciona responsáveis por rede, privacidade, jurídico e continuidade, conforme o plano.</p></div>
+<div class="c warn"><p><strong>Ponto de atenção:</strong> o SOC <mark>não substitui todas as áreas</mark> responsáveis pelos sistemas. Ele pode detectar e coordenar, mas a alteração de firewall, bloqueio de conta, restauração de backup ou comunicação regulatória pode depender de autoridades e equipes específicas.</p></div>
+<h2 id="arquitetura-de-soc">2.7.3. Arquitetura de SOC</h2>
+<p>A arquitetura descreve como pessoas, processos, fontes de dados, ferramentas e integrações se organizam para produzir detecção e resposta. Não há um único desenho obrigatório.</p>
+<h3 id="a.-camada-de-fontes-de-dados-e-sensores">A. Camada de fontes de dados e sensores</h3>
+<p>Fontes comuns:</p>
+<ul>
+<li><strong>Endpoints:</strong> computadores, notebooks, servidores e dispositivos móveis.</li>
+<li><strong>Rede:</strong> firewalls, roteadores, switches, proxies, VPN, DNS, IDS/IPS e sensores de tráfego.</li>
+<li><strong>Identidade e acesso:</strong> diretórios, autenticação multifator, provedores de identidade e sistemas de gestão de privilégios.</li>
+<li><strong>Aplicações e bancos de dados:</strong> logs de aplicação, auditoria, transações e acessos.</li>
+<li><strong>Nuvem e SaaS:</strong> trilhas de auditoria, plano de controle, cargas de trabalho e serviços gerenciados.</li>
+<li><strong>Segurança física e operacional:</strong> quando pertinente, controles de acesso e ambientes industriais/OT.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> logs de autenticação mostram uma conta acessando um serviço de nuvem; telemetria de endpoint mostra execução de um script; logs de proxy registram conexão a domínio recém-criado. A combinação pode indicar uma cadeia de ataque.</p></div>
+<div class="c warn"><p><strong>Pegadinha:</strong> coletar muitos logs não garante visibilidade adequada. É necessário selecionar fontes relevantes, sincronizar relógios, manter qualidade, normalizar campos e proteger a integridade dos registros.</p></div>
+<h3 id="b.-camada-de-ingestão-transporte-e-armazenamento">B. Camada de ingestão, transporte e armazenamento</h3>
+<p>Recebe, encaminha, transforma e armazena os dados. Pode envolver agentes, coletores, filas, conectores, pipelines e repositórios.</p>
+<ul>
+<li><strong>Ingestão:</strong> entrada dos dados na plataforma.</li>
+<li><strong>Normalização:</strong> conversão de registros heterogêneos para uma estrutura comum.</li>
+<li><strong>Enriquecimento:</strong> associação de contexto, como criticidade do ativo, identidade do usuário, geolocalização aproximada ou reputação de domínio.</li>
+<li><strong>Retenção:</strong> armazenamento pelo período necessário, conforme requisitos técnicos, legais e de negócio.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> um log de firewall e um log de provedor de nuvem usam formatos diferentes. A normalização permite comparar IP, horário, usuário e ação em uma investigação.</p></div>
+<h3 id="c.-camada-de-análise-e-detecção">C. Camada de análise e detecção</h3>
+<p>Inclui regras de correlação, consultas, análise estatística, detecção comportamental, inteligência de ameaças e mecanismos de priorização.</p>
+<div class="c ex"><p><strong>Exemplo:</strong> uma regra identifica várias falhas de autenticação seguidas de login bem-sucedido e criação de regra de encaminhamento de e-mail. O conjunto é mais significativo do que cada evento isolado.</p></div>
+<h3 id="d.-camada-de-resposta-e-orquestração">D. Camada de resposta e orquestração</h3>
+<p>Integra ferramentas e equipes para executar ações como abrir chamados, enriquecer alertas, bloquear indicadores, isolar dispositivos ou suspender contas, respeitando as autorizações.</p>
+<div class="c ex"><p><strong>Exemplo:</strong> após validação humana, um fluxo automatizado consulta a criticidade do ativo, abre incidente no sistema de chamados e solicita aprovação para isolar o endpoint.</p></div>
+<h3 id="e.-camada-de-apresentação-gestão-e-governança">E. Camada de apresentação, gestão e governança</h3>
+<p>Inclui painéis, filas de trabalho, relatórios, métricas, controle de acesso, auditoria, gestão de mudanças e políticas.</p>
+<div class="c ex"><p><strong>Exemplo:</strong> um painel apresenta alertas pendentes por severidade, tempo de atendimento, incidentes por categoria e fontes de log indisponíveis.</p></div>
+<h3 id="diagrama-lógico-simplificado">Diagrama lógico simplificado</h3>
+<figure><figcaption>Arquitetura lógica do SOC</figcaption><div class="flow"><div><b>Ativos e fontes</b><small>endpoints, rede, identidade, nuvem, aplicações</small></div><div><b>Coletores / ingestão</b><small></small></div><div><b>Normalização</b><small>enriquecimento e armazenamento</small></div><div><b>Detecção e correlação</b><small>SIEM / XDR etc.</small></div><div><b>Triagem e investigação</b><small>analistas SOC</small></div><div><b>Resposta</b><small>SOAR + equipes</small></div><div><b>Recuperação</b><small>lições aprendidas</small></div></div><p class="loop">↺ retorna como melhoria de regras, controles e processos</p></figure>
+<div class="c warn"><p><strong>Atenção:</strong> o diagrama é funcional, não uma exigência de que todas as organizações tenham produtos separados para cada bloco. Uma plataforma pode reunir diversas funções.</p></div>
+<h2 id="modelos-organizacionais-de-soc">2.7.4. Modelos organizacionais de SOC</h2>
+<div class="tw"><table style="width:97%;">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 23%" />
+<col style="width: 24%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: left;">Característica</th>
+<th style="text-align: left;">Exemplo</th>
+<th>Limitação ou atenção</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Interno</strong></td>
+<td style="text-align: left;">Operado pela própria organização.</td>
+<td style="text-align: left;">Órgão público mantém equipe e ferramentas próprias.</td>
+<td>Exige investimento, pessoal qualificado e cobertura de turnos.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Terceirizado / SOC as a Service (SOCaaS)</strong></td>
+<td style="text-align: left;">Serviço prestado por fornecedor.</td>
+<td style="text-align: left;">Empresa contrata monitoramento 24x7.</td>
+<td>É preciso definir escopo, responsabilidades, acesso a dados, níveis de serviço e comunicação de incidentes.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Híbrido</strong></td>
+<td style="text-align: left;">Parte das funções é interna e parte contratada.</td>
+<td style="text-align: left;">Fornecedor faz monitoramento; equipe interna decide contenção e prioridades.</td>
+<td>Exige integração e fronteiras claras de responsabilidade.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Federado / distribuído</strong></td>
+<td style="text-align: left;">Unidades ou regiões operam localmente, com coordenação central.</td>
+<td style="text-align: left;">Órgão com unidades descentralizadas compartilha padrões e escalonamento.</td>
+<td>Pode haver diferenças de maturidade e visibilidade entre unidades.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="funcionamento-de-soc-pessoas-e-níveis-de-atuação">2.7.5. Funcionamento de SOC: pessoas e níveis de atuação</h2>
+<p>A estrutura varia, mas é comum organizar o trabalho por níveis (<em>tiers</em>):</p>
+<ul>
+<li><strong>Nível 1 — monitoramento e triagem:</strong> acompanha alertas, elimina ruído conhecido, verifica contexto inicial, registra ocorrências e escala casos.</li>
+<li><strong>Nível 2 — investigação e resposta:</strong> aprofunda a análise, correlaciona evidências, determina escopo provável e executa ou coordena ações de resposta autorizadas.</li>
+<li><strong>Nível 3 — especialização e engenharia:</strong> trata casos complexos, realiza análise avançada de malware, engenharia reversa, caça a ameaças e desenvolvimento de detecções.</li>
+<li><strong>Liderança/coordenação:</strong> define prioridades, distribui recursos, acompanha indicadores e articula a resposta com a gestão.</li>
+</ul>
+<p>Nem toda organização usa exatamente três níveis. O número do nível não é, por si só, uma medida universal de competência.</p>
+<div class="c ex"><p><strong>Exemplo:</strong> o nível 1 recebe alerta de execução suspeita e verifica se há mudança autorizada. Sem justificativa, escala ao nível 2, que examina árvore de processos e conexões. Se houver malware desconhecido, o nível 3 pode realizar análise especializada.</p></div>
+<h3 id="papéis-complementares">Papéis complementares</h3>
+<ul>
+<li><strong>Analista SOC:</strong> monitora, tria e investiga.</li>
+<li><strong>Engenheiro de detecção:</strong> cria e mantém regras, consultas e lógica de detecção.</li>
+<li><strong>Threat hunter:</strong> procura proativamente sinais de comprometimento que não geraram alertas.</li>
+<li><strong>Threat intelligence analyst:</strong> contextualiza atores, campanhas, técnicas e indicadores.</li>
+<li><strong>Incident responder / forense:</strong> conduz investigação técnica e resposta aprofundada.</li>
+<li><strong>Gestor do SOC:</strong> responde por operação, capacidade, métricas e governança.</li>
+</ul>
+<h2 id="processos-de-soc">2.7.6. Processos de SOC</h2>
+<p>Processos são atividades repetíveis, com entradas, responsáveis, decisões, saídas e registros.</p>
+<ol type="1">
+<li><strong>Monitoramento:</strong> acompanhar telemetria e disponibilidade das fontes.</li>
+<li><strong>Detecção:</strong> identificar padrões suspeitos com regras, análises ou inteligência.</li>
+<li><strong>Triagem:</strong> validar relevância, contexto e urgência do alerta.</li>
+<li><strong>Investigação:</strong> reconstruir o que ocorreu, em quais ativos, contas e períodos.</li>
+<li><strong>Classificação e priorização:</strong> definir categoria, severidade, impacto e escalonamento.</li>
+<li><strong>Resposta:</strong> conter, erradicar e apoiar a recuperação, conforme autoridade.</li>
+<li><strong>Comunicação e escalonamento:</strong> informar equipes técnicas, gestores e áreas competentes.</li>
+<li><strong>Registro e preservação:</strong> documentar decisões, horários, evidências e cadeia de custódia quando aplicável.</li>
+<li><strong>Encerramento e aprendizado:</strong> registrar causa, impacto, ações, lacunas e melhorias.</li>
+</ol>
+<div class="c ex"><p><strong>Exemplo de fluxo:</strong> alerta de malware → triagem confirma comportamento anômalo → investigação identifica três endpoints afetados → incidente classificado como alto → isolamento dos endpoints → erradicação → restauração controlada → revisão das regras de detecção.</p></div>
+<h3 id="runbook-e-playbook">Runbook e playbook</h3>
+<ul>
+<li><strong>Runbook:</strong> procedimento operacional com instruções relativamente específicas para uma tarefa ou rotina.</li>
+<li><strong>Playbook:</strong> roteiro de resposta a um cenário, com etapas, decisões, responsáveis e integrações possíveis. Pode combinar vários runbooks e automações.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> playbook de phishing define como validar a mensagem, buscar destinatários, remover mensagens, bloquear URLs e redefinir credenciais. Um runbook pode detalhar tecnicamente como pesquisar mensagens no serviço de correio.</p></div>
+<div class="c warn"><p><strong>Pegadinha:</strong> os termos são usados de modo variável no mercado; o essencial é distinguir o procedimento operacional detalhado do fluxo de resposta orientado a um cenário.</p></div>
+
+<h1 id="soluções-de-segurança">2.8. Soluções de segurança</h1>
+<h2 id="visão-geral-e-comparação">2.8.1. Visão geral e comparação</h2><figure><figcaption>O que cada solução enxerga (típico; varia por produto)</figcaption><div class="cov"><i></i><b>End&shy;point</b><b>Rede</b><b>Identi&shy;dade</b><b>E-mail</b><b>Nuvem</b><b title="centraliza e correlaciona logs">SIEM</b><span class="on">●</span><span class="on">●</span><span class="on">●</span><span class="on">●</span><span class="on">●</span><b title="integra detecção e resposta">XDR</b><span class="on">●</span><span class="on">●</span><span class="on">●</span><span class="on">●</span><span class="on">●</span><b title="observa e responde no endpoint">EDR</b><span class="on">●</span><span class="">–</span><span class="">–</span><span class="">–</span><span class="">–</span><b title="observa e responde na rede">NDR</b><span class="">–</span><span class="on">●</span><span class="">–</span><span class="">–</span><span class="">–</span></div><p class="loop"><b>SOAR</b> não é um sensor: recebe alertas e orquestra ações sobre essas ferramentas.</p></figure>
+<p>As siglas representam classes de capacidade. Produtos comerciais podem combinar várias delas; as fronteiras <mark>não são absolutas</mark>.</p>
+<div class="tw"><table style="width:98%;">
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 19%" />
+<col style="width: 19%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Solução</th>
+<th style="text-align: left;">Expansão</th>
+<th style="text-align: left;">Foco principal</th>
+<th style="text-align: left;">Dados típicos</th>
+<th style="text-align: left;">Pergunta que ajuda a responder</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>SIEM</strong></td>
+<td style="text-align: left;">Security Information and Event Management</td>
+<td style="text-align: left;">Coleta, centralização, correlação e análise de logs/eventos.</td>
+<td style="text-align: left;">Logs de sistemas, aplicações, rede, identidade e nuvem.</td>
+<td style="text-align: left;">“Que eventos relacionados, vistos em diferentes fontes, sugerem uma ameaça?”</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>SOAR</strong></td>
+<td style="text-align: left;">Security Orchestration, Automation and Response</td>
+<td style="text-align: left;">Orquestrar ferramentas, automatizar tarefas e apoiar fluxos de resposta.</td>
+<td style="text-align: left;">Alertas, casos, contexto e ações de ferramentas integradas.</td>
+<td style="text-align: left;">“Como coordenar e executar de forma consistente as etapas da resposta?”</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>EDR</strong></td>
+<td style="text-align: left;">Endpoint Detection and Response</td>
+<td style="text-align: left;">Detectar e responder a ameaças em endpoints.</td>
+<td style="text-align: left;">Processos, arquivos, memória, conexões e comportamento do endpoint.</td>
+<td style="text-align: left;">“O que está acontecendo neste computador ou servidor?”</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>XDR</strong></td>
+<td style="text-align: left;">Extended Detection and Response</td>
+<td style="text-align: left;">Correlacionar detecções e telemetria de múltiplas camadas.</td>
+<td style="text-align: left;">Endpoint, identidade, e-mail, rede, nuvem e outros domínios, conforme a solução.</td>
+<td style="text-align: left;">“Como sinais distribuídos formam uma cadeia de ataque?”</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>NDR</strong></td>
+<td style="text-align: left;">Network Detection and Response</td>
+<td style="text-align: left;">Detectar e investigar ameaças a partir da atividade de rede.</td>
+<td style="text-align: left;">Fluxos, metadados, protocolos e, conforme a implantação, pacotes.</td>
+<td style="text-align: left;">“Que comunicação ou comportamento na rede é suspeito?”</td>
+</tr>
+</tbody>
+</table></div>
+<div class="c key"><p><strong>Regra de memorização:</strong> SIEM centraliza e correlaciona eventos; SOAR coordena e automatiza ações; EDR observa e responde no endpoint; NDR observa e responde na rede; XDR amplia a correlação entre domínios.</p></div>
+<h2 id="siem-security-information-and-event-management">2.8.2. SIEM — Security Information and Event Management</h2>
+<div class="c key"><p><strong>Definição:</strong> solução que reúne registros e eventos de múltiplas fontes, realiza normalização, correlação, pesquisa, geração de alertas e apoio à investigação e à conformidade.</p></div>
+<p>O SIEM combina, em termos históricos, capacidades de:</p>
+<ul>
+<li><strong>SIM (Security Information Management):</strong> gestão, armazenamento, análise e relatórios de informações de segurança, com ênfase em registros e tendências. - <strong>SEM (Security Event Management):</strong> monitoramento e análise de eventos em tempo mais próximo do tempo real.</li>
+</ul>
+<h3 id="funções-típicas">Funções típicas</h3>
+<ul>
+<li>receber logs por agentes, conectores, APIs ou protocolos;</li>
+<li>normalizar campos e formatos;</li>
+<li>correlacionar eventos de fontes distintas;</li>
+<li>executar regras e consultas de detecção;</li>
+<li>enriquecer eventos com contexto;</li>
+<li>gerar alertas e painéis;</li>
+<li>apoiar investigação, auditoria e retenção.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo concreto:</strong> o SIEM identifica que a mesma conta teve várias tentativas de login, autenticação bem-sucedida a partir de contexto incomum e, logo depois, acesso em massa a arquivos. A correlação eleva a suspeita de comprometimento.</p></div>
+<h3 id="o-que-siem-não-é">O que SIEM não é</h3>
+<ul>
+<li>Não é, por definição, um antivírus ou agente de endpoint.</li>
+<li>Não é sinônimo de SOC.</li>
+<li>Não garante detecção apenas por armazenar logs.</li>
+<li>Não substitui investigação humana nem resposta operacional.</li>
+<li>Não é necessariamente um sistema de prevenção em linha.</li>
+</ul>
+<div class="c warn"><p><strong>Pegadinhas frequentes:</strong></p>
+<ul>
+<li><strong>Log management × SIEM:</strong> gestão de logs pode coletar e armazenar registros; SIEM acrescenta capacidades orientadas à segurança, como correlação, detecção e investigação. Produtos podem sobrepor funções.</li>
+<li><strong>SIEM × SOAR:</strong> SIEM é centrado em dados, eventos e detecção; SOAR em fluxo de trabalho, integração e ação.</li>
+<li><strong>SIEM × XDR:</strong> SIEM tende a aceitar fontes amplas e heterogêneas e oferecer busca/correlação; XDR enfatiza correlação e resposta integradas entre domínios, muitas vezes dentro de um ecossistema de produto.</li>
+</ul></div>
+<h2 id="soar-security-orchestration-automation-and-response">2.8.3. SOAR — Security Orchestration, Automation and Response</h2>
+<div class="c key"><p><strong>Definição:</strong> conjunto de capacidades para integrar ferramentas de segurança, organizar fluxos de trabalho e automatizar tarefas de triagem e resposta.</p>
+<ul>
+<li><strong>Orquestração:</strong> coordenação entre sistemas, ferramentas e equipes.</li>
+<li><strong>Automação:</strong> execução automática de tarefas previamente definidas.</li>
+<li><strong>Resposta:</strong> apoio à tomada e execução de medidas para tratar alertas e incidentes.</li>
+</ul></div>
+<div class="c ex"><p><strong>Exemplo concreto:</strong> diante de alerta de phishing, o SOAR consulta reputação da URL, verifica mensagens semelhantes, reúne os destinatários, abre um caso e solicita aprovação para bloquear a URL e remover mensagens das caixas postais.</p></div>
+<h3 id="playbooks-e-automação">Playbooks e automação</h3>
+<p>Um playbook pode conter:</p>
+<ol type="1">
+<li>gatilho (por exemplo, alerta de phishing);</li>
+<li>coleta de contexto;</li>
+<li>consultas a ferramentas;</li>
+<li>condições e decisões;</li>
+<li>ações automáticas ou sujeitas a aprovação;</li>
+<li>registro e encerramento.</li>
+</ol>
+<div class="c warn"><p><strong>Pegadinhas:</strong></p>
+<ul>
+<li>SOAR não é simplesmente “um robô que resolve incidentes”.</li>
+<li>Automação não significa autonomia irrestrita: ações destrutivas ou de alto impacto devem ter controles, aprovações e possibilidade de reversão.</li>
+<li>Orquestração é integração coordenada; automação é execução sem intervenção humana em uma tarefa; resposta é o conjunto mais amplo de medidas para tratar o incidente.</li>
+<li>SOAR não substitui SIEM: frequentemente recebe alertas do SIEM e aciona outras ferramentas, mas pode integrar fontes diferentes.</li>
+</ul></div>
+<h2 id="edr-endpoint-detection-and-response">2.8.4. EDR — Endpoint Detection and Response</h2>
+<div class="c key"><p><strong>Definição:</strong> solução voltada à detecção, investigação e resposta a ameaças em endpoints, como estações de trabalho e servidores. Em geral, utiliza agente ou sensor para coletar telemetria detalhada do dispositivo.</p></div>
+<h3 id="capacidades-comuns">Capacidades comuns</h3>
+<ul>
+<li>monitorar processos, arquivos, scripts, conexões e alterações relevantes;</li>
+<li>detectar comportamentos suspeitos ou maliciosos;</li>
+<li>apresentar linha do tempo e árvore de processos;</li>
+<li>permitir investigação remota;</li>
+<li>isolar o endpoint da rede, bloquear artefatos ou encerrar processos, conforme a solução;</li>
+<li>coletar evidências para análise.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo concreto:</strong> o EDR detecta que um editor de texto iniciou um interpretador de comandos, que criou um processo suspeito e tentou estabelecer conexão externa. O analista examina a árvore de processos e pode isolar a máquina.</p></div>
+<div class="c warn"><p><strong>Não confundir:</strong></p>
+<ul>
+<li><strong>Antivírus tradicional × EDR:</strong> o antivírus tradicional concentra-se historicamente em identificar e bloquear malware, muitas vezes por assinaturas e heurísticas; EDR enfatiza telemetria contínua, detecção comportamental, investigação e resposta. Soluções modernas de antivírus podem incorporar capacidades de EDR. - <strong>EDR × firewall:</strong> EDR observa e atua no endpoint; firewall controla tráfego de rede segundo regras.</li>
+<li><strong>EDR × NDR:</strong> EDR observa o dispositivo; NDR observa comunicações e comportamentos de rede.</li>
+<li><strong>EDR × MDM:</strong> MDM administra dispositivos e políticas; EDR é voltado à segurança, detecção e resposta. Uma plataforma pode integrar os dois.</li>
+</ul></div>
+<h2 id="xdr-extended-detection-and-response">2.8.5. XDR — Extended Detection and Response</h2>
+<div class="c key"><p><strong>Definição:</strong> abordagem/plataforma que amplia a detecção e resposta para além de um único domínio, correlacionando telemetria de diferentes camadas — por exemplo, endpoint, rede, identidade, e-mail e nuvem — para oferecer visão mais integrada de incidentes.</p></div>
+<div class="c ex"><p><strong>Exemplo concreto:</strong> um e-mail malicioso chega ao usuário; a identidade registra login suspeito; o endpoint mostra execução de arquivo; a nuvem registra download atípico. O XDR pode relacionar os sinais em uma única narrativa de incidente, em vez de exibir alertas isolados.</p></div>
+<h3 id="benefícios-pretendidos">Benefícios pretendidos</h3>
+<ul>
+<li>reduzir silos entre ferramentas;</li>
+<li>correlacionar sinais de diferentes fontes;</li>
+<li>priorizar incidentes com contexto mais amplo;</li>
+<li>facilitar investigação e resposta coordenada.</li>
+</ul>
+<h3 id="limites-e-distinções">Limites e distinções</h3>
+<ul>
+<li><strong>XDR × EDR:</strong> EDR tem foco no endpoint; XDR amplia o escopo para múltiplas camadas.</li>
+<li><strong>XDR × SIEM:</strong> SIEM é frequentemente mais aberto à ingestão de logs heterogêneos e à busca transversal; XDR tende a oferecer correlação e resposta integradas entre domínios. Há sobreposição crescente.</li>
+<li><strong>XDR × plataforma única:</strong> o rótulo XDR não garante integração completa nem neutralidade entre fabricantes. Verifique fontes suportadas, profundidade da telemetria, interoperabilidade e capacidade de resposta.</li>
+<li><strong>XDR × MDR:</strong> XDR é uma classe de tecnologia/capacidade; MDR (Managed Detection and Response) é um serviço gerenciado por pessoas e processos, que pode usar XDR, EDR, SIEM e outras ferramentas.</li>
+</ul>
+<h2 id="ndr-network-detection-and-response">2.8.6. NDR — Network Detection and Response</h2>
+<div class="c key"><p><strong>Definição:</strong> solução que analisa a atividade de rede para detectar, investigar e, conforme a arquitetura, apoiar a resposta a ameaças. Pode utilizar metadados de fluxo, análise de protocolos, padrões de comunicação, comportamento e, em alguns cenários, inspeção de pacotes.</p></div>
+<h3 id="capacidades-comuns-1">Capacidades comuns</h3>
+<ul>
+<li>identificar comunicações anômalas;</li>
+<li>detectar padrões de comando e controle;</li>
+<li>observar movimentação lateral;</li>
+<li>identificar transferência incomum de dados;</li>
+<li>detectar dispositivos ou serviços não reconhecidos;</li>
+<li>reconstruir relações entre ativos e comunicações.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo concreto:</strong> um servidor interno começa a estabelecer conexões periódicas com um domínio externo desconhecido e transfere volume incomum de dados. O NDR sinaliza o padrão; o SOC correlaciona com eventos de endpoint e identidade.</p></div>
+<div class="c warn"><p><strong>Não confundir:</strong></p>
+<ul>
+<li><strong>NDR × IDS:</strong> IDS (Intrusion Detection System) detecta e alerta; NDR normalmente agrega análise comportamental, contexto e capacidades de investigação/resposta. A fronteira varia entre fabricantes.</li>
+<li><strong>NDR × IPS:</strong> IPS (Intrusion Prevention System) pode bloquear tráfego em linha; NDR é geralmente orientado à detecção e investigação, podendo integrar mecanismos de bloqueio, mas não necessariamente atua em linha.</li>
+<li><strong>NDR × firewall:</strong> firewall aplica políticas de controle de tráfego; NDR analisa comportamentos e padrões para identificar ameaças.</li>
+<li><strong>NDR × monitoramento de desempenho:</strong> monitoramento de rede procura disponibilidade e desempenho; NDR procura comportamentos relevantes à segurança, embora dados e sensores possam ser compartilhados.</li>
+</ul></div>
+<h2 id="como-as-soluções-trabalham-em-conjunto">2.8.7. Como as soluções trabalham em conjunto</h2><figure><figcaption>Cadeia de exemplo</figcaption><div class="flow"><div><b>EDR</b><small>gera alerta</small></div><div><b>SIEM</b><small>correlaciona autenticação e nuvem</small></div><div><b>XDR</b><small>mostra a sequência (se houver)</small></div><div><b>Analista</b><small>confirma o incidente</small></div><div><b>SOAR</b><small>executa playbook aprovado</small></div><div><b>SOC</b><small>acompanha contenção e recuperação</small></div></div></figure>
+<div class="tw"><table style="width:97%;">
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 32%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Cenário</th>
+<th style="text-align: left;">Solução que pode contribuir</th>
+<th style="text-align: left;">Papel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Reunir logs de autenticação, firewall e nuvem</td>
+<td style="text-align: left;">SIEM</td>
+<td style="text-align: left;">Centralizar, normalizar e correlacionar eventos.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Examinar processos suspeitos em uma estação</td>
+<td style="text-align: left;">EDR</td>
+<td style="text-align: left;">Fornecer telemetria e investigação no endpoint.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Identificar comunicação lateral incomum</td>
+<td style="text-align: left;">NDR</td>
+<td style="text-align: left;">Analisar atividade de rede.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Relacionar e-mail, identidade, endpoint e nuvem</td>
+<td style="text-align: left;">XDR</td>
+<td style="text-align: left;">Correlacionar sinais entre domínios.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Executar tarefas coordenadas após um alerta</td>
+<td style="text-align: left;">SOAR</td>
+<td style="text-align: left;">Orquestrar consultas, chamados, aprovações e ações.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="c ex"><p><strong>Exemplo de cadeia:</strong> EDR gera alerta → SIEM correlaciona com autenticações e logs de nuvem → XDR apresenta a sequência integrada (se implantado) → analista confirma incidente → SOAR executa o playbook aprovado → SOC acompanha contenção e recuperação.</p></div>
+<div class="c warn"><p><strong>Ponto de atenção:</strong> não existe uma hierarquia universal em que XDR sempre substitua SIEM, ou SOAR sempre seja um módulo de SIEM. A arquitetura depende de requisitos, fontes, integrações, escala, governança e riscos.</p></div>
+
+<h1 id="identificação-e-análise-de-incidentes">2.9. Identificação e análise de incidentes</h1>
+<h2 id="identificação-de-incidentes-cibernéticos">2.9.1. Identificação de incidentes cibernéticos</h2>
+<p><strong>Identificar</strong> é perceber e reconhecer sinais de que uma atividade pode representar violação ou ameaça à segurança. A identificação começa com eventos e alertas, mas <mark>exige avaliação contextual</mark>.</p>
+<h3 id="fontes-de-identificação">Fontes de identificação</h3>
+<ul>
+<li>alertas de ferramentas (SIEM, EDR, NDR, XDR, IDS/IPS);</li>
+<li>relatos de usuários, clientes, fornecedores ou equipes técnicas;</li>
+<li>inteligência de ameaças;</li>
+<li>monitoramento de disponibilidade e integridade;</li>
+<li>auditoria de acessos e alterações;</li>
+<li>indicadores de comprometimento;</li>
+<li>achados de caça a ameaças e testes de segurança.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> um funcionário relata que arquivos foram renomeados e não abrem. O SOC verifica alertas de endpoint, alterações em massa e acessos a compartilhamentos; a combinação pode indicar ransomware.</p></div>
+<h3 id="detecção-baseada-em-indicadores-e-em-comportamento">Detecção baseada em indicadores e em comportamento</h3>
+<ul>
+<li><strong>Baseada em IOC:</strong> procura artefatos conhecidos, como hash, domínio, IP ou assinatura.</li>
+<li><strong>Baseada em comportamento/TTP:</strong> procura ações e sequências suspeitas, como execução incomum, persistência, escalonamento de privilégio ou exfiltração.</li>
+<li><strong>Análise de anomalias:</strong> identifica desvios em relação a padrões de referência, que precisam ser contextualizados.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> bloquear um hash conhecido é detecção por IOC; identificar uma conta que acessa centenas de arquivos fora do padrão é detecção comportamental.</p></div>
+<div class="c warn"><p><strong>Pegadinha:</strong> IOC pode ficar obsoleto, mudar ou ser compartilhado por serviços legítimos; comportamento anômalo não é automaticamente malicioso. O contexto é indispensável.</p></div>
+<h3 id="critérios-para-reconhecer-um-incidente">Critérios para reconhecer um incidente</h3>
+<p>A organização deve definir critérios objetivos, como:</p>
+<ul>
+<li>evidência de acesso, uso ou alteração não autorizados;</li>
+<li>comprometimento de conta, sistema ou informação;</li>
+<li>violação de política com impacto de segurança;</li>
+<li>malware ativo ou execução não autorizada;</li>
+<li>perda, exposição ou alteração indevida de dados;</li>
+<li>indisponibilidade causada por ação maliciosa;</li>
+<li>tentativa relevante que exige tratamento segundo a política interna.</li>
+</ul>
+<p>Nem toda tentativa malsucedida precisa ser classificada como incidente de mesma gravidade que um comprometimento efetivo. A taxonomia e os limiares devem ser documentados.</p>
+<h2 id="classificação-de-incidentes-cibernéticos">2.9.2. Classificação de incidentes cibernéticos</h2><figure><figcaption>Severidade não é prioridade</figcaption><div class="two"><div><b>Severidade alta</b><small>ambiente de testes isolado</small><em>atende depois</em></div><div class="first"><b>Severidade média</b><small>serviço público essencial em produção</small><em>pode atender antes</em></div></div></figure>
+<p><strong>Classificar</strong> é atribuir categorias e atributos padronizados ao incidente para orientar tratamento, comunicação, análise estatística e aprendizado.</p>
+<p>Dimensões frequentes:</p>
+<ol type="1">
+<li><strong>Tipo/natureza:</strong> malware, phishing, comprometimento de conta, negação de serviço, exploração de vulnerabilidade, vazamento/exfiltração, abuso interno, comprometimento de cadeia de suprimentos.</li>
+<li><strong>Ativo afetado:</strong> endpoint, servidor, rede, identidade, aplicação, serviço em nuvem, sistema industrial.</li>
+<li><strong>Vetor de entrada:</strong> e-mail, serviço exposto, credencial, mídia removível, fornecedor, acesso remoto.</li>
+<li><strong>Impacto:</strong> confidencialidade, integridade, disponibilidade, autenticidade e privacidade.</li>
+<li><strong>Escopo:</strong> número de ativos, contas, usuários, unidades e dados afetados.</li>
+<li><strong>Situação:</strong> suspeito, em análise, confirmado, contido, erradicado, em recuperação ou encerrado — os estados exatos variam por processo.</li>
+</ol>
+<div class="c ex"><p><strong>Exemplo:</strong> “comprometimento confirmado de conta privilegiada, com possível acesso indevido a dados pessoais, envolvendo dois serviços em nuvem, ainda sem evidência de exfiltração”.</p></div>
+<h3 id="severidade-prioridade-e-impacto">Severidade, prioridade e impacto</h3>
+<p>Esses termos se relacionam, mas não são idênticos:</p>
+<ul>
+<li><strong>Impacto:</strong> consequência efetiva ou potencial sobre a organização, pessoas, serviços e dados.</li>
+<li><strong>Severidade:</strong> avaliação da gravidade técnica/organizacional do incidente, segundo critérios definidos.</li>
+<li><strong>Prioridade:</strong> ordem de atendimento, considerando severidade, urgência, exposição, dependências e recursos.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> um incidente de severidade alta em ambiente de testes isolado pode ter prioridade operacional menor que uma falha de severidade média que afeta serviço público essencial em produção.</p></div>
+<p>Uma matriz de severidade pode considerar:</p>
+<ul>
+<li>criticidade do ativo; - privilégio da conta envolvida;</li>
+<li>sensibilidade e volume dos dados; - alcance e duração;</li>
+<li>possibilidade de propagação;</li>
+<li>interrupção de serviço;</li>
+<li>obrigação legal, regulatória ou contratual;</li>
+<li>possibilidade de dano a terceiros.</li>
+</ul>
+<p><mark>Não há escala universal obrigatória</mark> de “baixo, médio, alto e crítico”. O que importa é a definição consistente e documentada dos critérios.</p>
+<h3 id="exemplo-de-matriz-ilustrativa">Exemplo de matriz ilustrativa</h3>
+<div class="tw"><table style="width:97%;">
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 32%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Nível</th>
+<th>Caracterização possível</th>
+<th style="text-align: left;">Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Crítico</strong></td>
+<td>Comprometimento amplo, serviço essencial interrompido, dados altamente sensíveis expostos ou risco sistêmico.</td>
+<td style="text-align: left;">Ransomware com impacto em serviço essencial e múltiplos sistemas.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Alto</strong></td>
+<td>Comprometimento confirmado de ativo importante, conta privilegiada ou dados relevantes.</td>
+<td style="text-align: left;">Conta administrativa comprometida com acesso a sistemas de produção.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Médio</strong></td>
+<td>Incidente confirmado, mas de alcance limitado e impacto controlável.</td>
+<td style="text-align: left;">Malware contido em uma estação sem evidência de propagação.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Baixo</strong></td>
+<td>Ocorrência de baixo impacto, escopo restrito ou tentativa bloqueada com pouca consequência.</td>
+<td style="text-align: left;">Tentativa de phishing bloqueada sem interação do usuário, se a política a classificar como incidente.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A tabela é apenas um modelo didático. Cada organização deve calibrar sua matriz.</p>
+<h2 id="investigação-de-incidentes-cibernéticos">2.9.3. Investigação de incidentes cibernéticos</h2>
+<p><strong>Investigar</strong> é coletar, preservar, examinar e correlacionar informações para determinar o que aconteceu, como aconteceu, quando, onde, por quem ou por qual mecanismo, quais ativos foram afetados e qual é a extensão do comprometimento.</p>
+<h3 id="perguntas-centrais-da-investigação">Perguntas centrais da investigação</h3>
+<ul>
+<li><strong>O quê?</strong> Qual atividade ocorreu?</li>
+<li><strong>Quando?</strong> Qual o primeiro e o último momento conhecido? Qual a linha do tempo?</li>
+<li><strong>Onde?</strong> Quais dispositivos, redes, aplicações, contas e serviços?</li>
+<li><strong>Como?</strong> Qual vetor, vulnerabilidade, técnica ou sequência?</li>
+<li><strong>Quem/qual identidade?</strong> Qual conta, processo, serviço ou agente esteve envolvido? A identidade observada <mark>não prova, por si só</mark>, quem operou.</li>
+<li><strong>Qual o impacto?</strong> Houve acesso, alteração, destruição, interrupção ou exfiltração?</li>
+<li><strong>O que permanece ativo?</strong> Há persistência, credenciais expostas ou outros pontos de acesso?</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> diante de acesso indevido a uma conta, o analista examina logs de autenticação, sessões, alterações de privilégios, regras de e-mail, dispositivos associados e acessos subsequentes a arquivos.</p></div>
+<h3 id="fontes-de-evidência">Fontes de evidência</h3>
+<ul>
+<li>logs de sistema, aplicação, identidade, rede e nuvem;</li>
+<li>telemetria de EDR/NDR;</li>
+<li>imagens forenses e cópias de arquivos;</li>
+<li>registros de firewall, DNS, proxy e VPN;</li>
+<li>histórico de alterações e auditoria;</li>
+<li>relatos de usuários e administradores;</li>
+<li>inteligência de ameaças;</li>
+<li>backups e snapshots, quando pertinentes.</li>
+</ul>
+<h3 id="preservação-e-cadeia-de-custódia">Preservação e cadeia de custódia</h3>
+<p><strong>Preservação de evidências</strong> busca impedir alteração, perda ou contaminação de dados relevantes. <strong>Cadeia de custódia</strong> é o registro documentado de coleta, posse, transferência, armazenamento, acesso e exame de evidências, de modo a sustentar sua integridade e rastreabilidade.</p>
+<p>Boas práticas:</p>
+<ul>
+<li>registrar data, hora, fuso e responsável;</li>
+<li>preservar logs antes que sejam sobrescritos;</li>
+<li>documentar método e ferramenta de coleta;</li>
+<li>calcular hashes criptográficos quando apropriado;</li>
+<li>limitar e registrar o acesso;</li>
+<li>manter cópias originais protegidas;</li>
+<li>documentar cada transferência e análise.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> uma imagem forense de disco é coletada com procedimento documentado; seu hash é calculado na origem e após a cópia para verificar que o conteúdo permaneceu íntegro.</p></div>
+<div class="c warn"><p><strong>Pegadinha:</strong> hash ajuda a verificar integridade, mas <mark>não demonstra sozinho</mark> autenticidade, autoria ou legalidade da coleta. Cadeia de custódia não é apenas “ter um hash”; é um conjunto de registros e controles.</p></div>
+<h3 id="investigação-técnica-análise-do-incidente">Investigação técnica × análise do incidente</h3>
+<p>A investigação é o processo de obtenção e exame de evidências. A análise interpreta os achados, formula hipóteses, estima impacto, determina escopo e orienta decisões. Na prática, as atividades se sobrepõem e são iterativas.</p>
+<h2 id="análise-de-incidentes-cibernéticos">2.9.4. Análise de incidentes cibernéticos</h2>
+<p><strong>Analisar</strong> é interpretar as evidências e o contexto para construir uma explicação fundamentada do incidente e apoiar decisões de resposta.</p>
+<h3 id="componentes-da-análise">Componentes da análise</h3>
+<ol type="1">
+<li><strong>Linha do tempo:</strong> ordenar eventos com referência temporal confiável.</li>
+<li><strong>Escopo:</strong> identificar ativos, contas, dados e serviços afetados.</li>
+<li><strong>Vetor inicial:</strong> hipótese sobre como o agente obteve acesso.</li>
+<li><strong>Técnicas e comportamento:</strong> relacionar ações observadas a modelos como MITRE ATT&amp;CK.</li>
+<li><strong>Impacto:</strong> avaliar confidencialidade, integridade, disponibilidade, privacidade e continuidade.</li>
+<li><strong>Persistência e propagação:</strong> verificar se o agente ainda mantém acesso e se alcançou outros ativos.</li>
+<li><strong>Confiança:</strong> <mark>separar fatos confirmados, inferências e hipóteses</mark>.</li>
+<li><strong>Recomendações:</strong> indicar contenção, erradicação, recuperação e melhorias.</li>
+</ol>
+<div class="c ex"><p><strong>Exemplo:</strong> a análise conclui que uma conta foi comprometida por phishing, usada para acessar uma aplicação em nuvem e criar uma sessão persistente. Há evidência de consulta a documentos, mas não há evidência suficiente de exfiltração. A conclusão deve dizer exatamente isso, sem afirmar que “não houve vazamento” se a telemetria for incompleta.</p></div>
+<h3 id="mitre-attck-como-referência-analítica">MITRE ATT&amp;CK como referência analítica</h3>
+<p>O <strong>MITRE ATT&amp;CK</strong> é uma base de conhecimento de táticas e técnicas adversárias observadas no mundo real. Ajuda a descrever comportamentos, estruturar hipóteses, avaliar cobertura de detecção e comunicar achados.</p>
+<ul>
+<li><strong>Tática:</strong> o objetivo do adversário — o “por quê”.</li>
+<li><strong>Técnica:</strong> o modo de alcançar o objetivo — o “como”.</li>
+<li><strong>Subtécnica:</strong> detalhamento mais específico de uma técnica.</li>
+<li><strong>Procedimento:</strong> implementação concreta observada em uma operação.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> o objetivo de obter credenciais é uma tática de acesso a credenciais; o método específico usado para obtê-las é uma técnica; a execução observada em determinado ambiente é o procedimento.</p></div>
+<div class="c warn"><p><strong>Pegadinha:</strong> ATT&amp;CK não é uma sequência linear obrigatória nem uma lista exaustiva de todos os ataques. Um incidente não precisa percorrer todas as táticas, e a presença de uma técnica não identifica automaticamente um grupo criminoso.</p></div>
+<h3 id="análise-de-causa-raiz">Análise de causa raiz</h3>
+<p>Busca identificar a condição fundamental que permitiu o incidente ou ampliou seu impacto, em vez de parar no sintoma imediato.</p>
+<div class="c ex"><p><strong>Exemplo:</strong> “o malware entrou por e-mail” descreve um vetor; a análise de causa pode revelar ausência de autenticação resistente a phishing, privilégio excessivo, macros permitidas sem necessidade e falta de segmentação.</p></div>
+<div class="c warn"><p><strong>Não confundir:</strong> causa raiz não é necessariamente a primeira ação do atacante. Pode envolver falhas de processo, configuração, tecnologia, treinamento ou governança.</p></div>
+<h3 id="relatório-de-incidente">Relatório de incidente</h3>
+<p>Um relatório útil costuma conter:</p>
+<ul>
+<li>resumo executivo;</li>
+<li>classificação e severidade;</li>
+<li>escopo e ativos envolvidos;</li>
+<li>linha do tempo;</li>
+<li>evidências e limitações;</li>
+<li>vetor e técnicas identificadas;</li>
+<li>impacto confirmado e potencial;</li>
+<li>medidas executadas;</li>
+<li>situação atual e riscos residuais; - causa raiz ou hipóteses ainda abertas;</li>
+<li>recomendações e responsáveis; - lições aprendidas.</li>
+</ul>
+
+<h1 id="tratamento-de-incidentes">2.10. Tratamento de incidentes</h1>
+<h2 id="visão-geral-do-tratamento">2.10.1. Visão geral do tratamento</h2><figure><figcaption>Tratamento: sequência com retornos</figcaption><div class="flow"><div><b>Identificar e analisar</b><small>qual o alcance?</small></div><div><b>Conter</b><small>impedir que piore</small></div><div><b>Erradicar</b><small>remover a causa</small></div><div><b>Recuperar</b><small>voltar com segurança</small></div><div><b>Prevenir</b><small>reduzir repetição</small></div></div><p class="loop">↺ Nova evidência pode exigir voltar à investigação ou à contenção.</p></figure>
+<p><strong>Tratamento de incidentes</strong> é o conjunto coordenado de ações para limitar danos, eliminar a causa e os artefatos do comprometimento, restaurar operações e reduzir a probabilidade de recorrência.</p>
+<p>O edital destaca quatro dimensões:</p>
+<ol type="1">
+<li>contenção;</li>
+<li>erradicação;</li>
+<li>recuperação;</li>
+<li>prevenção de recorrência.</li>
+</ol>
+<p>Essas atividades podem se sobrepor e exigir retornos a etapas anteriores. <mark>Não são uma escada rígida</mark>: novas evidências podem exigir nova contenção ou investigação.</p>
+<h2 id="contenção-de-incidentes">2.10.2. Contenção de incidentes</h2>
+<div class="c key"><p><strong>Definição:</strong> medidas temporárias ou emergenciais destinadas a limitar a propagação do incidente, reduzir o dano e impedir novas ações do agente enquanto a investigação e a erradicação prosseguem.</p></div>
+<p>Objetivos:</p>
+<ul>
+<li>impedir expansão para outros sistemas;</li>
+<li>limitar acesso indevido;</li>
+<li>reduzir exfiltração ou destruição;</li>
+<li>preservar evidências; - manter, quando possível, serviços essenciais.</li>
+</ul>
+<p>Exemplos de medidas:</p>
+<ul>
+<li>isolar endpoint da rede;</li>
+<li>bloquear domínio, IP ou URL maliciosa;</li>
+<li>suspender conta comprometida ou revogar sessões; - desabilitar credencial ou chave exposta;</li>
+<li>segmentar temporariamente uma rede;</li>
+<li>restringir acesso remoto;</li>
+<li>colocar sistema em modo de operação controlado.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo concreto:</strong> um servidor apresenta comportamento de ransomware. A equipe o isola da rede para impedir propagação, preservando registros e evitando desligamento precipitado se isso puder destruir evidências voláteis.</p></div>
+<h3 id="contenção-de-curto-e-longo-prazo">Contenção de curto e longo prazo</h3>
+<ul>
+<li><strong>Curto prazo:</strong> ação imediata para interromper a atividade e reduzir o dano.</li>
+<li><strong>Longo prazo:</strong> medidas provisórias mais estáveis enquanto a correção definitiva é preparada, como operar serviço em ambiente alternativo ou aplicar segmentação temporária.</li>
+</ul>
+<div class="c warn"><p><strong>Pegadinhas:</strong></p>
+<ul>
+<li><mark>Contenção não é erradicação</mark>: isolar a máquina impede comunicação, mas não remove necessariamente malware ou persistência. - Bloquear um IOC pode conter uma comunicação conhecida, mas não elimina todas as formas de acesso do atacante.</li>
+<li>Desligar um equipamento nem sempre é a melhor primeira ação: pode destruir evidências voláteis ou prejudicar a continuidade. A decisão deve considerar risco, evidência e plano de resposta.</li>
+</ul></div>
+<h2 id="erradicação-de-incidentes">2.10.3. Erradicação de incidentes</h2>
+<div class="c key"><p><strong>Definição:</strong> remoção da causa técnica e dos artefatos que sustentam o comprometimento, bem como correção das condições exploradas, para impedir que o agente retome a atividade.</p></div>
+<p>Ações possíveis:</p>
+<ul>
+<li>remover malware, ferramentas e mecanismos de persistência;</li>
+<li>eliminar contas, chaves, tokens e credenciais comprometidas;</li>
+<li>corrigir vulnerabilidade explorada;</li>
+<li>corrigir configuração insegura;</li>
+<li>remover tarefas agendadas, serviços ou regras maliciosas;</li>
+<li>reconstruir sistemas quando não for possível assegurar sua integridade;</li>
+<li>revisar privilégios e acessos;</li>
+<li>eliminar mecanismos de acesso não autorizado.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo concreto:</strong> após conter um endpoint, a equipe identifica uma tarefa agendada maliciosa e uma credencial administrativa exposta. Remove a persistência, revoga a credencial, corrige a vulnerabilidade e reconstrói o sistema a partir de imagem confiável.</p></div>
+<div class="c warn"><p><strong>Não confundir:</strong></p>
+<ul>
+<li><strong>Remover o arquivo malicioso × erradicar o incidente:</strong> apagar um arquivo não basta se houver persistência, credenciais roubadas, outros dispositivos comprometidos ou vulnerabilidade ainda aberta.</li>
+<li><strong>Contenção × erradicação:</strong> contenção limita a atividade; erradicação elimina os elementos que a sustentam. - <strong>Correção (patch) × recuperação:</strong> aplicar correção pode integrar a erradicação; restaurar o serviço ao funcionamento confiável pertence à recuperação.</li>
+</ul></div>
+<h2 id="recuperação-após-incidentes">2.10.4. Recuperação após incidentes</h2><figure><figcaption>RPO olha para trás, RTO olha para a frente</figcaption><div class="tl"><div>Último ponto recuperável</div><div class="inc">Incidente</div><div>Serviço restaurado</div><span>← RPO: dados que se admite perder (ex.: 30 min)</span><span>RTO: tempo para restabelecer (ex.: 4 h) →</span></div></figure>
+<div class="c key"><p><strong>Definição:</strong> restauração segura dos sistemas, dados e operações afetados, com validação de integridade, monitoramento reforçado e retorno controlado à normalidade.</p></div>
+<p>Atividades:</p>
+<ul>
+<li>restaurar dados a partir de backups confiáveis; - reconstruir sistemas e reimplantar aplicações;</li>
+<li>validar integridade e funcionamento;</li>
+<li>redefinir credenciais e reemitir chaves;</li>
+<li>reintroduzir ativos na rede de forma controlada;</li>
+<li>testar controles de segurança; - monitorar sinais de reinfecção ou persistência;</li>
+<li>comunicar a retomada aos envolvidos.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo concreto:</strong> após erradicar ransomware, a organização restaura servidores a partir de backups verificados, aplica correções, valida a integridade dos dados, testa autenticação e monitora os sistemas antes de liberar o serviço aos usuários.</p></div>
+<h3 id="backup-não-é-sinônimo-de-recuperação">Backup não é sinônimo de recuperação</h3>
+<p>Backup é uma cópia de dados; recuperação é o processo mais amplo de restaurar dados, sistemas, configurações, dependências e operações. Um backup pode estar corrompido, desatualizado ou também comprometido.</p>
+<h3 id="rto-e-rpo">RTO e RPO</h3>
+<ul>
+<li><strong>RTO (Recovery Time Objective):</strong> tempo-alvo máximo para restaurar um serviço após interrupção, conforme a tolerância definida pela organização.</li>
+<li><strong>RPO (Recovery Point Objective):</strong> perda máxima de dados medida em tempo que a organização aceita, isto é, até que ponto no passado os dados precisam ser recuperáveis.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> RTO de 4 horas significa que a meta é restabelecer o serviço em até quatro horas; RPO de 30 minutos significa que a organização busca limitar a perda de dados a, no máximo, aproximadamente os últimos 30 minutos.</p></div>
+<div class="c warn"><p><strong>Pegadinha:</strong> <mark>RTO trata de tempo para restabelecer serviço</mark>; RPO trata de ponto/quantidade temporal de dados que se admite perder. <mark>Não inverter</mark>.</p></div>
+<h3 id="validação-antes-do-retorno">Validação antes do retorno</h3>
+<p>A recuperação não deve ser considerada concluída apenas porque o sistema “ligou”. É preciso verificar:</p>
+<ul>
+<li>integridade dos dados;</li>
+<li>remoção de persistência;</li>
+<li>correção da vulnerabilidade;</li>
+<li>credenciais e privilégios;</li>
+<li>funcionamento de controles;</li>
+<li>conectividade necessária e segmentação;</li>
+<li>monitoramento e alertas;</li>
+<li>dependências e continuidade do negócio.</li>
+</ul>
+<h2 id="prevenção-de-recorrência-de-incidentes">2.10.5. Prevenção de recorrência de incidentes</h2>
+<div class="c key"><p><strong>Definição:</strong> adoção de medidas corretivas e preventivas derivadas da investigação e das lições aprendidas para reduzir a chance de repetição ou limitar o impacto de incidentes semelhantes.</p></div>
+<p>Medidas possíveis:</p>
+<ul>
+<li>corrigir vulnerabilidades e configurações; - aplicar princípio do menor privilégio;</li>
+<li>adotar MFA resistente a phishing quando adequado;</li>
+<li>segmentar redes e restringir movimento lateral;</li>
+<li>melhorar backups, imutabilidade e testes de restauração; - reforçar proteção de e-mail e navegação;</li>
+<li>atualizar regras de SIEM/EDR/NDR/XDR;</li>
+<li>criar ou ajustar playbooks;</li>
+<li>capacitar usuários e equipes;</li>
+<li>rever contratos e controles de fornecedores;</li>
+<li>melhorar inventário e gestão de ativos;</li>
+<li>testar planos por exercícios de mesa e simulações.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo concreto:</strong> após incidente iniciado por credencial comprometida, a organização não se limita a redefinir a senha: revisa MFA, sessões, privilégios, processos de concessão de acesso, detecção de login anômalo e treinamento.</p></div>
+<div class="c warn"><p><strong>Ponto de atenção:</strong> “prevenir recorrência” não significa garantir que o mesmo tipo de ataque jamais ocorrerá. O objetivo é reduzir probabilidade, exposição e impacto, reconhecendo que risco cibernético não pode ser eliminado por completo.</p></div>
+<h2 id="sequência-ilustrativa-de-resposta">2.10.6. Sequência ilustrativa de resposta</h2>
+<div class="tw"><table style="width:98%;">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Fase</th>
+<th style="text-align: left;">Pergunta principal</th>
+<th style="text-align: left;">Ação ilustrativa</th>
+<th style="text-align: left;">Resultado esperado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Identificação/análise</td>
+<td style="text-align: left;">O que ocorreu e qual o alcance?</td>
+<td style="text-align: left;">Correlacionar logs, validar alerta e mapear ativos.</td>
+<td style="text-align: left;">Incidente caracterizado e priorizado.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Contenção</td>
+<td style="text-align: left;">Como impedir que piore agora?</td>
+<td style="text-align: left;">Isolar ativo, revogar sessão ou bloquear comunicação.</td>
+<td style="text-align: left;">Dano e propagação limitados.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Erradicação</td>
+<td style="text-align: left;">O que precisa ser removido ou corrigido?</td>
+<td style="text-align: left;">Remover persistência, corrigir falha e trocar credenciais.</td>
+<td style="text-align: left;">Causa e mecanismos de comprometimento eliminados.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Recuperação</td>
+<td style="text-align: left;">Como voltar a operar com segurança?</td>
+<td style="text-align: left;">Restaurar backup, validar e monitorar.</td>
+<td style="text-align: left;">Serviço confiável restabelecido.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prevenção de recorrência</td>
+<td style="text-align: left;">O que deve mudar para reduzir repetição?</td>
+<td style="text-align: left;">Corrigir controles, regras, processos e treinamento.</td>
+<td style="text-align: left;">Resiliência e capacidade de detecção aprimoradas.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="c key"><p><strong>Observação normativa:</strong> o NIST SP 800-61 Rev. 3 (2025) enquadra a resposta a incidentes no gerenciamento contínuo de riscos do CSF 2.0. O modelo atual enfatiza Governar, Identificar e Proteger como preparação e sustentação, e Detectar, Responder e Recuperar como funções diretamente envolvidas na resposta. As fases tradicionais de tratamento continuam didaticamente úteis, mas não devem ser interpretadas como ciclo isolado e rigidamente linear.</p></div>
+
+<h1 id="detecção-e-melhoria-contínua">2.11. Detecção e melhoria contínua</h1>
+<h2 id="detecção-de-ameaças">2.11.1. Detecção de ameaças</h2>
+<div class="c key"><p><strong>Definição:</strong> processo contínuo de identificar sinais de atividades potencialmente maliciosas ou condições que possam comprometer ativos, dados e serviços, com base em telemetria, regras, inteligência, contexto e análise.</p></div>
+<p>A detecção procura reduzir o intervalo entre a ocorrência de uma atividade adversária e sua identificação. Não existe detecção perfeita: atacantes podem evitar sensores, explorar lacunas de registro ou utilizar ferramentas legítimas.</p>
+<h3 id="estratégias-de-detecção">Estratégias de detecção</h3>
+<p><strong>A. Detecção por assinatura/indicador</strong></p>
+<ul>
+<li>Compara artefatos observados com padrões conhecidos.</li>
+<li>Exemplo: identificar hash de malware conhecido.</li>
+<li>Vantagem: pode ser precisa para ameaças conhecidas. - Limite: perde eficácia diante de variantes, mudanças e ameaças inéditas.</li>
+</ul>
+<p><strong>B. Detecção por regra</strong></p>
+<ul>
+<li>Avalia condições ou sequências definidas. - Exemplo: muitas falhas de login seguidas de sucesso e criação de conta privilegiada.</li>
+<li>Vantagem: lógica compreensível e ajustável.</li>
+<li>Limite: regras mal calibradas geram falsos positivos ou deixam lacunas.</li>
+</ul>
+<p><strong>C. Detecção comportamental/anomalia</strong></p>
+<ul>
+<li>Identifica desvios em relação a padrões esperados.</li>
+<li>Exemplo: usuário que normalmente acessa poucos documentos passa a baixar milhares em horário incomum.</li>
+<li>Vantagem: pode revelar ameaças sem IOC conhecido.</li>
+<li>Limite: comportamento legítimo também muda; exige contexto e ajuste.</li>
+</ul>
+<p><strong>D. Detecção baseada em inteligência de ameaças</strong></p>
+<ul>
+<li>Usa informações sobre campanhas, infraestrutura, indicadores e técnicas adversárias. - Exemplo: correlacionar conexão a infraestrutura associada a campanha maliciosa com execução suspeita em endpoint.</li>
+<li>Limite: inteligência pode ser incompleta, desatualizada ou pouco pertinente ao ambiente.</li>
+</ul>
+<p><strong>E. Caça a ameaças (<em>threat hunting</em>)</strong></p>
+<ul>
+<li>Busca proativa e orientada por hipóteses por sinais de comprometimento que ainda não foram detectados por alertas existentes.</li>
+<li>Exemplo: procurar, em toda a organização, uso incomum de ferramentas administrativas seguido de conexões laterais.</li>
+<li><strong>Diferença para monitoramento:</strong> monitoramento acompanha alertas e regras continuamente; hunting parte de uma hipótese ou pergunta investigativa e procura evidências, inclusive onde não houve alerta.</li>
+</ul>
+<h3 id="ciclo-de-uma-atividade-de-detecção">Ciclo de uma atividade de detecção</h3>
+<ol type="1">
+<li>definir ativos, riscos e comportamentos relevantes;</li>
+<li>escolher fontes de telemetria;</li>
+<li>formular hipótese ou caso de uso;</li>
+<li>desenvolver regra, consulta ou modelo;</li>
+<li>testar com dados históricos e simulações controladas;</li>
+<li>implantar e monitorar;</li>
+<li>medir falsos positivos, falsos negativos conhecidos e utilidade;</li>
+<li>ajustar, documentar e revisar periodicamente.</li>
+</ol>
+<div class="c ex"><p><strong>Exemplo:</strong> a equipe formula a hipótese de que invasores podem usar ferramentas administrativas para movimentação lateral. Identifica fontes de logs necessárias, cria uma regra para sequência anômala de autenticações remotas, testa em dados históricos, ajusta exceções e acompanha alertas.</p></div>
+<h2 id="qualidade-e-cobertura-da-detecção">2.11.2. Qualidade e cobertura da detecção</h2>
+<p>Uma boa capacidade de detecção depende de:</p>
+<ul>
+<li>inventário confiável de ativos;</li>
+<li>cobertura das fontes críticas;</li>
+<li>registros completos, íntegros e sincronizados;</li>
+<li>regras alinhadas aos riscos e ao ambiente;</li>
+<li>contexto sobre usuários, ativos e privilégios;</li>
+<li>equipe capaz de investigar; - integração com resposta;</li>
+<li>testes regulares;</li>
+<li>revisão de ameaças e mudanças tecnológicas.</li>
+</ul>
+<h3 id="métricas-úteis">Métricas úteis</h3>
+<div class="tw"><table style="width:97%;">
+<colgroup>
+<col style="width: 36%" />
+<col style="width: 30%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Métrica</th>
+<th style="text-align: left;">O que indica</th>
+<th style="text-align: left;">Cuidado de interpretação</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>MTTD (Mean Time to Detect)</strong></td>
+<td style="text-align: left;">Tempo médio para detectar um incidente, conforme marco inicial definido.</td>
+<td style="text-align: left;">É preciso definir quando o relógio começa: ocorrência, primeiro sinal observável ou outro marco.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>MTTA (Mean Time to Acknowledge)</strong></td>
+<td style="text-align: left;">Tempo médio até alguém reconhecer/assumir o alerta.</td>
+<td style="text-align: left;">Não significa que o incidente foi compreendido ou resolvido.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>MTTR (Mean Time to Respond/Recover/Resolve)</strong></td>
+<td style="text-align: left;">Sigla usada com significados diferentes: responder, recuperar ou resolver.</td>
+<td style="text-align: left;">Sempre explicitar a definição adotada; não presumir significado único.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Taxa de falsos positivos</strong></td>
+<td style="text-align: left;">Proporção de alertas positivos que não correspondem a atividade maliciosa, segundo o critério de avaliação.</td>
+<td style="text-align: left;">Reduzir alertas a qualquer custo pode aumentar falsos negativos.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Cobertura de telemetria</strong></td>
+<td style="text-align: left;">Quanto dos ativos/fontes relevantes está efetivamente monitorado.</td>
+<td style="text-align: left;">Ter agente instalado não garante logs úteis nem detecção eficaz.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Tempo de contenção</strong></td>
+<td style="text-align: left;">Tempo até limitar a atividade ou o impacto.</td>
+<td style="text-align: left;">Deve ser analisado por tipo e severidade de incidente.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Incidentes recorrentes</strong></td>
+<td style="text-align: left;">Repetição de causas ou padrões.</td>
+<td style="text-align: left;">Pode revelar correções incompletas ou mudanças insuficientes.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>MTTD, MTTA e MTTR são indicadores, não objetivos isolados.</strong> Um tempo baixo pode ser obtido às custas de decisões precipitadas; a qualidade da classificação, a redução do impacto e a confiabilidade também importam.</p>
+<h2 id="melhoria-contínua-dos-mecanismos-de-defesa">2.11.3. Melhoria contínua dos mecanismos de defesa</h2>
+<div class="c key"><p><strong>Definição:</strong> processo cíclico de avaliar resultados, identificar lacunas e aprimorar pessoas, processos, tecnologias, controles e métricas para elevar a capacidade de prevenir, detectar, responder e recuperar.</p></div>
+<h3 id="fontes-de-melhoria">Fontes de melhoria</h3>
+<ul>
+<li>lições aprendidas após incidentes;</li>
+<li>análise de falsos positivos e falsos negativos;</li>
+<li>auditorias e avaliações de risco;</li>
+<li>exercícios de mesa e simulações;</li>
+<li>testes de controles e validação de detecções;</li>
+<li>mudanças no ambiente, ativos e aplicações;</li>
+<li>inteligência de ameaças;</li>
+<li>resultados de caça a ameaças;</li>
+<li>métricas operacionais e feedback das equipes.</li>
+</ul>
+<h3 id="ciclo-de-melhoria">Ciclo de melhoria</h3>
+<ol type="1">
+<li><strong>Planejar:</strong> definir risco, objetivo, hipótese e critério de sucesso.</li>
+<li><strong>Executar:</strong> implantar ajuste, controle ou teste.</li>
+<li><strong>Verificar:</strong> medir resultado e efeitos colaterais.</li>
+<li><strong>Agir:</strong> padronizar o que funcionou ou corrigir o que falhou.</li>
+</ol>
+<p>Esse ciclo é frequentemente associado ao PDCA (Plan-Do-Check-Act), aplicável à gestão e à melhoria de processos.</p>
+<div class="c ex"><p><strong>Exemplo:</strong> após muitos alertas falsos de login incomum, a equipe analisa a causa, incorpora contexto de VPN corporativa e localização de ativos, testa a nova regra, mede a redução de ruído e verifica se a detecção de acessos realmente suspeitos continua funcionando.</p></div>
+<h3 id="melhoria-de-regras-e-casos-de-uso">Melhoria de regras e casos de uso</h3>
+<p>Para cada regra de detecção, documentar:</p>
+<ul>
+<li>ameaça ou comportamento que pretende detectar;</li>
+<li>ativos e fontes necessárias;</li>
+<li>lógica e condições;</li>
+<li>limitações e hipóteses;</li>
+<li>severidade sugerida; - responsável e data de revisão;</li>
+<li>procedimento de triagem;</li>
+<li>teste realizado e resultado;</li>
+<li>dependências e exceções.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> uma regra de exfiltração deve considerar volume, destino, horário, classificação dos dados, papel do usuário e padrões de transferência legítimos. Uma regra baseada apenas em “muito tráfego” pode gerar ruído.</p></div>
+<h3 id="validação-de-controles-e-detecções">Validação de controles e detecções</h3>
+<p>A validação verifica se os controles e sensores realmente funcionam diante de cenários representativos.</p>
+<p>Métodos:</p>
+<ul>
+<li>testes controlados e autorizados;</li>
+<li>simulações de técnicas adversárias;</li>
+<li>exercícios de mesa;</li>
+<li>emulação de adversário;</li>
+<li>revisão de configuração;</li>
+<li>testes de restauração;</li>
+<li>análise de cobertura de telemetria.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> em ambiente autorizado, a equipe simula uma sequência segura de execução e comunicação para verificar se EDR, SIEM e processo de escalonamento detectam e tratam o comportamento.</p></div>
+<div class="c warn"><p><strong>Pegadinha:</strong> teste de segurança não é necessariamente ataque real. Deve haver autorização, escopo, regras de engajamento, proteção de dados e plano de interrupção. Não se deve testar em produção sem avaliação e autorização adequadas.</p></div>
+<h2 id="mitre-attck-e-cobertura-defensiva">2.11.4. MITRE ATT&amp;CK e cobertura defensiva</h2>
+<p>O ATT&amp;CK pode apoiar a melhoria contínua ao relacionar comportamentos adversários a fontes de dados, regras e procedimentos defensivos.</p>
+<p>Exemplo de uso:</p>
+<ol type="1">
+<li>selecionar técnicas relevantes ao perfil de risco;</li>
+<li>identificar quais fontes de dados permitem observá-las;</li>
+<li>mapear detecções existentes;</li>
+<li>testar se as regras geram alertas úteis;</li>
+<li>identificar lacunas;</li>
+<li>priorizar melhorias.</li>
+</ol>
+<div class="c warn"><p><strong>Cuidado:</strong> “cobertura de 100% do ATT&amp;CK” não é meta universal nem prova de segurança. A organização deve priorizar técnicas pertinentes ao seu ambiente, ameaças e impacto potencial. A matriz registra comportamentos observados e não é exaustiva.</p></div>
+<h2 id="governança-documentação-e-aprendizado">2.11.5. Governança, documentação e aprendizado</h2>
+<p>A melhoria precisa ser incorporada à governança:</p>
+<ul>
+<li>política e plano de resposta atualizados;</li>
+<li>papéis, responsabilidades e autoridades claros;</li>
+<li>critérios de severidade e escalonamento documentados; - playbooks revisados e exercitados;</li>
+<li>inventário e criticidade dos ativos atualizados;</li>
+<li>acordos com fornecedores e equipes de apoio;</li>
+<li>gestão de mudanças para regras e integrações;</li>
+<li>registro de decisões e lições aprendidas;</li>
+<li>acompanhamento de ações corretivas até sua conclusão.</li>
+</ul>
+<div class="c ex"><p><strong>Exemplo:</strong> após incidente em serviço de nuvem, a organização atualiza o playbook, inclui logs de auditoria que estavam ausentes, define quem pode revogar sessões, testa o fluxo e acompanha a implementação por responsável e prazo.</p></div>
+
+<h1 id="distinções-que-mais-geram-confusão">3. Distinções que mais geram confusão</h1>
+<div class="tw"><table style="width:97%;">
+<colgroup>
+<col style="width: 48%" />
+<col style="width: 48%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Conceitos</th>
+<th style="text-align: left;">Diferença essencial</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">SOC × SIEM</td>
+<td style="text-align: left;">SOC é função organizacional; SIEM é tecnologia de gestão e análise de eventos.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SOC × NOC</td>
+<td style="text-align: left;">SOC prioriza segurança; NOC prioriza operação, disponibilidade e desempenho da infraestrutura.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SOC × CSIRT</td>
+<td style="text-align: left;">SOC monitora e opera; CSIRT tem mandato de resposta e coordenação de incidentes. Podem ser integrados.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Evento × alerta × incidente</td>
+<td style="text-align: left;">Evento é ocorrência; alerta é sinalização; incidente é ocorrência que atende aos critérios de segurança definidos.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SIEM × SOAR</td>
+<td style="text-align: left;">SIEM coleta/correlaciona/detecta; SOAR integra/orquestra/automatiza fluxos e ações.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EDR × XDR</td>
+<td style="text-align: left;">EDR foca endpoint; XDR correlaciona múltiplos domínios.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NDR × EDR</td>
+<td style="text-align: left;">NDR foca atividade de rede; EDR foca atividade no endpoint.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">XDR × SIEM</td>
+<td style="text-align: left;">XDR enfatiza correlação e resposta integradas entre domínios; SIEM enfatiza ingestão, pesquisa e correlação de eventos de fontes amplas. Há sobreposição.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">IDS × IPS</td>
+<td style="text-align: left;">IDS detecta e alerta; IPS pode prevenir/bloquear em linha.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">IOC × TTP</td>
+<td style="text-align: left;">IOC é artefato observável; TTP descreve táticas, técnicas e procedimentos de comportamento adversário.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Monitoramento × threat hunting</td>
+<td style="text-align: left;">Monitoramento acompanha continuamente sinais e alertas; hunting procura proativamente ameaças por hipóteses.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Investigação × análise</td>
+<td style="text-align: left;">Investigação coleta e examina evidências; análise interpreta evidências e estima escopo, impacto e explicações.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Severidade × prioridade</td>
+<td style="text-align: left;">Severidade expressa gravidade; prioridade define ordem de atendimento conforme urgência e contexto.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Contenção × erradicação</td>
+<td style="text-align: left;">Contenção limita propagação/dano; erradicação remove causa, artefatos e persistência.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Erradicação × recuperação</td>
+<td style="text-align: left;">Erradicação elimina o comprometimento; recuperação restaura operação confiável.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Backup × recuperação</td>
+<td style="text-align: left;">Backup é cópia; recuperação é processo de restaurar dados, sistemas e serviços.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RTO × RPO</td>
+<td style="text-align: left;">RTO é meta de tempo para restabelecer; RPO é perda de dados tolerável expressa em tempo.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Falso positivo × falso negativo</td>
+<td style="text-align: left;">Falso positivo sinaliza ameaça inexistente; falso negativo deixa de detectar ameaça existente.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Runbook × playbook</td>
+<td style="text-align: left;">Runbook detalha uma rotina; playbook organiza o fluxo de resposta a um cenário. A terminologia pode variar.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h1 id="estudo-de-caso-integrador">4. Estudo de caso integrador</h1>
+<h2 id="cenário-comprometimento-de-conta-e-possível-exfiltração">Cenário: comprometimento de conta e possível exfiltração</h2>
+<p>Uma organização observa autenticação incomum em uma conta corporativa. Em seguida, há download elevado de arquivos e conexão de um endpoint a domínio suspeito.</p>
+<h3 id="etapa-1-detecção-e-identificação">Etapa 1 — Detecção e identificação</h3>
+<ul>
+<li>Provedor de identidade registra login atípico.</li>
+<li>SIEM correlaciona login, acesso a arquivos e evento de rede.</li>
+<li>EDR identifica processo incomum no endpoint.</li>
+<li>NDR observa comunicação externa fora do padrão.</li>
+</ul>
+<p><strong>Questão:</strong> há apenas eventos, um alerta ou um incidente?<br />
+<strong>Resposta:</strong> inicialmente há eventos e alertas. A análise contextual pode confirmar um incidente de comprometimento de conta e possível acesso indevido a dados.</p>
+<h3 id="etapa-2-investigação-e-classificação">Etapa 2 — Investigação e classificação</h3>
+<ul>
+<li>Verificar origem, sessão, MFA, dispositivo e privilégios.</li>
+<li>Examinar quais arquivos foram acessados e se houve transferência externa.</li>
+<li>Construir linha do tempo e identificar outros ativos.</li>
+<li>Classificar tipo, escopo, impacto, severidade e prioridade.</li>
+</ul>
+<p><strong>Questão:</strong> a existência de download elevado prova exfiltração?<br />
+<strong>Resposta:</strong> não. É evidência relevante, mas é necessário verificar destino, volume, conteúdo, registros de transferência e limitações de visibilidade.</p>
+<h3 id="etapa-3-contenção">Etapa 3 — Contenção</h3>
+<ul>
+<li>Revogar sessões e suspender ou proteger a conta.</li>
+<li>Isolar endpoint se houver comprometimento.</li>
+<li>Bloquear comunicação maliciosa, quando tecnicamente justificado.</li>
+<li>Preservar logs e evidências.</li>
+</ul>
+<h3 id="etapa-4-erradicação">Etapa 4 — Erradicação</h3>
+<ul>
+<li>Remover persistência e ferramentas maliciosas.</li>
+<li>Corrigir vetor de acesso.</li>
+<li>Revogar tokens, chaves e credenciais expostas.</li>
+<li>Revisar privilégios e mecanismos de acesso.</li>
+</ul>
+<h3 id="etapa-5-recuperação">Etapa 5 — Recuperação</h3>
+<ul>
+<li>Restaurar/reconstruir ativos afetados.</li>
+<li>Validar integridade e controles.</li>
+<li>Retomar acesso de modo controlado.</li>
+<li>Monitorar reforçadamente.</li>
+</ul>
+<h3 id="etapa-6-melhoria">Etapa 6 — Melhoria</h3>
+<ul>
+<li>Atualizar detecções de autenticação e exfiltração.</li>
+<li>Melhorar telemetria e retenção.</li>
+<li>Ajustar playbook de comprometimento de conta.</li>
+<li>Revisar MFA, privilégios e treinamento.</li>
+<li>Testar o fluxo em exercício autorizado.</li>
+</ul>
+
+<h1 id="checklist-de-revisão-para-prova-e-consulta">5. Checklist de revisão para prova e consulta</h1>
+<ul class="task-list">
+<li><label><input type="checkbox" />Sei explicar por que SOC é uma capacidade organizacional, e não apenas uma ferramenta ou sala.</label></li>
+<li><label><input type="checkbox" />Diferencio SOC, NOC, CSIRT e SIEM.</label></li>
+<li><label><input type="checkbox" />Conheço as camadas de uma arquitetura de SOC: fontes, ingestão, análise, resposta, apresentação e governança.</label></li>
+<li><label><input type="checkbox" />Sei distinguir evento, alerta, IOC e incidente.</label></li>
+<li><label><input type="checkbox" />Diferencio SIEM, SOAR, EDR, XDR e NDR pelo foco e pelos dados observados.</label></li>
+<li><label><input type="checkbox" />Sei que produtos podem combinar capacidades e que as fronteiras comerciais não são rígidas.</label></li>
+<li><label><input type="checkbox" />Diferencio identificação, classificação, investigação e análise.</label></li>
+<li><label><input type="checkbox" />Sei separar impacto, severidade e prioridade.</label></li>
+<li><label><input type="checkbox" />Compreendo preservação de evidências e cadeia de custódia.</label></li>
+<li><label><input type="checkbox" />Sei explicar o uso do MITRE ATT&amp;CK sem tratá-lo como sequência obrigatória ou lista exaustiva.</label></li>
+<li><label><input type="checkbox" />Diferencio contenção, erradicação e recuperação.</label></li>
+<li><label><input type="checkbox" />Diferencio RTO e RPO.</label></li>
+<li><label><input type="checkbox" />Entendo que prevenção de recorrência depende de lições aprendidas e correções de causa, não apenas de apagar malware.</label></li>
+<li><label><input type="checkbox" />Diferencio monitoramento contínuo de threat hunting.</label></li>
+<li><label><input type="checkbox" />Sei interpretar MTTD, MTTA e MTTR e reconheço que MTTR pode ter definições diferentes.</label></li>
+<li><label><input type="checkbox" />Entendo melhoria contínua como ciclo de avaliação, teste, medição e ajuste.</label></li>
+</ul>
+
+<h1 id="referências-teóricas-e-fontes-para-aprofundamento">6. Referências teóricas e fontes para aprofundamento</h1>
+<p>As referências abaixo fundamentam os conceitos e oferecem material para consulta. A terminologia de produtos (especialmente XDR e SOAR) pode variar entre fabricantes; por isso, as definições deste material são funcionais e não dependem de uma marca específica.</p>
+<h2 id="referências-normativas-e-institucionais">6.1. Referências normativas e institucionais</h2>
+<ol type="1">
+<li><strong>NIST SP 800-61 Rev. 3 (2025) — Incident Response Recommendations and Considerations for Cybersecurity Risk Management.</strong> Referência central e atual para integrar resposta a incidentes à gestão de riscos e ao CSF 2.0. Substitui a Rev. 2.
+<ul>
+<li>Publicação: https://csrc.nist.gov/pubs/sp/800/61/r3/final</li>
+<li>DOI: https://doi.org/10.6028/NIST.SP.800-61r3</li>
+</ul></li>
+<li><strong>NIST Cybersecurity Framework (CSF) 2.0 (2024).</strong> Estrutura de resultados de segurança organizada nas funções Govern, Identify, Protect, Detect, Respond e Recover.
+<ul>
+<li>https://www.nist.gov/cyberframework</li>
+</ul></li>
+<li><strong>NIST SP 800-86 — Guide to Integrating Forensic Techniques into Incident Response (2006).</strong> Referência clássica para integração de técnicas forenses à resposta a incidentes; deve ser lida como orientação complementar, considerando a evolução tecnológica e normativa posterior.
+<ul>
+<li>https://csrc.nist.gov/pubs/sp/800/86/final</li>
+</ul></li>
+<li><strong>NIST SP 800-92 — Guide to Computer Security Log Management (2006).</strong> Fundamentos de gestão de logs, úteis para compreender coleta, armazenamento, análise e proteção de registros.
+<ul>
+<li>https://csrc.nist.gov/pubs/sp/800/92/final</li>
+</ul></li>
+<li><strong>NIST SP 800-137 — Information Security Continuous Monitoring (ISCM) for Federal Information Systems and Organizations (2011).</strong> Fundamentos de monitoramento contínuo de segurança.
+<ul>
+<li>https://csrc.nist.gov/pubs/sp/800/137/final</li>
+</ul></li>
+<li><strong>ISO/IEC 27035 — Information security incident management.</strong> Série de normas sobre princípios, preparação, detecção, relato, avaliação, resposta e aprendizado no gerenciamento de incidentes. Consultar a edição vigente no catálogo ISO.
+<ul>
+<li>https://www.iso.org/</li>
+</ul></li>
+<li><strong>CISA — Federal Government Cybersecurity Incident and Vulnerability Response Playbooks.</strong> Exemplos de playbooks e procedimentos operacionais de resposta.
+<ul>
+<li>https://www.cisa.gov/</li>
+</ul></li>
+</ol>
+<h2 id="modelos-de-ameaças-e-comportamento-adversário">6.2. Modelos de ameaças e comportamento adversário</h2>
+<ol start="8" type="1">
+<li><strong>MITRE ATT&amp;CK.</strong> Base de conhecimento de táticas e técnicas adversárias observadas no mundo real; útil para modelagem de ameaças, engenharia de detecção e análise de incidentes.
+<ul>
+<li>https://attack.mitre.org/</li>
+<li>Introdução: https://attack.mitre.org/resources/</li>
+</ul></li>
+<li><strong>MITRE D3FEND.</strong> Base de conhecimento de contramedidas e técnicas defensivas, complementar ao estudo de comportamentos adversários.
+<ul>
+<li>https://d3fend.mitre.org/</li>
+</ul></li>
+</ol>
+<h2 id="como-utilizar-as-referências">6.3. Como utilizar as referências</h2>
+<ul>
+<li>Para <strong>resposta a incidentes e ciclo de vida</strong>, priorize NIST SP 800-61 Rev. 3 e CSF 2.0.</li>
+<li>Para <strong>logs e monitoramento</strong>, consulte NIST SP 800-92 e SP 800-137.</li>
+<li>Para <strong>evidências e investigação forense</strong>, consulte NIST SP 800-86 e os procedimentos internos de preservação.</li>
+<li>Para <strong>classificação de comportamentos adversários e cobertura de detecção</strong>, use MITRE ATT&amp;CK.</li>
+<li>Para <strong>procedimentos e exercícios</strong>, consulte os playbooks da CISA e a série ISO/IEC 27035.</li>
+</ul>
+<blockquote>
+<p><strong>Nota de uso consultivo:</strong> este material é uma síntese didática, não substitui normas completas, políticas institucionais, parecer jurídico, requisitos regulatórios nem procedimentos de resposta aprovados. Em ambiente real, ações como isolamento, bloqueio, coleta forense, comunicação externa e restauração devem observar autoridade, continuidade do negócio, privacidade, obrigações legais e regras de evidência aplicáveis.</p>
+</blockquote>
+</main></div><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$$('table').forEach(t=>{const n=[...t.querySelectorAll('th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.th=n[i]))});
+function sim(){const a=q1.checked,m=q2.checked,i=q3.checked;let r=a?(m?'Alerta verdadeiro positivo.':'Alerta falso positivo.'):(m?'Atividade maliciosa sem alerta: falso negativo.':'Sem alerta e sem malícia: evento (verdadeiro negativo).');
+r+=i?' Atende aos critérios: tratar como incidente de segurança.':(m?' Ainda não classificado como incidente: avaliar pelos critérios.':' Não atende aos critérios de incidente.');res.textContent=r}
+$$('.sim input').forEach(x=>x.onchange=sim);sim();
+$('#rev').onclick=e=>e.target.setAttribute('aria-pressed',document.body.classList.toggle('rev'));
+$('#menu').onclick=()=>$('nav').classList.toggle('open');$('nav').onclick=()=>$('nav').classList.remove('open');
+const hs=$$('main h1,main h2');function sc(){const d=document.documentElement;bar.style.width=scrollY/(d.scrollHeight-innerHeight)*100+'%';let c=hs[0];for(const h of hs)if(h.getBoundingClientRect().top<120)c=h;$$('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+c.id))}addEventListener('scroll',sc);sc();
+$$('.task-list input').forEach((c,i)=>{c.disabled=false;const k='socchk'+i;try{c.checked=localStorage[k]=='1'}catch(e){}c.onchange=()=>{try{localStorage[k]=c.checked?'1':'0'}catch(e){}}});
+</script></body></html>

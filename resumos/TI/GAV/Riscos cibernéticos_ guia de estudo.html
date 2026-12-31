@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Riscos cibernéticos: guia de estudo</title>
+<meta name="claude:search" content="Guia de estudo interativo em português sobre gestão de riscos cibernéticos: avaliação, tratamento, impactos, risco residual, planos, indicadores, priorização e superfície de ataque. Traz diagramas, destaques, simuladores e flashcards.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Caderno de estudo: índice fixo + capítulos; marca-texto amarelo e vermelho só para pegadinhas */
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#17232e;--mute:#5b6a78;--line:#d8e0e7;--acc:#0b6e78;--mark:#ffe774;--red:#b3261e;--redbg:#fdecea;--amb:#8a5a00;--ambbg:#fff5da;
+--blue:#dceafb;--yel:#fdeec4;--green:#d9f1e3;--coral:#fbe0db;--violet:#eae3f8;--fd:'Bricolage Grotesque',system-ui,sans-serif;--fb:'Source Sans 3',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171e;--panel:#18222c;--ink:#e6edf3;--mute:#9dafbf;--line:#2c3a47;--acc:#5cc8d2;--mark:#6b5a00;--red:#ff9a91;--redbg:#3a1d1c;--amb:#f2c66d;--ambbg:#342a12;--blue:#1c3450;--yel:#43370f;--green:#173a2a;--coral:#47241f;--violet:#2e2746;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10171e;--panel:#18222c;--ink:#e6edf3;--mute:#9dafbf;--line:#2c3a47;--acc:#5cc8d2;--mark:#6b5a00;--red:#ff9a91;--redbg:#3a1d1c;--amb:#f2c66d;--ambbg:#342a12;--blue:#1c3450;--yel:#43370f;--green:#173a2a;--coral:#47241f;--violet:#2e2746;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:68px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--fb)}
+h1,h2,h3,h4,.dia-t{font-family:var(--fd);line-height:1.2;text-wrap:balance}a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:9px 16px}
+#prog{position:absolute;left:0;bottom:-1px;height:3px;background:var(--acc);width:0}
+button,select,input[type=number],input[type=search]{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 11px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--acc);color:var(--panel);border-color:var(--acc)}
+#q{flex:1;min-width:0;max-width:320px}.sp{flex:1}#menu{display:none}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1240px;margin:auto}
+nav{position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto;padding:18px 14px 40px;font-size:15px}
+nav ol,nav ul{list-style:none;margin:0;padding:0}nav a{display:flex;gap:8px;color:var(--ink);text-decoration:none;padding:4px 8px;border-radius:6px}
+nav a span{min-width:20px;color:var(--acc);font-weight:700}nav ul{display:none;margin:0 0 6px 28px;font-size:14px}nav ul a{color:var(--mute)}
+nav li.on>a{background:var(--blue);font-weight:600}nav li.on>ul{display:block}nav li.ok>a span::after{content:"✓"}
+main{padding:24px 24px 80px;min-width:0}
+.hero h1{font-size:clamp(28px,4.5vw,44px);margin:6px 0 4px;font-weight:800}.hero p{max-width:68ch;margin:8px 0}
+.idea{border-left:5px solid var(--acc);background:var(--panel);padding:14px 18px;border-radius:0 10px 10px 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin:14px 0}.legend b{padding:1px 8px;border-radius:5px;color:var(--ink);font-weight:600}
+.ch{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px clamp(14px,3vw,34px);margin-top:22px}
+.ch>header{display:flex;gap:14px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.num{font:800 30px var(--fd);color:var(--acc)}.ch h2{margin:0;font-size:clamp(21px,3vw,28px)}
+.bd>p,.bd>ul,.bd>ol,.case>p,.case>ul,.bd>h3,.bd>h4,.peg,.att,.ex,.ref,.bd>blockquote{max-width:74ch}
+h3{font-size:21px;margin:32px 0 8px}h4{font-size:18px;margin:22px 0 6px;color:var(--acc)}
+mark{background:linear-gradient(transparent 8%,var(--mark) 8% 92%,transparent 92%);color:inherit;padding:0 2px}
+.peg,.att,.ex{padding:11px 15px;border-radius:10px;border-left:5px solid}
+.peg{background:var(--redbg);border-color:var(--red)}.att{background:var(--ambbg);border-color:var(--amb)}.ex{background:var(--bg);border-color:var(--acc)}
+.lab{display:block;font-family:var(--fd)}.peg .lab{color:var(--red)}.att .lab{color:var(--amb)}
+.ref{font-size:14px;color:var(--mute)}
+.case{border:1px dashed var(--acc);border-radius:10px;padding:2px 16px;margin:18px 0}.case h4{margin-top:12px}
+blockquote{margin:12px 0;padding:10px 16px;background:var(--blue);border-radius:10px}blockquote p{margin:0}
+.formula{margin:16px 0;padding:16px;text-align:center;background:var(--violet);border-radius:10px;font:600 19px var(--fd)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;margin:0 6px;font:600 15px var(--fb);max-width:100%}.frac span:first-child{border-bottom:2px solid}
+.tw{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{background:var(--ink);color:var(--panel);text-align:left;padding:8px 10px}td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+td:first-child{font-weight:600}tbody tr:nth-child(even){background:var(--bg)}
+/* diagramas */
+.dia{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.dia-t{margin:0 0 12px;font-size:17px;font-weight:800}
+figcaption{font-size:13.5px;color:var(--mute);margin-top:12px}
+.c-as{background:var(--blue)}.c-vu{background:var(--yel)}.c-ex{background:var(--green)}.c-th,.c-co{background:var(--coral)}
+.flow{display:flex;gap:4px;align-items:stretch}.node{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;background-color:var(--panel);min-width:0}
+.node.c-as{background:var(--blue)}.node.c-vu{background:var(--yel)}.node.c-ex{background:var(--green)}.node.c-th{background:var(--coral)}
+.node b,.node small{display:block;line-height:1.3}.node small{color:var(--mute);font-size:13px}
+.arr{align-self:center;color:var(--acc);font-weight:800}.arr::before{content:"→"}
+.flow.vert{flex-direction:column}.vert .arr::before{content:"↓"}
+.cycle{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cycle li{counter-increment:s;background:var(--panel);border:2px solid var(--acc);border-radius:10px;padding:10px;line-height:1.3}
+.cycle li::before{content:counter(s) " →";font:800 14px var(--fd);color:var(--acc);display:block}.cycle b,.cycle small{display:block}.cycle small{color:var(--mute);font-size:13px}
+.loop,.result,.span,.modif,.ask,.nope{margin-top:10px;text-align:center;border-radius:10px;padding:9px 12px}
+.loop,.span,.modif{border:1.5px dashed var(--acc)}.result{background:var(--ink);color:var(--panel)}
+.eq .group{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:8px}.chip{padding:6px 12px;border-radius:20px;font-weight:600}
+.eq i{font-style:normal;font-weight:800}.eq em{font:800 16px var(--fd);font-style:normal;color:var(--acc)}
+.ask{background:var(--violet);font-weight:700}.branches,.three{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.three{grid-template-columns:repeat(3,1fr);margin:0}
+.br,.three>div,.surf>div,.ll>div{border-radius:10px;padding:11px}.br.ok{background:var(--green)}.br.no{background:var(--coral)}
+.three b,.surf b,.ll b{display:block}
+.sent{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.part{border-radius:10px;padding:12px}.part span{font:800 19px var(--fd);display:block}.part small{display:block;margin-top:8px;border-top:1px solid var(--mute);padding-top:6px;font-style:italic}
+.tree .q{background:var(--violet);border-radius:10px;padding:10px 14px;font-weight:600}
+.tree .yes{margin:6px 0 6px 28px;padding:7px 14px;background:var(--green);border-radius:10px;font:800 15px var(--fd)}.tree .yes b{font:600 14px var(--fb);margin-right:8px}
+.tree .yes+.q::before{content:"Senão ↓ ";color:var(--red);font-weight:700}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ph{border-radius:10px;padding:10px;text-align:center}.ph em,.ph b,.ph small{display:block}.ph em{font-size:13px;color:var(--mute)}
+.tl-labels{display:grid;grid-template-columns:1fr 2fr 2fr 1fr;font-size:13px;line-height:1.2;text-align:center;gap:4px;align-items:end}.tl-labels span:first-child{text-align:left}.tl-labels span:last-child{text-align:right}.boom{color:var(--red);font-weight:800}
+.tl-bar{display:flex;height:16px;margin:6px 0;border-radius:8px;overflow:hidden}.tl-bar i{flex:1}.s1{background:var(--amb)}.s2{background:var(--acc)}.s3{background:var(--red)}
+.tl-marks{display:grid;grid-template-columns:repeat(3,1fr);font-size:13.5px;text-align:center;gap:6px;line-height:1.3}
+.bars>div{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:center;margin:7px 0}.bars span{line-height:1.2;font-weight:600}.bars small{display:block;font-weight:400;color:var(--mute)}
+.bars i{width:var(--w);min-width:90px;font-style:normal;font-weight:700;padding:6px 10px;border-radius:6px}
+.b-hi{background:var(--coral)}.b-md{background:var(--yel)}.b-lo{background:var(--green)}.proj{border:2px dashed var(--mute)}
+.ll{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}.ll-ev{align-self:center;font:800 14px var(--fd);color:var(--red);border:2px solid var(--red);border-radius:8px;padding:8px}
+.surf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.surf .core{grid-column:2;grid-row:1/span 2;align-self:center;text-align:center;border:3px solid var(--ink);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;font:800 17px var(--fd);max-width:190px;justify-self:center}
+.surf>div:nth-child(4){grid-column:1;grid-row:2}.surf>div:nth-child(5){grid-column:3;grid-row:2}
+.quad{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:stretch}.quad>b{align-self:center;text-align:center;font-size:14px}.quad>div{border-radius:8px;padding:10px;line-height:1.35}.quad strong{display:block}
+.ctrls{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.ctrls.row{flex-direction:row;flex-wrap:wrap}.ctrls.row label{flex:1;min-width:200px}.ctrls input[type=number]{display:block;width:100%}
+input[type=range]{width:100%;accent-color:var(--acc)}.checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.mx-wrap{max-width:380px;margin:auto}.mx{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.mx span{text-align:center;padding:7px 0;border-radius:5px;font-size:14px}.mx span.sel{outline:3px solid var(--ink);font-weight:800}
+.mx-x,.mx-y{font-size:13px;color:var(--mute);display:block;text-align:center}
+.verdict{text-align:center;font-weight:700;padding:9px;border-radius:8px;margin:10px 0 0;background:var(--panel)}.verdict.big{font:800 22px var(--fd)}
+.pres{border-radius:10px;padding:12px;text-align:center}.pres strong{display:block;font:800 24px var(--fd)}
+.rules{font-size:14px}
+.fc{display:block;width:100%;min-height:170px;font-size:19px;padding:22px;border:2px solid var(--acc);border-radius:14px}.fc b{font:800 23px var(--fd);display:block}.fc small{color:var(--mute);display:block;margin-top:10px;font-size:14px}
+.fc-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:10px}
+.donel{display:block;margin-top:26px;border-top:1px solid var(--line);padding-top:12px;font-weight:600;cursor:pointer}
+.hide{display:none!important}
+/* modo revisão */
+.review .bd>*:not(h3):not(h4):not(.peg):not(.att):not(.dia):not(.formula):not(.has-mark),.review .case>*:not(h4):not(.peg):not(.att):not(.has-mark){display:none}
+.review #c11 .tw,.review #c13 .bd>ul,.review #c13 .bd>blockquote{display:block}
+@media (max-width:900px){
+.layout{display:block}#menu{display:block}nav{position:fixed;top:54px;left:0;bottom:0;height:auto;width:min(320px,86vw);background:var(--panel);border-right:1px solid var(--line);z-index:15;display:none}nav.open{display:block}
+main{padding:14px 12px 60px}.top{padding:8px 10px;gap:6px}.top button{padding:5px 8px;font-size:15px}.sp{display:none}}
+@media (max-width:640px){
+body{font-size:16.5px}
+.cycle{grid-template-columns:1fr 1fr}.flow{flex-direction:column}.flow .arr::before{content:"↓"}
+.branches,.three,.sent,.ll{grid-template-columns:1fr}.ll-ev{justify-self:center}.phases{grid-template-columns:1fr 1fr}
+.bars>div{grid-template-columns:1fr;gap:3px}.surf{grid-template-columns:1fr}.surf>div{grid-column:1!important;grid-row:auto!important}.surf .core{order:-1;border-radius:12px;aspect-ratio:auto;max-width:none;justify-self:stretch;padding:10px}
+.tl-labels{font-size:11.5px}.tl-marks{font-size:12px}
+.quad{font-size:14px}.quad>b{font-size:12px}
+table,tbody,tr,td{display:block;width:100%}thead{display:none}tr{border:1px solid var(--line);border-radius:10px;margin-bottom:9px;padding:6px 0;overflow:hidden}
+td{border:0;padding:3px 12px}td::before{content:attr(data-l);display:block;font-size:12.5px;font-weight:700;color:var(--mute)}td:first-child{font-size:17px}td:first-child::before{display:none}}
+@media print{.top,nav,.donel{display:none}.layout{display:block}}
+</style></head><body>
+<div class="top"><button type="button" id="menu" aria-expanded="false" aria-label="Abrir sumário">☰</button>
+<input type="search" id="q" placeholder="Buscar (ex.: residual)" aria-label="Buscar no material">
+<span class="sp"></span><button type="button" id="rev" aria-pressed="false">Revisão</button><button type="button" id="th" aria-label="Alternar tema claro e escuro">◐</button><div id="prog"></div></div>
+<div class="layout"><nav id="nav" aria-label="Sumário"><p><b id="count">0 de 13</b> capítulos estudados</p><ol><li data-c="1"><a href="#c1"><span>1</span>Visão integrada do processo</a><ul><li><a href="#c1-1">1.1. Vocabulário fundamental</a></li></ul></li><li data-c="2"><a href="#c2"><span>2</span>Avaliação de riscos cibernéticos</a><ul><li><a href="#c2-1">2.1. O que é avaliação de riscos</a></li><li><a href="#c2-2">2.2. Identificação dos riscos: formular cenários</a></li><li><a href="#c2-3">2.3. Análise de riscos: estimar possibilidade e consequências</a></li><li><a href="#c2-4">2.4. Métodos qualitativo, semiquantitativo e quantitativo</a></li><li><a href="#c2-5">2.5. Avaliação do risco: comparar com critérios e decidir</a></li></ul></li><li data-c="3"><a href="#c3"><span>3</span>Tratamento de riscos cibernéticos</a><ul><li><a href="#c3-1">3.1. Conceito</a></li><li><a href="#c3-2">3.2. Principais opções de tratamento</a></li><li><a href="#c3-3">3.3. Controles preventivos, detectivos, corretivos e compensatórios</a></li><li><a href="#c3-4">3.4. Seleção da opção de tratamento</a></li></ul></li><li data-c="4"><a href="#c4"><span>4</span>Análise de impactos</a><ul><li><a href="#c4-1">4.1. Conceito</a></li><li><a href="#c4-2">4.2. Dimensões de impacto</a></li><li><a href="#c4-3">4.3. Análise de impacto nos negócios (BIA) e avaliação de riscos</a></li></ul></li><li data-c="5"><a href="#c5"><span>5</span>Riscos residuais</a><ul><li><a href="#c5-1">5.1. Conceito</a></li><li><a href="#c5-2">5.2. Risco inerente, risco atual e risco residual</a></li><li><a href="#c5-3">5.3. Como analisar o risco residual</a></li><li><a href="#c5-4">5.4. Aceitação do risco residual</a></li></ul></li><li data-c="6"><a href="#c6"><span>6</span>Planos de tratamento de riscos</a><ul><li><a href="#c6-1">6.1. Conceito</a></li><li><a href="#c6-2">6.2. Componentes de um plano</a></li><li><a href="#c6-3">6.3. Responsabilidades: risk owner e action owner</a></li><li><a href="#c6-4">6.4. Priorização e acompanhamento do plano</a></li><li><a href="#c6-5">6.5. Plano de tratamento, plano de ação e plano de continuidade</a></li></ul></li><li data-c="7"><a href="#c7"><span>7</span>Indicadores de risco</a><ul><li><a href="#c7-1">7.1. Conceito</a></li><li><a href="#c7-2">7.2. Características de bons indicadores</a></li><li><a href="#c7-3">7.3. KRI, KPI e KCI: distinção essencial</a></li><li><a href="#c7-4">7.4. Indicadores antecedentes e consequentes</a></li><li><a href="#c7-5">7.5. Definição de indicadores: exemplos de fórmulas</a></li><li><a href="#c7-6">7.6. Limites, faixas e gatilhos</a></li><li><a href="#c7-7">7.7. Acompanhamento dos indicadores</a></li></ul></li><li data-c="8"><a href="#c8"><span>8</span>Priorização de medidas de segurança com base nos riscos institucionais</a><ul><li><a href="#c8-1">8.1. Conceito</a></li><li><a href="#c8-2">8.2. Fatores de priorização</a></li><li><a href="#c8-3">8.3. CVSS não é uma classificação completa do risco institucional</a></li><li><a href="#c8-4">8.4. Exemplo de matriz contextual de priorização</a></li><li><a href="#c8-5">8.5. Priorização por redução de risco e eficiência</a></li><li><a href="#c8-6">8.6. Priorização institucional versus priorização técnica</a></li></ul></li><li data-c="9"><a href="#c9"><span>9</span>Superfície de ataque</a><ul><li><a href="#c9-1">9.1. Conceito</a></li><li><a href="#c9-2">9.2. Superfície de ataque digital, física e humana</a></li><li><a href="#c9-3">9.3. Redução da superfície de ataque</a></li><li><a href="#c9-4">9.4. Redução da superfície não é eliminação de vulnerabilidades</a></li><li><a href="#c9-5">9.5. Como medir a redução da superfície</a></li></ul></li><li data-c="10"><a href="#c10"><span>10</span>Exemplo integrado: do risco ao monitoramento</a><ul><li><a href="#c10-1">10.1. Identificação do cenário</a></li><li><a href="#c10-2">10.2. Avaliação</a></li><li><a href="#c10-3">10.3. Tratamento</a></li><li><a href="#c10-4">10.4. Plano de tratamento</a></li><li><a href="#c10-5">10.5. Impacto e risco residual</a></li><li><a href="#c10-6">10.6. Indicadores</a></li><li><a href="#c10-7">10.7. Redução da superfície</a></li></ul></li><li data-c="11"><a href="#c11"><span>11</span>Pegadinhas e distinções que merecem atenção</a></li><li data-c="12"><a href="#c12"><span>12</span>Referências teóricas e normativas</a><ul><li><a href="#c12-1">12.1. Gestão de riscos</a></li><li><a href="#c12-2">12.2. Controles e segurança cibernética</a></li><li><a href="#c12-3">12.3. Continuidade e impacto</a></li><li><a href="#c12-4">12.4. Severidade e exploração de vulnerabilidades</a></li><li><a href="#c12-5">12.5. Análise quantitativa</a></li></ul></li><li data-c="13"><a href="#c13"><span>13</span>Síntese para revisão</a></li></ol></nav>
+<main>
+<header class="hero"><h1>Gestão de ameaças, vulnerabilidades e riscos cibernéticos</h1>
+<p><b>Avaliação, tratamento, impactos, indicadores, priorização e superfície de ataque.</b> Material de estudo e apoio consultivo para os itens 1.3 a 1.8 do edital.</p>
+<p class="idea"><b>Ideia central:</b> a gestão de riscos cibernéticos <mark>não consiste em eliminar toda vulnerabilidade</mark> nem em comprar controles isolados. Consiste em identificar o que pode comprometer objetivos institucionais, estimar a exposição, decidir como tratar o risco, implementar medidas proporcionais e verificar continuamente se o risco permaneceu dentro dos limites aceitos.</p>
+<div class="legend"><span><b style="background:var(--mark)">grifo</b> frase-chave</span><span><b style="background:var(--redbg)">vermelho</b> pegadinha de prova</span><span><b style="background:var(--ambbg)">âmbar</b> atenção e distinções</span><span><b>Revisão</b> mostra só o essencial</span></div></header>
+<p id="none" class="att hide">Nenhum capítulo contém esse termo. Tente uma palavra mais curta.</p>
+<section class="ch" id="c1"><header><span class="num">1</span><h2>Visão integrada do processo</h2></header><div class="bd"><figure class="dia"><p class="dia-t">O ciclo de gestão de riscos</p><ol class="cycle"><li><b>Contextualizar</b><small>objetivos, ativos, critérios</small></li><li><b>Avaliar</b><small>cenários, probabilidade, impacto</small></li><li><b>Decidir</b><small>evitar, reduzir, compartilhar, aceitar</small></li><li><b>Planejar</b><small>medidas, donos, prazos</small></li><li><b>Implementar e verificar</b><small>a exposição caiu?</small></li><li><b>Analisar o residual</b><small>o que sobrou</small></li><li><b>Monitorar</b><small>indicadores e mudanças</small></li><li><b>Reavaliar</b><small>atualizar a avaliação</small></li></ol><div class="loop">↺ Volta ao início quando há <b>mudança relevante</b>, <b>incidente</b>, <b>nova ameaça</b> ou <b>premissa incorreta</b>.</div></figure>
+<p>Uma forma útil de organizar os tópicos do edital é visualizar um ciclo:</p>
+<ol type="1">
+<li><strong>Contextualizar:</strong> compreender objetivos institucionais, ativos, processos, dependências, obrigações e critérios de risco.</li>
+<li><strong>Avaliar:</strong> identificar cenários de risco e estimar probabilidade e impacto.</li>
+<li><strong>Decidir o tratamento:</strong> evitar, reduzir, compartilhar/transferir ou aceitar o risco, conforme a metodologia adotada.</li>
+<li><strong>Planejar:</strong> definir medidas, responsáveis, recursos, prazos, dependências e resultados esperados.</li>
+<li><strong>Implementar e verificar:</strong> executar as medidas e avaliar se reduziram a exposição.</li>
+<li><strong>Analisar o risco residual:</strong> recalcular o risco que permanece após os controles.</li>
+<li><strong>Monitorar:</strong> acompanhar indicadores, mudanças no ambiente e eficácia dos controles.</li>
+<li><strong>Reavaliar:</strong> atualizar a avaliação quando houver mudanças relevantes, incidentes, novas ameaças ou evidências de que as premissas estavam incorretas.</li>
+</ol>
+<p><mark>O processo é iterativo</mark>. A implantação de um controle pode reduzir um risco, mas também criar dependências, custos ou riscos novos. Além disso, o risco pode mudar mesmo sem alteração tecnológica: uma nova ameaça, mudança regulatória ou alteração na criticidade de um serviço pode modificar a avaliação.</p>
+<h3 id="c1-1">1.1. Vocabulário fundamental</h3>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Termo</th>
+<th>Significado</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Termo">Ativo</td>
+<td data-l="Significado">Algo que tem valor para a organização: informação, sistema, serviço, pessoa, infraestrutura ou reputação.</td>
+<td data-l="Exemplo">Sistema de pagamentos, base cadastral ou serviço de autenticação.</td>
+</tr>
+<tr>
+<td data-l="Termo">Ameaça</td>
+<td data-l="Significado">Circunstância ou agente com potencial de causar dano.</td>
+<td data-l="Exemplo">Criminoso que tenta explorar uma falha de aplicação.</td>
+</tr>
+<tr>
+<td data-l="Termo">Vulnerabilidade</td>
+<td data-l="Significado">Fraqueza que pode ser explorada por uma ameaça.</td>
+<td data-l="Exemplo">API sem autorização adequada ou servidor sem correção crítica.</td>
+</tr>
+<tr>
+<td data-l="Termo">Evento de ameaça</td>
+<td data-l="Significado">Ocorrência ou ação que pode produzir consequência adversa.</td>
+<td data-l="Exemplo">Exploração de uma falha para obter acesso não autorizado.</td>
+</tr>
+<tr>
+<td data-l="Termo">Probabilidade/possibilidade</td>
+<td data-l="Significado">Estimativa da chance de determinado cenário ocorrer em certo horizonte e contexto.</td>
+<td data-l="Exemplo">Probabilidade elevada de exploração de um serviço exposto à Internet.</td>
+</tr>
+<tr>
+<td data-l="Termo">Impacto</td>
+<td data-l="Significado">Consequência sobre objetivos, ativos ou partes interessadas caso o cenário se concretize.</td>
+<td data-l="Exemplo">Interrupção de serviço essencial e exposição de dados.</td>
+</tr>
+<tr>
+<td data-l="Termo">Risco</td>
+<td data-l="Significado">Efeito da incerteza sobre objetivos; em segurança, costuma ser operacionalizado pela combinação de probabilidade e consequências de um cenário.</td>
+<td data-l="Exemplo">Possibilidade de indisponibilidade prolongada de um serviço crítico por ransomware.</td>
+</tr>
+<tr>
+<td data-l="Termo">Controle</td>
+<td data-l="Significado">Medida que modifica o risco. Pode prevenir, detectar, responder ou recuperar.</td>
+<td data-l="Exemplo">MFA, segmentação, backup isolado e monitoramento.</td>
+</tr>
+</tbody>
+</table></div>
+<p class="att"><strong class="lab">Distinção importante</strong> <mark>vulnerabilidade não é sinônimo de risco</mark>. Uma vulnerabilidade é uma fraqueza; o risco depende também de ameaças, exposição, possibilidade de exploração, ativos afetados e consequências. Uma falha crítica em um sistema isolado e sem dados relevantes pode representar risco institucional menor que uma falha de severidade técnica moderada em um serviço essencial e amplamente exposto.</p>
+<p class="ref"><strong>Referências:</strong> ISO/IEC 27005:2022; ISO 31000:2018; NIST SP 800-30 Rev. 1.</p>
+<figure class="dia"><p class="dia-t">Vulnerabilidade não é risco: o que precisa se combinar</p><div class="eq">
+<div class="group"><span class="chip c-th">Ameaça</span><i>+</i><span class="chip c-vu">Vulnerabilidade</span><i>+</i><span class="chip c-ex">Exposição</span><em>→ Possibilidade</em></div>
+<div class="group"><span class="chip c-as">Ativo / processo</span><i>+</i><span class="chip c-co">Consequências</span><em>→ Impacto</em></div>
+<div class="result">Possibilidade <i>e</i> Impacto <b>→ RISCO</b></div>
+<div class="modif">Controles modificam a possibilidade, o impacto ou ambos</div></div><figcaption>Exemplo do texto: falha crítica em sistema isolado pode pesar menos que falha moderada em serviço essencial e exposto.</figcaption></figure></div><label class="donel"><input type="checkbox" class="done" id="done1" data-c="1"> Marcar capítulo 1 como estudado</label></section><section class="ch" id="c2"><header><span class="num">2</span><h2>Avaliação de riscos cibernéticos</h2></header><div class="bd">
+<h3 id="c2-1">2.1. O que é avaliação de riscos</h3>
+<p>A <strong>avaliação de riscos</strong> (<em>risk assessment</em>) é o processo de <mark>identificar, analisar e avaliar riscos</mark>, de acordo com critérios previamente definidos. Em termos práticos, busca responder:</p>
+<ul>
+<li>O que pode acontecer?</li>
+<li>Por que e por quais caminhos isso poderia acontecer?</li>
+<li>Quais ativos, processos e objetivos seriam afetados?</li>
+<li>Qual é a possibilidade de ocorrência?</li>
+<li>Quais seriam as consequências?</li>
+<li>O risco é aceitável ou exige tratamento?</li>
+</ul>
+<p>Na terminologia da ISO 31000, a avaliação compreende <strong>identificação, análise e avaliação</strong> (<em>risk identification, risk analysis and risk evaluation</em>). A ISO/IEC 27005 aplica essa lógica à segurança da informação.</p>
+<div class="case"><h4 id="exemplo-concreto">Exemplo concreto</h4>
+<p>Uma instituição identifica que uma aplicação de gestão de benefícios está acessível pela Internet e utiliza uma biblioteca com vulnerabilidade conhecida.</p>
+<ul>
+<li><strong>Cenário:</strong> atacante explora a vulnerabilidade e obtém acesso indevido.</li>
+<li><strong>Ativo/processo:</strong> aplicação e base de dados de beneficiários.</li>
+<li><strong>Consequências:</strong> exposição de dados pessoais, fraude, sanções, custos de resposta e dano reputacional.</li>
+<li><strong>Possibilidade:</strong> elevada, caso exista código de exploração funcional e o serviço esteja exposto.</li>
+<li><strong>Resultado:</strong> risco classificado como alto ou crítico, conforme a matriz e os critérios institucionais.</li>
+</ul>
+</div><figure class="dia"><p class="dia-t">Identificar → analisar → avaliar → decidir</p><div class="flow"><div class="node c-as"><b>Identificar</b><small>o que pode acontecer?</small></div><span aria-hidden="true" class="arr"></span><div class="node c-vu"><b>Analisar</b><small>qual o nível?</small></div><span aria-hidden="true" class="arr"></span><div class="node c-ex"><b>Avaliar</b><small>comparar com critérios</small></div></div><div class="ask">O risco está dentro dos critérios de aceitação?</div><div class="branches"><div class="br ok"><b>SIM</b> Aceitar (com autoridade competente, registro e validade) e monitorar</div><div class="br no"><b>NÃO</b> Tratar: planejar, implementar, verificar e reavaliar o residual</div></div></figure><h3 id="c2-2">2.2. Identificação dos riscos: formular cenários</h3>
+<p>A identificação não deve se limitar a listar vulnerabilidades. O objeto de análise deve ser, preferencialmente, um <strong><mark>cenário de risco</mark></strong> que conecte causa, evento e consequência.</p>
+<p>Uma estrutura útil é:</p>
+<blockquote>
+<p><strong>Devido a</strong> uma ameaça e a determinadas condições/vulnerabilidades, <strong>pode ocorrer</strong> um evento, <strong>causando</strong> consequências sobre ativos e objetivos institucionais.</p>
+</blockquote>
+<p>Exemplo:</p>
+<blockquote>
+<p>Devido à exposição de uma API e à ausência de autorização em nível de objeto, um usuário autenticado pode consultar registros de outros usuários, causando exposição de dados pessoais e descumprimento de obrigações legais.</p>
+</blockquote>
+<p>Elementos que podem compor um cenário:</p>
+<ul>
+<li>fonte de ameaça: agente externo, empregado, fornecedor, falha humana, evento ambiental;</li>
+<li>vetor ou caminho: Internet, credencial comprometida, fornecedor, rede interna, API;</li>
+<li>vulnerabilidade ou condição facilitadora: configuração inadequada, falha de software, privilégio excessivo;</li>
+<li>evento: acesso, alteração, destruição, fraude, interrupção ou divulgação;</li>
+<li>ativo e processo afetados;</li>
+<li>consequências institucionais.</li>
+</ul>
+<p class="peg"><strong class="lab">Pegadinha de prova</strong> <mark>uma lista de CVEs não equivale a uma avaliação de riscos</mark>. O CVE descreve uma vulnerabilidade; a avaliação precisa considerar contexto, exposição, possibilidade de exploração, controles existentes e impacto no negócio.</p>
+<figure class="dia"><p class="dia-t">Montador de cenário de risco</p><div class="sent">
+<div class="part c-th"><span>Devido a</span><b>ameaça + condições / vulnerabilidades</b><small>exposição de uma API e ausência de autorização em nível de objeto</small></div>
+<div class="part c-ex"><span>pode ocorrer</span><b>um evento</b><small>usuário autenticado consulta registros de outros usuários</small></div>
+<div class="part c-co"><span>causando</span><b>consequências sobre ativos e objetivos</b><small>exposição de dados pessoais e descumprimento de obrigações legais</small></div></div></figure><h3 id="c2-3">2.3. Análise de riscos: estimar possibilidade e consequências</h3>
+<p>A <strong>análise de riscos</strong> procura compreender a natureza do risco e determinar seu nível. Em modelos simplificados, o nível é obtido pela combinação de probabilidade e impacto:</p>
+<div class="formula"><span class="fx">R = P × I</span></div>
+<p>Essa fórmula é uma representação didática, não uma lei universal. Algumas metodologias usam matrizes qualitativas, escalas ordinais, modelos quantitativos, distribuições de probabilidade ou simulações. Multiplicar números ordinais — por exemplo, “baixo = 1”, “médio = 2”, “alto = 3” — <mark>não transforma automaticamente a escala</mark> em uma medida matemática precisa.</p>
+<h4 id="análise-da-possibilidade-de-ocorrência">Análise da possibilidade de ocorrência</h4>
+<p>A estimativa pode considerar:</p>
+<ul>
+<li>existência e capacidade da ameaça;</li>
+<li>intenção, motivação e recursos do agente;</li>
+<li>exposição do ativo e acessibilidade do vetor;</li>
+<li>facilidade, custo e complexidade de exploração;</li>
+<li>disponibilidade de ferramentas, técnicas ou exploração pública;</li>
+<li>histórico de incidentes e tentativas;</li>
+<li>presença e eficácia de controles preventivos;</li>
+<li>tempo de exposição e velocidade de correção;</li>
+<li>mudanças no cenário de ameaças.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma vulnerabilidade explorável remotamente, sem autenticação, em serviço exposto à Internet, com exploração ativa observada, tende a apresentar possibilidade maior que uma falha semelhante em equipamento isolado e sem caminho de acesso conhecido.</p>
+<h4 id="análise-das-consequências">Análise das consequências</h4>
+<p>As consequências devem ser avaliadas em relação aos objetivos da organização. Podem incluir:</p>
+<ul>
+<li><strong>confidencialidade:</strong> divulgação ou acesso não autorizado;</li>
+<li><strong>integridade:</strong> alteração, destruição ou falsificação;</li>
+<li><strong>disponibilidade:</strong> interrupção ou degradação;</li>
+<li><strong>privacidade e proteção de dados:</strong> tratamento indevido, exposição ou perda de controle sobre dados pessoais;</li>
+<li><strong>financeiro:</strong> perdas, fraudes, multas, custos de recuperação;</li>
+<li><strong>operacional:</strong> paralisação, redução de capacidade ou atraso;</li>
+<li><strong>legal e regulatório:</strong> descumprimento de normas, contratos ou obrigações;</li>
+<li><strong>reputacional:</strong> perda de confiança;</li>
+<li><strong>segurança física:</strong> consequências para pessoas ou instalações;</li>
+<li><strong>sistêmico:</strong> propagação para outros órgãos, instituições, fornecedores ou serviços interdependentes.</li>
+</ul>
+<div class="case"><h4 id="exemplo-concreto-1">Exemplo concreto</h4>
+<p>A mesma vulnerabilidade de execução remota pode ter impactos distintos:</p>
+<ul>
+<li>em um servidor de homologação sem conexão com dados relevantes: impacto institucional potencialmente limitado;</li>
+<li>em um sistema de autenticação central: impacto elevado, pois pode permitir comprometimento de múltiplos serviços;</li>
+<li>em um serviço cuja interrupção afeta uma função pública essencial: impacto elevado mesmo que não haja vazamento de dados.</li>
+</ul>
+<p class="peg"><strong class="lab">Pegadinha de prova</strong> <mark>severidade técnica e impacto institucional não são a mesma coisa</mark>. CVSS estima características técnicas de uma vulnerabilidade; não substitui a análise contextual do impacto para a organização.</p>
+</div><h3 id="c2-4">2.4. Métodos qualitativo, semiquantitativo e quantitativo</h3>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Método</th>
+<th>Característica</th>
+<th>Exemplo</th>
+<th>Vantagem e limitação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Método">Qualitativo</td>
+<td data-l="Característica">Usa categorias descritivas.</td>
+<td data-l="Exemplo">Possibilidade alta e impacto muito alto.</td>
+<td data-l="Vantagem e limitação">Fácil de comunicar; depende de critérios consistentes e pode sofrer subjetividade.</td>
+</tr>
+<tr>
+<td data-l="Método">Semiquantitativo</td>
+<td data-l="Característica">Associa valores ou faixas às categorias.</td>
+<td data-l="Exemplo">Possibilidade 4 × impacto 5 = 20.</td>
+<td data-l="Vantagem e limitação">Facilita ordenação; os números podem dar falsa impressão de precisão.</td>
+</tr>
+<tr>
+<td data-l="Método">Quantitativo</td>
+<td data-l="Característica">Estima valores numéricos, distribuições ou perdas.</td>
+<td data-l="Exemplo">Estimativa de perda anual ou faixa monetária de perdas.</td>
+<td data-l="Vantagem e limitação">Permite análises econômicas; exige dados, premissas e modelagem confiáveis.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A abordagem deve ser proporcional à criticidade, à disponibilidade de dados e à decisão que precisa ser tomada. Não é necessário construir um modelo financeiro sofisticado para todo risco; tampouco é adequado usar apenas rótulos vagos para decisões de grande impacto.</p>
+<div class="case"><h4 id="exemplo-quantitativo-perda-esperada">Exemplo quantitativo: perda esperada</h4>
+<p>Em uma abordagem econômica simplificada:</p>
+<div class="formula"><span class="fx">Perda esperada = frequência estimada × magnitude média da perda</span></div>
+<p>Se um cenário tiver frequência estimada de 0,2 ocorrência por ano e perda média de R$ 2 milhões, a perda anual esperada simplificada será de R$ 400 mil. Isso não significa que a organização perderá exatamente esse valor por ano: é uma expectativa baseada em premissas e incerteza.</p>
+<p class="ref"><strong>Referência complementar:</strong> FAIR (<em>Factor Analysis of Information Risk</em>) oferece uma abordagem quantitativa para análise de risco de informação, com foco em frequência de eventos e magnitude de perdas. Não é sinônimo de ISO 27005 nem requisito universal.</p>
+<figure class="dia"><p class="dia-t">Experimente: perda anual esperada</p><div class="ctrls row"><label for="lf">Frequência (ocorrências/ano)<input id="lf" min="0" step="0.05" type="number" value="0.2"/></label>
+<label for="lm">Perda média por ocorrência (R$)<input id="lm" min="0" step="100000" type="number" value="2000000"/></label></div>
+<p aria-live="polite" class="verdict big" id="lr"></p><figcaption>É uma expectativa baseada em premissas, não o valor que será perdido a cada ano.</figcaption></figure></div><figure class="dia"><p class="dia-t">Experimente: matriz semiquantitativa 5 × 5</p><div class="ctrls"><label for="mxP">Possibilidade: <output id="mxPo">4</output></label><input id="mxP" max="5" min="1" type="range" value="4"/>
+<label for="mxI">Impacto: <output id="mxIo">5</output></label><input id="mxI" max="5" min="1" type="range" value="5"/></div>
+<div class="mx-wrap"><span class="mx-y">Possibilidade ↑</span><div class="mx" id="mx"></div><span class="mx-x">Impacto →</span></div>
+<p aria-live="polite" class="verdict" id="mxV"></p><figcaption>Faixas de cor ilustrativas. Na prática, os critérios são institucionais, e multiplicar escalas ordinais não cria precisão matemática.</figcaption></figure><h3 id="c2-5">2.5. Avaliação do risco: comparar com critérios e decidir</h3>
+<p>A <strong>avaliação do risco</strong> em sentido estrito (<em>risk evaluation</em>) compara os resultados da análise com os critérios de risco para decidir se o risco é aceitável, tolerável ou precisa de tratamento.</p>
+<p>Critérios institucionais devem definir, por exemplo:</p>
+<ul>
+<li>níveis de risco e seus significados;</li>
+<li>limites de aceitação;</li>
+<li>alçadas de aprovação;</li>
+<li>prazos de resposta;</li>
+<li>requisitos legais e contratuais que não podem ser dispensados;</li>
+<li>condições que exigem escalonamento;</li>
+<li>critérios para reavaliação.</li>
+</ul>
+<div class="case"><h4 id="exemplo-concreto-2">Exemplo concreto</h4>
+<p>A instituição define que riscos críticos não podem ser aceitos por gestores operacionais e precisam ser escalonados ao comitê competente. Um risco alto de indisponibilidade de serviço essencial é identificado. Mesmo que a unidade técnica considere improvável a ocorrência, o impacto potencial e a regra institucional exigem plano de tratamento e aprovação em alçada superior.</p>
+<p class="att"><strong class="lab">Distinção</strong> <mark>analisar é estimar a natureza e o nível do risco; avaliar é comparar esse nível com critérios</mark> e decidir o que fazer. Em linguagem cotidiana os termos podem ser usados de modo amplo, mas a distinção é importante na terminologia de gestão de riscos.</p>
+</div></div><label class="donel"><input type="checkbox" class="done" id="done2" data-c="2"> Marcar capítulo 2 como estudado</label></section><section class="ch" id="c3"><header><span class="num">3</span><h2>Tratamento de riscos cibernéticos</h2></header><div class="bd">
+<h3 id="c3-1">3.1. Conceito</h3>
+<p><strong>Tratamento de riscos</strong> (<em>risk treatment</em>) é o processo de selecionar e implementar opções para modificar o risco. O tratamento pode reduzir a possibilidade de ocorrência, reduzir as consequências, alterar a exposição ou levar a organização a não realizar a atividade que origina o risco.</p>
+<p>O tratamento não significa necessariamente “eliminar” o risco. Em ambientes complexos, <mark>risco zero normalmente não é realista</mark> nem economicamente viável.</p>
+<h3 id="c3-2">3.2. Principais opções de tratamento</h3><figure class="dia"><p class="dia-t">Árvore de condicionais: qual opção de tratamento?</p><div class="tree">
+<div class="q">É possível retirar a atividade, exposição ou condição que gera o risco?</div><div class="yes"><b>Sim</b> EVITAR</div>
+<div class="q">Controles podem reduzir a possibilidade ou o impacto?</div><div class="yes"><b>Sim</b> MODIFICAR / REDUZIR</div>
+<div class="q">Um terceiro pode absorver parte das consequências (seguro, contrato)?</div><div class="yes"><b>Sim</b> COMPARTILHAR / TRANSFERIR</div>
+<div class="q">O que sobra está dentro dos critérios e há autoridade para assumir?</div><div class="yes"><b>Sim</b> ACEITAR / RETER</div><div class="nope">Não → escalonar e voltar às opções acima</div></div><figcaption>Esquema de memorização, não uma ordem imposta por norma. As opções podem ser combinadas, e a escolha depende de custo, viabilidade, prazo e obrigações (item 3.4).</figcaption></figure>
+<p>A ISO 31000 e a ISO/IEC 27005 descrevem opções que podem ser agrupadas da seguinte maneira:</p>
+<h4 id="a-evitar-o-risco">a) Evitar o risco</h4>
+<p>Não iniciar, interromper ou modificar a atividade que dá origem ao risco.</p>
+<p class="ex"><strong>Exemplo:</strong> deixar de disponibilizar publicamente uma funcionalidade administrativa que não precisa ser acessível pela Internet.</p>
+<p class="att"><strong class="lab">Atenção</strong> evitar o risco não é o mesmo que reduzir a probabilidade mantendo a atividade. <mark>É retirar a atividade, exposição ou condição</mark> que gera o risco.</p>
+<h4 id="b-modificarreduzir-o-risco">b) Modificar/reduzir o risco</h4>
+<p>Implementar controles para reduzir a possibilidade de ocorrência, as consequências ou ambas.</p>
+<p class="ex"><strong>Exemplo:</strong> corrigir uma vulnerabilidade, aplicar MFA, restringir a rede de origem, segmentar o ambiente e monitorar tentativas de exploração.</p>
+<p class="att"><strong class="lab">Atenção</strong> instalar um controle <mark>não prova, por si só, que o risco foi reduzido</mark>. É necessário verificar sua implementação e eficácia.</p>
+<h4 id="c-compartilhar-ou-transferir-o-risco">c) Compartilhar ou transferir o risco</h4>
+<p>Distribuir parte das consequências financeiras ou operacionais com terceiros, por contrato, seguro ou outro arranjo.</p>
+<p class="ex"><strong>Exemplo:</strong> contratar seguro cibernético para cobrir determinadas perdas financeiras decorrentes de incidentes, observadas as exclusões e condições da apólice.</p>
+<p class="peg"><strong class="lab">Pegadinha de prova</strong> <mark>terceirizar um serviço não transfere automaticamente a responsabilidade</mark> institucional nem elimina o risco. A organização continua exposta a impactos de indisponibilidade, vazamento, descumprimento regulatório e dependência do fornecedor.</p>
+<h4 id="d-reteraceitar-o-risco">d) Reter/aceitar o risco</h4>
+<p>Decidir manter o risco, de forma consciente e autorizada, sem implementar tratamento adicional ou após considerar as medidas disponíveis.</p>
+<p class="ex"><strong>Exemplo:</strong> aceitar temporariamente o risco baixo de indisponibilidade de uma aplicação interna, documentando a justificativa, o responsável, a validade da decisão e as condições de revisão.</p>
+<p class="att"><strong class="lab">Atenção</strong> <mark>aceitar risco não significa ignorá-lo</mark>. A aceitação deve ser informada, documentada, feita por autoridade competente e compatível com o apetite e os critérios institucionais. <mark>Não pode afastar obrigações legais ou regulatórias</mark>.</p>
+<h3 id="c3-3">3.3. Controles preventivos, detectivos, corretivos e compensatórios</h3><figure class="dia"><p class="dia-t">Onde cada controle atua no tempo</p><div class="phases"><div class="ph c-as"><em>antes</em><b>Preventivo</b><small>MFA, hardening</small></div><div class="ph c-vu"><em>durante</em><b>Detectivo</b><small>SIEM, EDR</small></div><div class="ph c-th"><em>depois</em><b>Corretivo</b><small>patch, remover persistência</small></div><div class="ph c-ex"><em>retomada</em><b>Recuperação</b><small>backup testado</small></div></div>
+<div class="span">Compensatório: substitui o controle preferencial quando ele não pode ser implementado</div><figcaption>A posição indica a função predominante. Um controle pode cumprir mais de uma.</figcaption></figure>
+<p>As opções de tratamento podem ser executadas por controles de naturezas diferentes:</p>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Tipo de controle</th>
+<th>Finalidade</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Tipo de controle">Preventivo</td>
+<td data-l="Finalidade">Evitar ou dificultar o evento.</td>
+<td data-l="Exemplo">MFA, hardening, correção de falhas, menor privilégio.</td>
+</tr>
+<tr>
+<td data-l="Tipo de controle">Detectivo</td>
+<td data-l="Finalidade">Identificar evento ou condição suspeita.</td>
+<td data-l="Exemplo">SIEM, EDR, alertas de comportamento anômalo.</td>
+</tr>
+<tr>
+<td data-l="Tipo de controle">Corretivo</td>
+<td data-l="Finalidade">Corrigir uma condição ou restaurar o ambiente.</td>
+<td data-l="Exemplo">Aplicar patch, remover persistência, restaurar configuração.</td>
+</tr>
+<tr>
+<td data-l="Tipo de controle">De recuperação</td>
+<td data-l="Finalidade">Retomar operações após incidente.</td>
+<td data-l="Exemplo">Backup testado, ambiente de contingência, plano de recuperação.</td>
+</tr>
+<tr>
+<td data-l="Tipo de controle">Compensatório</td>
+<td data-l="Finalidade">Reduzir o risco quando o controle preferencial não pode ser implementado.</td>
+<td data-l="Exemplo">Isolar temporariamente um sistema legado e restringir seu acesso.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Um controle pode cumprir mais de uma função. A classificação descreve sua finalidade predominante, não uma propriedade exclusiva.</p>
+<div class="case"><h4 id="exemplo-integrado">Exemplo integrado</h4>
+<p>Um servidor legado não pode receber correção sem interromper um processo crítico. A organização pode adotar controles compensatórios: retirar o acesso direto à Internet, permitir conexões apenas de um bastion host, restringir contas administrativas, monitorar tráfego e estabelecer uma janela para substituição. O risco pode diminuir, mas não necessariamente desaparecer.</p>
+</div><h3 id="c3-4">3.4. Seleção da opção de tratamento</h3>
+<p>A escolha deve considerar:</p>
+<ul>
+<li>redução esperada do risco;</li>
+<li>custo de implantação e operação;</li>
+<li>viabilidade técnica;</li>
+<li>prazo para implementação;</li>
+<li>impacto do controle sobre a operação;</li>
+<li>riscos introduzidos pelo próprio controle;</li>
+<li>dependência de fornecedores;</li>
+<li>obrigações legais e regulatórias;</li>
+<li>risco residual após a implementação.</li>
+</ul>
+<p>A opção de menor custo não é necessariamente a mais adequada. Um controle barato que não reduz materialmente a exposição pode ser pior que uma solução mais cara e efetiva. Da mesma forma, um controle tecnicamente robusto pode ser desproporcional ao risco tratado.</p>
+</div><label class="donel"><input type="checkbox" class="done" id="done3" data-c="3"> Marcar capítulo 3 como estudado</label></section><section class="ch" id="c4"><header><span class="num">4</span><h2>Análise de impactos</h2></header><div class="bd">
+<h3 id="c4-1">4.1. Conceito</h3>
+<p>A <strong>análise de impactos</strong> identifica e estima as consequências que um evento adverso pode produzir sobre ativos, processos, serviços e objetivos institucionais.</p>
+<p>Ela procura responder não apenas “qual sistema pode ser comprometido?”, mas também “o que a instituição deixa de fazer, perde ou descumpre se isso acontecer?”.</p>
+<div class="case"><h4 id="exemplo-concreto-3">Exemplo concreto</h4>
+<p>A indisponibilidade do sistema de autenticação pode impedir o acesso de empregados a diversos serviços. O impacto não se limita ao servidor de autenticação: pode afetar processos administrativos, atendimento, pagamentos e capacidade de resposta a incidentes.</p>
+</div><h3 id="c4-2">4.2. Dimensões de impacto</h3>
+<p>Uma avaliação robusta pode considerar:</p>
+<ol type="1">
+<li><strong>Operacional:</strong> paralisação, degradação, atrasos, perda de produtividade.</li>
+<li><strong>Financeira:</strong> perdas diretas, fraudes, custos de resposta, recuperação e contratação emergencial.</li>
+<li><strong>Legal e regulatória:</strong> sanções, processos, descumprimento de obrigações e necessidade de notificações.</li>
+<li><strong>Privacidade:</strong> exposição, alteração, perda ou uso indevido de dados pessoais.</li>
+<li><strong>Reputacional:</strong> redução da confiança de cidadãos, clientes, parceiros e órgãos de controle.</li>
+<li><strong>Segurança e bem-estar:</strong> risco à integridade física ou à segurança de pessoas.</li>
+<li><strong>Estratégica:</strong> prejuízo à capacidade de cumprir objetivos de longo prazo.</li>
+<li><strong>Sistêmica:</strong> efeitos em cadeia sobre outras organizações, infraestruturas ou serviços essenciais.</li>
+</ol>
+<div class="case"><h4 id="exemplo-concreto-incidente-de-confidencialidade-e-disponibilidade">Exemplo concreto: incidente de confidencialidade e disponibilidade</h4>
+<p>Um ataque exfiltra dados de uma base e, em seguida, criptografa os servidores.</p>
+<ul>
+<li>confidencialidade: dados foram divulgados;</li>
+<li>disponibilidade: sistemas ficaram indisponíveis;</li>
+<li>integridade: pode haver dúvida sobre alterações realizadas;</li>
+<li>privacidade: pode haver impacto sobre titulares;</li>
+<li>operação: processos ficam paralisados;</li>
+<li>legal/regulatório: podem surgir deveres de apuração, comunicação e prestação de contas;</li>
+<li>reputação: usuários podem perder confiança.</li>
+</ul>
+<p class="peg"><strong class="lab">Pegadinha de prova</strong> <mark>impacto não é apenas prejuízo financeiro</mark>. Consequências legais, operacionais, reputacionais, sociais e sistêmicas podem ser determinantes, especialmente no setor público.</p>
+</div><h3 id="c4-3">4.3. Análise de impacto nos negócios (BIA) e avaliação de riscos</h3>
+<p>A <strong>Análise de Impacto nos Negócios</strong> (<em>Business Impact Analysis — BIA</em>) identifica processos e atividades prioritários e avalia como sua interrupção os afeta ao longo do tempo. É muito utilizada em continuidade de negócios.</p>
+<p><mark>A BIA não é sinônimo de avaliação de riscos</mark>:</p>
+<ul>
+<li><strong>BIA:</strong> parte da interrupção de uma atividade e examina consequências e necessidades de recuperação.</li>
+<li><strong>Avaliação de riscos:</strong> parte de cenários incertos e examina possibilidade e consequências.</li>
+<li><strong>Continuidade de negócios:</strong> define como manter ou recuperar atividades em níveis aceitáveis.</li>
+<li><strong>Tratamento de riscos:</strong> seleciona medidas para modificar os riscos identificados.</li>
+</ul>
+<p>A BIA pode fornecer dados essenciais para a avaliação de impacto, mas não substitui a análise de ameaças e cenários.</p>
+<h4 id="parâmetros-frequentes-de-continuidade">Parâmetros frequentes de continuidade</h4>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Parâmetro</th>
+<th>Significado</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Parâmetro">MTPD/MAO</td>
+<td data-l="Significado">Período máximo tolerável de interrupção antes de consequências inaceitáveis.</td>
+<td data-l="Exemplo">O processo não pode ficar indisponível por mais de 24 horas.</td>
+</tr>
+<tr>
+<td data-l="Parâmetro">RTO</td>
+<td data-l="Significado">Tempo-alvo para restaurar serviço ou atividade.</td>
+<td data-l="Exemplo">Recuperar o sistema em até 4 horas.</td>
+</tr>
+<tr>
+<td data-l="Parâmetro">RPO</td>
+<td data-l="Significado">Ponto no tempo ao qual os dados devem ser recuperados; expressa perda máxima de dados medida em tempo.</td>
+<td data-l="Exemplo">Recuperar dados com, no máximo, 15 minutos de defasagem.</td>
+</tr>
+</tbody>
+</table></div>
+<p class="peg"><strong class="lab">Pegadinha clássica</strong> <mark>RTO trata de tempo para recuperação</mark>; RPO trata da perda de dados aceitável, expressa como intervalo de tempo. RPO de 15 minutos não significa que o sistema deve voltar em 15 minutos.</p>
+<figure class="dia"><p class="dia-t">RPO, RTO e MTPD na linha do tempo</p><div class="tl"><div class="tl-labels"><span>último ponto recuperável</span><span class="boom">INCIDENTE</span><span>serviço restaurado</span><span>limite inaceitável</span></div>
+<div class="tl-bar"><i class="s1"></i><i class="s2"></i><i class="s3"></i></div>
+<div class="tl-marks"><span class="m1"><b>RPO</b> 15 min<br/>olha para trás: dados perdidos</span><span class="m2"><b>RTO</b> 4 h<br/>olha para frente: tempo para voltar</span><span class="m3"><b>MTPD/MAO</b> 24 h<br/>máximo tolerável</span></div></div><figcaption>Fora de escala, com os valores dos exemplos da tabela. RTO e MTPD contam a partir do incidente; em um planejamento coerente, o RTO fica dentro do MTPD.</figcaption></figure></div><label class="donel"><input type="checkbox" class="done" id="done4" data-c="4"> Marcar capítulo 4 como estudado</label></section><section class="ch" id="c5"><header><span class="num">5</span><h2>Riscos residuais</h2></header><div class="bd">
+<h3 id="c5-1">5.1. Conceito</h3>
+<p><strong>Risco residual</strong> <mark>é o risco que permanece depois da implementação</mark> de medidas de tratamento ou controles. Nenhum controle garante, por si só, eliminação completa de todas as ameaças e consequências.</p>
+<div class="case"><h4 id="exemplo-concreto-4">Exemplo concreto</h4>
+<p>Antes do tratamento, uma aplicação exposta apresenta risco alto de invasão por vulnerabilidade conhecida. A organização corrige a falha, aplica MFA, restringe acessos e monitora o serviço. A possibilidade de exploração diminui, mas permanecem riscos relacionados a falhas desconhecidas, credenciais comprometidas e erros de configuração. Esse risco remanescente é residual.</p>
+</div><h3 id="c5-2">5.2. Risco inerente, risco atual e risco residual</h3>
+<p>Os termos podem variar entre metodologias e organizações. Uma convenção frequente é:</p>
+<ul>
+<li><strong>Risco inerente:</strong> risco considerado antes dos controles existentes ou sem considerar medidas de controle.</li>
+<li><strong>Risco atual:</strong> risco observado no estado presente, considerando os controles já implementados.</li>
+<li><strong>Risco residual:</strong> risco que permanece após o tratamento planejado ou executado.</li>
+</ul>
+<p>Algumas organizações usam “risco residual” para o risco após todos os controles existentes, sem separar “atual”. Por isso, a metodologia institucional deve definir os termos.</p>
+<div class="case"><h4 id="exemplo">Exemplo</h4>
+<ul>
+<li>risco inerente: alto, considerando sistema exposto e ausência hipotética de controles;</li>
+<li>risco atual: médio, pois já há firewall, MFA e monitoramento;</li>
+<li>risco residual projetado: baixo, após correção da falha e segmentação;</li>
+<li>risco residual efetivo: só pode ser confirmado após verificar que os controles foram implantados e funcionam.</li>
+</ul>
+<p class="peg"><strong class="lab">Pegadinha de prova</strong> <mark>não se deve afirmar que o risco residual é baixo apenas porque um plano foi aprovado</mark>. O plano precisa ser executado e os controles precisam ter sua eficácia verificada.</p>
+</div><figure class="dia"><p class="dia-t">Do risco inerente ao residual</p><div class="bars"><div><span>Inerente <small>sem controles</small></span><i class="b-hi" style="--w:92%">Alto</i></div>
+<div><span>Atual <small>firewall, MFA, monitoramento</small></span><i class="b-md" style="--w:60%">Médio</i></div>
+<div><span>Residual projetado <small>correção + segmentação</small></span><i class="b-lo proj" style="--w:30%">Baixo?</i></div>
+<div><span>Residual efetivo <small>só após verificar</small></span><i class="b-lo" style="--w:30%">Confirmado com evidência</i></div></div><figcaption>Plano aprovado ≠ controle implantado ≠ controle eficaz.</figcaption></figure><h3 id="c5-3">5.3. Como analisar o risco residual</h3>
+<p>A análise deve considerar:</p>
+<ol type="1">
+<li>quais controles foram efetivamente implantados;</li>
+<li>se o controle atua sobre a possibilidade, o impacto ou ambos;</li>
+<li>se o controle funciona como esperado;</li>
+<li>se existem exceções, lacunas ou caminhos alternativos;</li>
+<li>se há dependências de terceiros;</li>
+<li>se a ameaça evoluiu;</li>
+<li>se o risco foi deslocado para outro ativo ou processo;</li>
+<li>se o risco remanescente está dentro dos critérios de aceitação.</li>
+</ol>
+<div class="case"><h4 id="exemplo-controle-parcialmente-eficaz">Exemplo: controle parcialmente eficaz</h4>
+<p>A organização implanta MFA, mas mantém contas de serviço sem autenticação multifator e com privilégios elevados. O risco de comprometimento de contas humanas diminui, porém permanece uma rota de ataque por contas técnicas. A análise residual deve refletir essa lacuna, e não presumir que “MFA implantado” significa “risco de identidade resolvido”.</p>
+</div><h3 id="c5-4">5.4. Aceitação do risco residual</h3>
+<p>A aceitação deve observar:</p>
+<ul>
+<li>autoridade competente e alçada;</li>
+<li>apetite e tolerância a riscos;</li>
+<li>justificativa e evidências;</li>
+<li>consequências possíveis;</li>
+<li>controles compensatórios;</li>
+<li>prazo ou condição de validade;</li>
+<li>responsável pelo risco;</li>
+<li>gatilhos para reavaliação.</li>
+</ul>
+<p>Riscos residuais elevados podem exigir escalonamento. A decisão de aceitar um risco deve ser distinguida da decisão técnica de implementar um controle: o responsável pelo risco (<em>risk owner</em>) responde pela decisão institucional, enquanto equipes técnicas podem ser responsáveis pela execução das medidas.</p>
+</div><label class="donel"><input type="checkbox" class="done" id="done5" data-c="5"> Marcar capítulo 5 como estudado</label></section><section class="ch" id="c6"><header><span class="num">6</span><h2>Planos de tratamento de riscos</h2></header><div class="bd">
+<h3 id="c6-1">6.1. Conceito</h3>
+<p>O <strong>plano de tratamento de riscos</strong> registra como a organização pretende modificar um ou mais riscos. Ele transforma uma decisão de tratamento em ações executáveis, acompanháveis e verificáveis.</p>
+<p>Um plano não é apenas uma lista de recomendações técnicas. Deve deixar claro quem fará o quê, por qual motivo, com quais recursos, em que prazo e como será demonstrado o resultado.</p>
+<div class="case"><h4 id="exemplo-concreto-5">Exemplo concreto</h4>
+<p>Risco: comprometimento de contas privilegiadas por ausência de MFA e excesso de privilégios.</p>
+<p>Plano:</p><ul><li>implantar MFA resistente a phishing para administradores;</li><li>revisar e remover privilégios desnecessários;</li><li>centralizar o uso de contas administrativas;</li><li>registrar e monitorar sessões privilegiadas;</li><li>testar os controles;</li><li>reavaliar o risco residual.</li></ul>
+</div><h3 id="c6-2">6.2. Componentes de um plano</h3>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Componente</th>
+<th>O que deve conter</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Componente">Identificação do risco</td>
+<td data-l="O que deve conter">ID, cenário, ativo e processo afetado.</td>
+<td data-l="Exemplo">R-014 — comprometimento do sistema de autenticação.</td>
+</tr>
+<tr>
+<td data-l="Componente">Nível e justificativa</td>
+<td data-l="O que deve conter">Risco atual, critérios e evidências.</td>
+<td data-l="Exemplo">Alto, por exposição externa e impacto transversal.</td>
+</tr>
+<tr>
+<td data-l="Componente">Estratégia</td>
+<td data-l="O que deve conter">Evitar, reduzir, compartilhar/transferir ou aceitar.</td>
+<td data-l="Exemplo">Reduzir.</td>
+</tr>
+<tr>
+<td data-l="Componente">Medida/controle</td>
+<td data-l="O que deve conter">Ação concreta que modifica o risco.</td>
+<td data-l="Exemplo">MFA resistente a phishing.</td>
+</tr>
+<tr>
+<td data-l="Componente">Resultado esperado</td>
+<td data-l="O que deve conter">Mudança pretendida na exposição.</td>
+<td data-l="Exemplo">Reduzir possibilidade de uso indevido de credenciais.</td>
+</tr>
+<tr>
+<td data-l="Componente">Responsável</td>
+<td data-l="O que deve conter">Dono da ação e responsável pelo risco.</td>
+<td data-l="Exemplo">Infraestrutura executa; gestor do processo responde pelo risco.</td>
+</tr>
+<tr>
+<td data-l="Componente">Prazo e marcos</td>
+<td data-l="O que deve conter">Datas, etapas e entregas.</td>
+<td data-l="Exemplo">Piloto, implantação e validação.</td>
+</tr>
+<tr>
+<td data-l="Componente">Recursos e dependências</td>
+<td data-l="O que deve conter">Orçamento, pessoas, fornecedores, sistemas.</td>
+<td data-l="Exemplo">Licenças, integração com diretório e equipe de identidade.</td>
+</tr>
+<tr>
+<td data-l="Componente">Evidência de conclusão</td>
+<td data-l="O que deve conter">Como comprovar a execução.</td>
+<td data-l="Exemplo">Relatório de cobertura e teste de autenticação.</td>
+</tr>
+<tr>
+<td data-l="Componente">Indicador</td>
+<td data-l="O que deve conter">Como acompanhar a execução e a eficácia.</td>
+<td data-l="Exemplo">Percentual de contas privilegiadas protegidas.</td>
+</tr>
+<tr>
+<td data-l="Componente">Risco residual</td>
+<td data-l="O que deve conter">Estimativa após a medida.</td>
+<td data-l="Exemplo">Médio, sujeito à validação.</td>
+</tr>
+<tr>
+<td data-l="Componente">Aprovação/aceitação</td>
+<td data-l="O que deve conter">Autoridade e decisão registrada.</td>
+<td data-l="Exemplo">Comitê aprova prazo de exceção.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="c6-3">6.3. Responsabilidades: risk owner e action owner</h3>
+<ul>
+<li><strong>Responsável pelo risco (<em>risk owner</em>):</strong> pessoa ou instância com autoridade e responsabilidade para gerir o risco, decidir ou encaminhar seu tratamento e acompanhar sua exposição.</li>
+<li><strong>Responsável pela ação (<em>action owner</em>):</strong> pessoa ou equipe encarregada de executar uma medida específica.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> o diretor responsável pelo serviço pode ser o <em>risk owner</em>, enquanto a equipe de infraestrutura é <em>action owner</em> da implantação de segmentação.</p>
+<p class="peg"><strong class="lab">Pegadinha de prova</strong> <mark>quem implementa tecnicamente o controle não é necessariamente quem tem autoridade</mark> para aceitar o risco institucional.</p>
+<h3 id="c6-4">6.4. Priorização e acompanhamento do plano</h3>
+<p>Quando existem muitos riscos e recursos limitados, o plano deve explicitar prioridades. Uma sequência prática é:</p>
+<ol type="1">
+<li>tratar riscos acima do limite de aceitação;</li>
+<li>atender obrigações legais, regulatórias e contratuais;</li>
+<li>reduzir exposição de serviços essenciais e ativos de alto impacto;</li>
+<li>corrigir vulnerabilidades exploradas ou com exploração altamente provável;</li>
+<li>tratar causas comuns que afetam muitos ativos;</li>
+<li>considerar dependências, viabilidade e prazo de redução do risco;</li>
+<li>acompanhar exceções e riscos temporariamente aceitos.</li>
+</ol>
+<p>O acompanhamento deve distinguir:</p>
+<ul>
+<li><strong>ação planejada:</strong> ainda não iniciada;</li>
+<li><strong>ação em andamento:</strong> execução iniciada;</li>
+<li><strong>ação concluída:</strong> entrega realizada;</li>
+<li><strong>ação validada:</strong> evidência confirma que o controle funciona;</li>
+<li><strong>risco reavaliado:</strong> risco residual calculado com base no estado real.</li>
+</ul>
+<p>Uma tarefa marcada como “concluída” não deve ser automaticamente considerada eficaz. <mark>Implantação e eficácia são verificações distintas</mark>.</p>
+<figure class="dia"><p class="dia-t">Estados de uma ação: concluída não é eficaz</p><div class="flow"><div class="node"><b>Planejada</b><small>não iniciada</small></div><span aria-hidden="true" class="arr"></span><div class="node"><b>Em andamento</b><small>iniciada</small></div><span aria-hidden="true" class="arr"></span><div class="node c-vu"><b>Concluída</b><small>entregue</small></div><span aria-hidden="true" class="arr"></span><div class="node c-ex"><b>Validada</b><small>funciona, com evidência</small></div><span aria-hidden="true" class="arr"></span><div class="node c-as"><b>Risco reavaliado</b><small>estado real</small></div></div></figure><h3 id="c6-5">6.5. Plano de tratamento, plano de ação e plano de continuidade</h3>
+<ul>
+<li><strong>Plano de tratamento de riscos:</strong> organiza medidas para modificar riscos.</li>
+<li><strong>Plano de ação:</strong> expressão genérica para organizar tarefas; pode ser parte do plano de tratamento, mas não necessariamente contém avaliação de risco.</li>
+<li><strong>Plano de continuidade:</strong> organiza como manter ou recuperar atividades durante e após uma interrupção.</li>
+<li><strong>Plano de resposta a incidentes:</strong> organiza preparação, detecção, análise, contenção, erradicação e recuperação de incidentes.</li>
+</ul>
+<p>Esses planos se relacionam, mas não são intercambiáveis.</p>
+</div><label class="donel"><input type="checkbox" class="done" id="done6" data-c="6"> Marcar capítulo 6 como estudado</label></section><section class="ch" id="c7"><header><span class="num">7</span><h2>Indicadores de risco</h2></header><div class="bd">
+<h3 id="c7-1">7.1. Conceito</h3>
+<p><strong>Indicadores de risco</strong> são medidas utilizadas para sinalizar exposição, tendência ou mudança no nível de risco. Em governança, são frequentemente chamados de <strong>KRI — Key Risk Indicators</strong>.</p>
+<p>Eles apoiam decisões e alertam sobre condições que podem levar a organização a ultrapassar sua tolerância a riscos. <mark>Não substituem a avaliação de riscos</mark>: fornecem evidências para monitoramento e eventual reavaliação.</p>
+<div class="case"><h4 id="exemplo-concreto-6">Exemplo concreto</h4>
+<p>Uma instituição acompanha o percentual de servidores críticos com vulnerabilidades exploradas conhecidas ainda não corrigidas. O aumento desse percentual pode sinalizar crescimento da exposição cibernética.</p>
+</div><h3 id="c7-2">7.2. Características de bons indicadores</h3>
+<p>Um indicador útil deve ser:</p>
+<ul>
+<li><strong>relevante:</strong> relacionado a um risco ou objetivo institucional;</li>
+<li><strong>mensurável:</strong> ter definição, unidade e método de cálculo;</li>
+<li><strong>reprodutível:</strong> diferentes medições devem seguir o mesmo critério;</li>
+<li><strong>tempestivo:</strong> ser atualizado com frequência compatível com a velocidade do risco;</li>
+<li><strong>acionável:</strong> permitir decisão ou medida quando atingir determinado nível;</li>
+<li><strong>comparável:</strong> permitir análise temporal ou entre unidades, quando apropriado;</li>
+<li><strong>auditável:</strong> ter fonte de dados e método verificáveis.</li>
+</ul>
+<p>Cada indicador deve especificar nome, finalidade, fórmula, fonte, periodicidade, responsável, linha de base, metas ou limites e procedimento de escalonamento.</p>
+<h3 id="c7-3">7.3. KRI, KPI e KCI: distinção essencial</h3>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Significado</th>
+<th>Pergunta principal</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Tipo">KRI</td>
+<td data-l="Significado">Indicador-chave de risco.</td>
+<td data-l="Pergunta principal">A exposição ou o risco está aumentando?</td>
+<td data-l="Exemplo">Percentual de ativos críticos com vulnerabilidades exploráveis vencidas.</td>
+</tr>
+<tr>
+<td data-l="Tipo">KPI</td>
+<td data-l="Significado">Indicador-chave de desempenho.</td>
+<td data-l="Pergunta principal">O processo está atingindo seus objetivos?</td>
+<td data-l="Exemplo">Percentual de correções concluídas dentro do SLA.</td>
+</tr>
+<tr>
+<td data-l="Tipo">KCI</td>
+<td data-l="Significado">Indicador-chave de controle.</td>
+<td data-l="Pergunta principal">O controle está implementado e funcionando?</td>
+<td data-l="Exemplo">Percentual de contas privilegiadas cobertas por MFA.</td>
+</tr>
+</tbody>
+</table></div>
+<p>As categorias podem se sobrepor conforme o desenho do indicador. Por exemplo, a cobertura de MFA pode ser KCI; se for usada como sinal de exposição ao risco de comprometimento de contas, também pode alimentar um KRI. O contexto e a finalidade determinam a classificação.</p>
+<p class="peg"><strong class="lab">Pegadinha de prova</strong> <mark>um KPI favorável não prova que o risco está baixo</mark>. Uma equipe pode cumprir 95% do SLA de correção e ainda manter uma vulnerabilidade crítica explorada em um sistema essencial.</p>
+<h3 id="c7-4">7.4. Indicadores antecedentes e consequentes</h3><figure class="dia"><p class="dia-t">Antecedente × consequente</p><div class="ll"><div class="c-vu"><b>Antecedente (leading)</b>% de ativos sem EDR · falhas fora do prazo · contas privilegiadas sem MFA</div><div class="ll-ev">EVENTO</div><div class="c-co"><b>Consequente (lagging)</b>incidentes confirmados · horas indisponíveis · perdas por fraude</div></div></figure>
+<ul>
+<li><strong>Antecedentes (<em>leading indicators</em>):</strong> sinalizam condições que podem anteceder um evento ou aumento de risco.</li>
+<li><strong>Consequentes (<em>lagging indicators</em>):</strong> medem eventos ou consequências que já ocorreram.</li>
+</ul>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Indicador</th>
+<th>Interpretação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Tipo">Antecedente</td>
+<td data-l="Indicador">Percentual de ativos críticos sem agente EDR.</td>
+<td data-l="Interpretação">Indica lacuna de cobertura antes de um incidente.</td>
+</tr>
+<tr>
+<td data-l="Tipo">Antecedente</td>
+<td data-l="Indicador">Quantidade de vulnerabilidades críticas exploráveis fora do prazo.</td>
+<td data-l="Interpretação">Sinaliza exposição acumulada.</td>
+</tr>
+<tr>
+<td data-l="Tipo">Antecedente</td>
+<td data-l="Indicador">Percentual de contas privilegiadas sem MFA.</td>
+<td data-l="Interpretação">Sinaliza fragilidade de identidade.</td>
+</tr>
+<tr>
+<td data-l="Tipo">Consequente</td>
+<td data-l="Indicador">Número de incidentes confirmados de ransomware.</td>
+<td data-l="Interpretação">Registra eventos ocorridos.</td>
+</tr>
+<tr>
+<td data-l="Tipo">Consequente</td>
+<td data-l="Indicador">Horas de indisponibilidade causadas por incidentes.</td>
+<td data-l="Interpretação">Mede consequência operacional.</td>
+</tr>
+<tr>
+<td data-l="Tipo">Consequente</td>
+<td data-l="Indicador">Valor de perdas decorrentes de fraude cibernética.</td>
+<td data-l="Interpretação">Mede consequência financeira.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Um indicador antecedente não prevê o futuro com certeza; ele sinaliza uma condição associada ao risco. Indicadores consequentes não são inúteis por serem retrospectivos: ajudam a avaliar tendências, impactos e eficácia de controles.</p>
+<h3 id="c7-5">7.5. Definição de indicadores: exemplos de fórmulas</h3>
+<div class="case"><h4 id="exemplo-1-ativos-críticos-vulneráveis-fora-do-prazo">Exemplo 1 — ativos críticos vulneráveis fora do prazo</h4>
+<div class="formula"><span class="fx">KRI (%) = <span class="frac"><span>Ativos críticos com vulnerabilidades prioritárias fora do prazo</span><span>Total de ativos críticos inventariados</span></span> × 100</span></div>
+<ul>
+<li>Unidade: percentual.</li>
+<li>Fonte: inventário de ativos e plataforma de gestão de vulnerabilidades.</li>
+<li>Periodicidade: semanal.</li>
+<li>Interpretação: valores crescentes indicam acúmulo de exposição.</li>
+<li>Cuidado: definir o que significa “vulnerabilidade prioritária” e qual prazo se aplica.</li>
+</ul>
+</div><div class="case"><h4 id="exemplo-2-cobertura-de-mfa-em-contas-privilegiadas">Exemplo 2 — cobertura de MFA em contas privilegiadas</h4>
+<div class="formula"><span class="fx">Cobertura (%) = <span class="frac"><span>Contas privilegiadas protegidas por MFA</span><span>Total de contas privilegiadas ativas</span></span> × 100</span></div>
+<ul>
+<li>Unidade: percentual.</li>
+<li>Fonte: diretório, provedor de identidade e PAM.</li>
+<li>Periodicidade: diária ou semanal.</li>
+<li>Interpretação: cobertura baixa indica exposição a comprometimento de credenciais.</li>
+<li>Cuidado: avaliar a qualidade do MFA; métodos resistentes a phishing oferecem proteção diferente de fatores suscetíveis a phishing.</li>
+</ul>
+</div><div class="case"><h4 id="exemplo-3-tempo-de-exposição-a-vulnerabilidades-críticas">Exemplo 3 — tempo de exposição a vulnerabilidades críticas</h4>
+<p>Mediana ou percentil 90 do tempo entre a identificação da vulnerabilidade e sua correção efetiva.</p>
+<ul>
+<li>Unidade: dias ou horas.</li>
+<li>Fonte: ferramenta de vulnerabilidades e sistema de gestão de mudanças.</li>
+<li>Periodicidade: semanal ou mensal.</li>
+<li>Interpretação: aumento pode indicar incapacidade de reduzir exposição tempestivamente.</li>
+<li>Cuidado: separar tempo de correção de tempo de mitigação compensatória e considerar a criticidade do ativo.</li>
+</ul>
+</div><h3 id="c7-6">7.6. Limites, faixas e gatilhos</h3>
+<p>Um indicador precisa de critérios para interpretação. Podem ser definidas faixas como:</p>
+<ul>
+<li><strong>normal:</strong> exposição dentro do nível esperado;</li>
+<li><strong>atenção:</strong> tendência desfavorável ou aproximação do limite;</li>
+<li><strong>crítico:</strong> limite ultrapassado, exigindo ação ou escalonamento.</li>
+</ul>
+<div class="case"><h4 id="exemplo-1">Exemplo</h4>
+<p>Para o percentual de contas privilegiadas sem MFA:</p><ul><li>normal: 0%;</li><li>atenção: acima de 0% e até 2%;</li><li>crítico: acima de 2%.</li></ul>
+<p>Os valores são ilustrativos. Os limites reais devem decorrer do apetite a risco, da arquitetura, das obrigações e da capacidade institucional.</p>
+<p class="att"><strong class="lab">Cuidado com indicadores isolados</strong> metas podem incentivar comportamento disfuncional. Se a equipe for medida apenas pelo número de vulnerabilidades fechadas, pode priorizar falhas fáceis e deixar vulnerabilidades de alto impacto para depois. Combine métricas de volume, criticidade, exposição, prazo e eficácia.</p>
+</div><figure class="dia"><p class="dia-t">Experimente: limites do KRI de MFA</p><div class="ctrls"><label for="kr">Contas privilegiadas sem MFA: <output id="kro">1.0%</output></label><input id="kr" max="8" min="0" step="0.1" type="range" value="1"/></div>
+<p aria-live="polite" class="verdict" id="krv"></p><figcaption>Limites ilustrativos do item 7.6: normal 0%, atenção até 2%, crítico acima de 2%.</figcaption></figure><h3 id="c7-7">7.7. Acompanhamento dos indicadores</h3>
+<p>O acompanhamento deve incluir:</p>
+<ol type="1">
+<li>coleta e validação dos dados;</li>
+<li>cálculo conforme metodologia documentada;</li>
+<li>comparação com linha de base e limites;</li>
+<li>análise de tendência e variações;</li>
+<li>identificação de causas;</li>
+<li>comunicação aos responsáveis;</li>
+<li>acionamento de medidas e escalonamento;</li>
+<li>registro das decisões;</li>
+<li>revisão periódica da utilidade do indicador.</li>
+</ol>
+<div class="case"><h4 id="exemplo-concreto-7">Exemplo concreto</h4>
+<p>O KRI de vulnerabilidades críticas fora do prazo sobe de 3% para 12% em dois meses. A equipe investiga e identifica que a maior parte está concentrada em um fornecedor e em sistemas legados. A gestão pode priorizar mitigação compensatória, negociar prazo, substituir componentes ou escalar a aceitação do risco.</p>
+<p class="peg"><strong class="lab">Pegadinha de prova</strong> monitorar um indicador não é apenas coletar e apresentar números. É <mark>interpretar desvios e conectá-los a decisões</mark> de gestão.</p>
+</div></div><label class="donel"><input type="checkbox" class="done" id="done7" data-c="7"> Marcar capítulo 7 como estudado</label></section><section class="ch" id="c8"><header><span class="num">8</span><h2>Priorização de medidas de segurança com base nos riscos institucionais</h2></header><div class="bd">
+<h3 id="c8-1">8.1. Conceito</h3>
+<p>A <strong>priorização de medidas de segurança</strong> consiste em ordenar ações e investimentos de acordo com sua <mark>contribuição para reduzir os riscos</mark> que ameaçam os objetivos institucionais.</p>
+<p>A prioridade não deve ser determinada exclusivamente pela gravidade técnica de uma falha, pelo volume de alertas ou pela facilidade de implementar uma solução. Deve considerar o contexto e a importância do ativo ou processo para a organização.</p>
+<div class="case"><h4 id="exemplo-concreto-8">Exemplo concreto</h4>
+<p>Duas vulnerabilidades críticas são identificadas:</p>
+<ul>
+<li>uma em laboratório isolado, sem dados relevantes e sem conexão com ambientes produtivos;</li>
+<li>outra em serviço de autenticação utilizado por sistemas essenciais e acessível pela Internet.</li>
+</ul>
+<p>Mesmo que ambas tenham CVSS semelhante, a segunda tende a merecer prioridade institucional maior, devido à exposição e ao impacto transversal.</p>
+</div><h3 id="c8-2">8.2. Fatores de priorização</h3>
+<p>Uma priorização consistente pode considerar:</p>
+<ol type="1">
+<li><strong>criticidade do ativo:</strong> importância para objetivos e serviços institucionais;</li>
+<li><strong>impacto potencial:</strong> consequências de comprometimento;</li>
+<li><strong>exposição:</strong> acessibilidade pela Internet, rede interna, terceiros ou usuários;</li>
+<li><strong>explorabilidade:</strong> facilidade e condições necessárias para exploração;</li>
+<li><strong>ameaça ativa:</strong> exploração observada, campanhas ou atividade maliciosa;</li>
+<li><strong>criticidade da vulnerabilidade:</strong> severidade técnica, por exemplo CVSS;</li>
+<li><strong>controles existentes:</strong> prevenção, detecção, resposta e recuperação;</li>
+<li><strong>dependências e alcance:</strong> possibilidade de propagação para outros ativos;</li>
+<li><strong>obrigações:</strong> prazos legais, regulatórios ou contratuais;</li>
+<li><strong>custo e tempo de implementação:</strong> recursos necessários e janela operacional;</li>
+<li><strong>eficácia esperada:</strong> quanto a medida reduz a possibilidade ou o impacto;</li>
+<li><strong>risco residual:</strong> exposição que permanecerá após a ação.</li>
+</ol>
+<h3 id="c8-3">8.3. CVSS não é uma classificação completa do risco institucional</h3>
+<p>O <strong>CVSS</strong> (<em>Common Vulnerability Scoring System</em>) fornece uma pontuação de severidade de vulnerabilidades, baseada em características técnicas. É útil para padronizar a comunicação e apoiar a triagem, mas não incorpora, por si só, todo o contexto institucional.</p>
+<p>Para priorizar vulnerabilidades, podem ser combinadas informações como:</p>
+<ul>
+<li>CVSS: severidade técnica;</li>
+<li>CISA KEV: presença em catálogo de vulnerabilidades conhecidamente exploradas;</li>
+<li>EPSS: estimativa de probabilidade de exploração de uma vulnerabilidade em determinado horizonte;</li>
+<li>exposição do ativo;</li>
+<li>criticidade do serviço;</li>
+<li>existência de controles compensatórios;</li>
+<li>impacto institucional.</li>
+</ul>
+<p class="peg"><strong class="lab">Pegadinha de prova</strong> <mark>CVSS alto não significa automaticamente risco institucional crítico</mark>; CVSS moderado não significa risco irrelevante. A pontuação técnica é um insumo, não a decisão final.</p>
+<h3 id="c8-4">8.4. Exemplo de matriz contextual de priorização</h3>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Cenário</th>
+<th>Severidade técnica</th>
+<th>Contexto</th>
+<th>Prioridade institucional ilustrativa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Cenário">Falha crítica em laboratório isolado</td>
+<td data-l="Severidade técnica">Crítica</td>
+<td data-l="Contexto">Sem dados relevantes, sem conexão produtiva e com acesso restrito.</td>
+<td data-l="Prioridade institucional ilustrativa">Média, sujeita a validação.</td>
+</tr>
+<tr>
+<td data-l="Cenário">Falha alta em portal público</td>
+<td data-l="Severidade técnica">Alta</td>
+<td data-l="Contexto">Serviço exposto, dados pessoais e exploração simples.</td>
+<td data-l="Prioridade institucional ilustrativa">Alta.</td>
+</tr>
+<tr>
+<td data-l="Cenário">Falha moderada em identidade central</td>
+<td data-l="Severidade técnica">Moderada</td>
+<td data-l="Contexto">Acesso transversal a muitos sistemas.</td>
+<td data-l="Prioridade institucional ilustrativa">Alta ou crítica.</td>
+</tr>
+<tr>
+<td data-l="Cenário">Falha crítica em sistema legado essencial</td>
+<td data-l="Severidade técnica">Crítica</td>
+<td data-l="Contexto">Correção arriscada; há controles compensatórios parciais.</td>
+<td data-l="Prioridade institucional ilustrativa">Crítica, com mitigação imediata e plano de correção/substituição.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A tabela é ilustrativa. Não se deve atribuir prioridade definitiva sem conhecer a arquitetura, a ameaça, as consequências e os critérios institucionais.</p>
+<figure class="dia"><p class="dia-t">Simulador: combine as condições e veja a prioridade</p><div class="ctrls"><label for="sv">Severidade técnica</label><select id="sv"><option value="1">Moderada</option><option selected="" value="2">Alta</option><option value="3">Crítica</option></select>
+<div class="checks"><label><input checked="" id="pe" type="checkbox"/> Exposto à Internet</label><label><input checked="" id="pd" type="checkbox"/> Dados relevantes</label><label><input id="ps" type="checkbox"/> Serviço essencial ou transversal</label><label><input checked="" id="pa" type="checkbox"/> Exploração ativa ou simples</label><label><input id="pc" type="checkbox"/> Há controles compensatórios</label></div></div>
+<div aria-live="polite" class="pres"><strong id="prl"></strong><span id="prw"></span></div>
+<details><summary>Ver as regras SE / ENTÃO</summary><ol class="rules"><li>SE essencial E (exploração OU severidade crítica OU (exposto E severidade alta)) → Crítica</li><li>SENÃO SE essencial → Alta</li><li>SENÃO SE exposto E (dados OU exploração) → Alta</li><li>SENÃO SE dados E exploração E severidade ≥ alta → Alta</li><li>SENÃO SE severidade crítica OU exposto OU dados OU exploração → Média</li><li>SENÃO → Baixa</li></ol></details><figcaption>Regras didáticas criadas para este estudo, coerentes com os quatro cenários da tabela 8.4. Não são de norma nem substituem os critérios da instituição.</figcaption></figure><h3 id="c8-5">8.5. Priorização por redução de risco e eficiência</h3>
+<p>Uma medida pode ser priorizada pela redução esperada de risco em relação ao custo, mas a relação não deve ser usada mecanicamente. Uma ação de baixo custo e grande redução de risco pode ser um ganho rápido (<em>quick win</em>). Entretanto, obrigações legais, riscos intoleráveis e proteção de serviços essenciais podem exigir medidas mesmo quando caras.</p>
+<p>Perguntas úteis:</p>
+<ul>
+<li>Qual risco a medida reduz?</li>
+<li>Qual é a redução esperada e como será comprovada?</li>
+<li>Quantos ativos ou processos são beneficiados?</li>
+<li>A medida reduz uma causa comum ou apenas um sintoma?</li>
+<li>Há dependências que podem atrasar a implantação?</li>
+<li>O controle cria novos riscos operacionais?</li>
+<li>Existe mitigação temporária enquanto a solução definitiva não fica pronta?</li>
+</ul>
+<div class="case"><h4 id="exemplo-correção-de-causa-comum">Exemplo: correção de causa comum</h4>
+<p>Em vez de corrigir manualmente dezenas de servidores com a mesma configuração insegura, a organização corrige a imagem-base e o processo de provisionamento. A medida reduz o risco em vários ativos e evita reincidência. A prioridade pode ser elevada porque atua sobre uma causa sistêmica.</p>
+</div><h3 id="c8-6">8.6. Priorização institucional versus priorização técnica</h3>
+<ul>
+<li><strong>Prioridade técnica:</strong> ordena problemas segundo características técnicas, como severidade, facilidade de exploração e complexidade de correção.</li>
+<li><strong>Prioridade institucional:</strong> ordena ações segundo o efeito sobre objetivos, serviços, obrigações e tolerância a riscos.</li>
+<li><strong>Prioridade operacional:</strong> considera também sequência de execução, disponibilidade de equipes, janelas e dependências.</li>
+</ul>
+<p>As três dimensões devem ser conciliadas. Uma vulnerabilidade pode ser tecnicamente urgente, institucionalmente crítica e operacionalmente difícil de corrigir. Nesse caso, a resposta pode combinar isolamento, bloqueio de vetor, monitoramento e correção definitiva programada.</p>
+<figure class="dia"><p class="dia-t">Três prioridades que precisam ser conciliadas</p><div class="three"><div class="c-vu"><b>Técnica</b>severidade, explorabilidade</div><div class="c-co"><b>Institucional</b>objetivos, serviços, obrigações</div><div class="c-ex"><b>Operacional</b>equipes, janelas, dependências</div></div><div class="result">Resposta combinada: isolar + bloquear o vetor + monitorar + corrigir de forma programada</div></figure></div><label class="donel"><input type="checkbox" class="done" id="done8" data-c="8"> Marcar capítulo 8 como estudado</label></section><section class="ch" id="c9"><header><span class="num">9</span><h2>Superfície de ataque</h2></header><div class="bd">
+<h3 id="c9-1">9.1. Conceito</h3>
+<p>A <strong>superfície de ataque</strong> (<em>attack surface</em>) corresponde ao conjunto de pontos, interfaces, componentes, identidades, caminhos e condições pelos quais um agente pode tentar interagir com um sistema ou organização e potencialmente comprometer sua segurança.</p>
+<p>Pode incluir:</p>
+<ul>
+<li>serviços e portas expostos;</li>
+<li>aplicações web, APIs e interfaces administrativas;</li>
+<li>dispositivos e endpoints;</li>
+<li>identidades, contas e credenciais;</li>
+<li>redes e conexões entre ambientes;</li>
+<li>serviços em nuvem e configurações;</li>
+<li>integrações com fornecedores;</li>
+<li>componentes de software e dependências;</li>
+<li>processos humanos, como suporte e recuperação de contas;</li>
+<li>instalações e interfaces físicas, quando relevantes.</li>
+</ul>
+<div class="case"><h4 id="exemplo-concreto-9">Exemplo concreto</h4>
+<p>Uma aplicação possui:</p><ul><li>portal web público;</li><li>API acessível pela Internet;</li><li>painel administrativo exposto;</li><li>conta de serviço com privilégio excessivo;</li><li>integração com fornecedor;</li><li>servidor de homologação conectado à produção.</li></ul>
+<p>Todos esses elementos podem compor a superfície de ataque, embora apresentem exposições e riscos diferentes.</p>
+<p class="peg"><strong class="lab">Pegadinha de prova</strong> <mark>superfície de ataque não é sinônimo de perímetro de rede</mark>. Em ambientes modernos, identidades, APIs, SaaS, nuvem, fornecedores e processos também fazem parte da superfície.</p>
+</div><h3 id="c9-2">9.2. Superfície de ataque digital, física e humana</h3><figure class="dia"><p class="dia-t">Mapa da superfície de ataque</p><div class="surf"><div class="c-as"><b>Digital</b>APIs, apps, nuvem, portas, configurações</div><div class="c-ex"><b>Identidade</b>contas, privilégios, sessões, recuperação de acesso</div><div class="core">Organização<br/><small>mais que o perímetro de rede</small></div><div class="c-th"><b>Humana e processual</b>engenharia social, redefinição de senha</div><div class="c-vu"><b>Física</b>instalações, consoles, portas de rede, mídias</div></div></figure>
+<h4 id="superfície-digital">Superfície digital</h4>
+<p>Inclui sistemas, aplicações, APIs, dispositivos, protocolos, serviços em nuvem, componentes e configurações.</p>
+<p class="ex"><strong>Exemplo:</strong> uma API pública que permite consultas sem autenticação adequada.</p>
+<h4 id="superfície-de-identidade">Superfície de identidade</h4>
+<p>Inclui contas, credenciais, mecanismos de autenticação, privilégios, sessões e processos de recuperação de acesso.</p>
+<p class="ex"><strong>Exemplo:</strong> contas administrativas permanentes, sem MFA e compartilhadas entre equipes.</p>
+<h4 id="superfície-humana-e-processual">Superfície humana e processual</h4>
+<p>Inclui pessoas, rotinas e processos que podem ser explorados por engenharia social, abuso de confiança ou falhas operacionais.</p>
+<p class="ex"><strong>Exemplo:</strong> processo de redefinição de senha que permite a um atacante se passar por empregado.</p>
+<h4 id="superfície-física">Superfície física</h4>
+<p>Inclui acessos físicos a instalações, equipamentos, portas de rede, consoles e mídias.</p>
+<p class="ex"><strong>Exemplo:</strong> porta de rede disponível em área de circulação sem controle adequado.</p>
+<h3 id="c9-3">9.3. Redução da superfície de ataque</h3>
+<p><strong>Reduzir a superfície de ataque</strong> significa diminuir a quantidade de pontos expostos, caminhos de acesso e funcionalidades desnecessárias, bem como restringir as condições em que esses pontos podem ser explorados.</p>
+<p>O objetivo é reduzir oportunidades de ataque e simplificar a defesa. Isso não significa apenas bloquear portas: envolve arquitetura, identidade, configuração, inventário, desenvolvimento seguro e governança de fornecedores.</p>
+<h4 id="medidas-práticas">Medidas práticas</h4>
+<h4 id="a-inventário-e-eliminação-de-ativos-desnecessários">a) Inventário e eliminação de ativos desnecessários</h4>
+<ul>
+<li>manter inventário atualizado de hardware, software, serviços, APIs, contas e ambientes;</li>
+<li>identificar ativos desconhecidos ou não gerenciados (<em>shadow IT</em>);</li>
+<li>desativar sistemas, serviços, portas e contas sem necessidade;</li>
+<li>remover aplicações e componentes obsoletos;</li>
+<li>eliminar ambientes de teste abandonados.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> desligar um servidor de homologação antigo que continua acessível pela rede corporativa.</p>
+<h4 id="b-redução-da-exposição-de-rede">b) Redução da exposição de rede</h4>
+<ul>
+<li>restringir serviços à origem necessária;</li>
+<li>fechar portas e protocolos não utilizados;</li>
+<li>evitar exposição direta de interfaces administrativas;</li>
+<li>utilizar VPN, bastion host ou acesso mediado quando apropriado;</li>
+<li>segmentar redes e ambientes;</li>
+<li>restringir tráfego entre zonas por necessidade de negócio.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> permitir que o painel administrativo seja acessado apenas por uma rede de gestão e por meio de autenticação forte.</p>
+<h4 id="c-hardening-e-configuração-segura">c) Hardening e configuração segura</h4>
+<ul>
+<li>aplicar baselines de configuração;</li>
+<li>desabilitar funcionalidades e serviços desnecessários;</li>
+<li>remover contas e senhas padrão;</li>
+<li>restringir execução de código;</li>
+<li>manter sistemas e componentes atualizados;</li>
+<li>aplicar configurações seguras em nuvem, containers e endpoints.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> aplicar baseline de hardening em servidores Linux, desabilitando serviços não utilizados e restringindo SSH.</p>
+<h4 id="d-gestão-de-identidades-e-privilégios">d) Gestão de identidades e privilégios</h4>
+<ul>
+<li>aplicar menor privilégio;</li>
+<li>eliminar contas compartilhadas quando possível;</li>
+<li>usar contas administrativas separadas;</li>
+<li>implantar MFA;</li>
+<li>controlar contas privilegiadas com PAM;</li>
+<li>revisar acessos periodicamente;</li>
+<li>desabilitar contas inativas;</li>
+<li>controlar credenciais de serviço e segredos.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> substituir uma conta de serviço com permissão de administrador global por identidade dedicada, com permissões limitadas aos recursos necessários.</p>
+<h4 id="e-segurança-de-aplicações-e-apis">e) Segurança de aplicações e APIs</h4>
+<ul>
+<li>remover endpoints e funcionalidades não utilizados;</li>
+<li>exigir autenticação e autorização adequadas;</li>
+<li>validar entradas e controlar saídas;</li>
+<li>limitar requisições e aplicar proteção contra abuso;</li>
+<li>proteger segredos;</li>
+<li>atualizar bibliotecas e componentes;</li>
+<li>testar controles de autorização em nível de objeto e função.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> retirar uma rota de depuração de produção e restringir a API a operações e dados autorizados para cada identidade.</p>
+<h4 id="f-proteção-de-nuvem-e-ambientes-dinâmicos">f) Proteção de nuvem e ambientes dinâmicos</h4>
+<ul>
+<li>restringir armazenamento público;</li>
+<li>aplicar políticas de identidade e acesso;</li>
+<li>evitar credenciais estáticas e privilégios amplos;</li>
+<li>controlar exposição de serviços;</li>
+<li>usar imagens mínimas e confiáveis;</li>
+<li>limitar permissões de containers e workloads;</li>
+<li>monitorar configurações e deriva (<em>configuration drift</em>).</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> impedir que buckets de armazenamento sejam públicos por padrão e monitorar alterações que tornem recursos públicos.</p>
+<h4 id="g-gestão-de-terceiros-e-cadeia-de-suprimentos">g) Gestão de terceiros e cadeia de suprimentos</h4>
+<ul>
+<li>inventariar integrações e acessos de fornecedores;</li>
+<li>conceder acesso mínimo e temporário;</li>
+<li>exigir autenticação forte;</li>
+<li>monitorar conexões de terceiros;</li>
+<li>avaliar dependências de software e serviços;</li>
+<li>revogar acessos ao término do contrato.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> substituir uma VPN permanente de fornecedor por acesso temporário, aprovado e registrado, limitado ao sistema que será mantido.</p>
+<h3 id="c9-4">9.4. Redução da superfície não é eliminação de vulnerabilidades</h3>
+<p>Uma organização pode reduzir sua superfície de ataque sem corrigir todas as vulnerabilidades: por exemplo, removendo a exposição pública de um serviço vulnerável e restringindo seu acesso. Isso pode reduzir a possibilidade de exploração, <mark>mas não elimina a falha</mark>.</p>
+<p>Da mesma forma, corrigir uma vulnerabilidade não necessariamente reduz a superfície: o serviço pode continuar exposto, apenas sem aquela falha conhecida.</p>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Ação</th>
+<th>Efeito principal</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Ação">Reduzir superfície</td>
+<td data-l="Efeito principal">Remove ou restringe pontos/caminhos de interação.</td>
+<td data-l="Exemplo">Desativar serviço desnecessário e retirar painel administrativo da Internet.</td>
+</tr>
+<tr>
+<td data-l="Ação">Corrigir vulnerabilidade</td>
+<td data-l="Efeito principal">Elimina ou reduz uma fraqueza específica.</td>
+<td data-l="Exemplo">Atualizar biblioteca vulnerável.</td>
+</tr>
+<tr>
+<td data-l="Ação">Mitigar vulnerabilidade</td>
+<td data-l="Efeito principal">Reduz a possibilidade ou consequência sem necessariamente corrigir a causa.</td>
+<td data-l="Exemplo">Aplicar regra temporária de WAF ou isolamento.</td>
+</tr>
+<tr>
+<td data-l="Ação">Segmentar rede</td>
+<td data-l="Efeito principal">Limita comunicação e movimento lateral.</td>
+<td data-l="Exemplo">Impedir que uma estação de usuário acesse diretamente servidores críticos.</td>
+</tr>
+<tr>
+<td data-l="Ação">Hardening</td>
+<td data-l="Efeito principal">Reduz configurações inseguras e funcionalidades desnecessárias.</td>
+<td data-l="Exemplo">Desabilitar protocolos antigos e restringir serviços.</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="dia"><p class="dia-t">Duas condições: está exposto? tem vulnerabilidade?</p><div class="quad"><span></span><b>Vulnerável</b><b>Sem falha conhecida</b>
+<b>Exposto</b><div class="b-hi"><strong>Agir já</strong>mitigar (WAF, isolamento) e corrigir</div><div class="b-md"><strong>Reduzir superfície</strong>se a exposição for desnecessária; monitorar</div>
+<b>Restrito</b><div class="b-md"><strong>Corrigir</strong>a falha permanece mesmo sem exposição pública</div><div class="b-lo"><strong>Manter</strong>baseline, inventário e vigilância de deriva</div></div><figcaption>Esquema de estudo. A prioridade final também depende da criticidade e do impacto.</figcaption></figure><h3 id="c9-5">9.5. Como medir a redução da superfície</h3>
+<p>Não existe uma única métrica universal. Indicadores possíveis:</p>
+<ul>
+<li>quantidade de serviços expostos à Internet;</li>
+<li>número de portas e protocolos desnecessários identificados;</li>
+<li>percentual de ativos inventariados e gerenciados;</li>
+<li>número de contas privilegiadas e contas inativas;</li>
+<li>percentual de APIs inventariadas e protegidas;</li>
+<li>quantidade de recursos em nuvem com exposição pública indevida;</li>
+<li>número de integrações de terceiros com acesso permanente;</li>
+<li>percentual de endpoints cobertos por controles de proteção;</li>
+<li>quantidade de sistemas obsoletos ou sem suporte.</li>
+</ul>
+<p class="att"><strong class="lab">Cuidado</strong> reduzir a contagem de portas abertas <mark>não prova, isoladamente, que o risco caiu</mark>. Uma única API exposta e crítica pode representar risco maior que dezenas de portas de baixo impacto. Métricas de superfície devem ser interpretadas junto com criticidade, exposição e cenários de risco.</p>
+</div><label class="donel"><input type="checkbox" class="done" id="done9" data-c="9"> Marcar capítulo 9 como estudado</label></section><section class="ch" id="c10"><header><span class="num">10</span><h2>Exemplo integrado: do risco ao monitoramento</h2></header><div class="bd"><figure class="dia"><p class="dia-t">O exemplo da API em uma imagem</p><div class="flow vert"><div class="node c-th"><b>Cenário</b><small>falha de autorização em nível de objeto</small></div><span aria-hidden="true" class="arr"></span><div class="node c-vu"><b>Avaliação</b><small>possibilidade elevada, nível alto</small></div><span aria-hidden="true" class="arr"></span><div class="node c-ex"><b>Tratamento</b><small>reduzir: regra temporária + correção no código</small></div><span aria-hidden="true" class="arr"></span><div class="node c-as"><b>Residual</b><small>verificar endpoints; aceite formal</small></div><span aria-hidden="true" class="arr"></span><div class="node"><b>Monitorar</b><small>indicadores e superfície</small></div></div></figure>
+<p>Considere uma instituição que mantém um portal público integrado a um sistema interno de cadastro.</p>
+<h3 id="c10-1">10.1. Identificação do cenário</h3>
+<p>Uma API do portal permite acesso a registros e apresenta falha de autorização em nível de objeto. Um usuário autenticado pode tentar consultar dados de outros usuários.</p>
+<h3 id="c10-2">10.2. Avaliação</h3>
+<ul>
+<li><strong>Ameaça:</strong> agente externo ou usuário malicioso.</li>
+<li><strong>Vulnerabilidade:</strong> autorização inadequada na API.</li>
+<li><strong>Ativo:</strong> base cadastral e serviço público.</li>
+<li><strong>Possibilidade:</strong> elevada, se a falha puder ser explorada com conta comum e sem controles adicionais.</li>
+<li><strong>Impacto:</strong> exposição de dados pessoais, consequências legais, custos de resposta e dano reputacional.</li>
+<li><strong>Nível:</strong> alto, conforme critérios institucionais.</li>
+</ul>
+<h3 id="c10-3">10.3. Tratamento</h3>
+<p>A organização escolhe reduzir o risco:</p>
+<ol type="1">
+<li>corrigir a autorização no código;</li>
+<li>aplicar regra temporária para limitar o acesso;</li>
+<li>reforçar logs e alertas;</li>
+<li>executar testes de segurança;</li>
+<li>revisar APIs semelhantes.</li>
+</ol>
+<p>A regra temporária é uma mitigação; a correção da lógica de autorização é o tratamento definitivo da vulnerabilidade.</p>
+<h3 id="c10-4">10.4. Plano de tratamento</h3>
+<ul>
+<li>risco: acesso indevido a registros;</li>
+<li>responsável pelo risco: gestor do serviço;</li>
+<li>responsáveis pelas ações: equipe de desenvolvimento e segurança;</li>
+<li>prazo: mitigação imediata e correção definitiva em prazo aprovado;</li>
+<li>evidências: teste automatizado, revisão de código e relatório de validação;</li>
+<li>indicador: percentual de APIs críticas com testes de autorização;</li>
+<li>contingência: restringir temporariamente a funcionalidade se a falha não puder ser corrigida no prazo.</li>
+</ul>
+<h3 id="c10-5">10.5. Impacto e risco residual</h3>
+<p>Após a correção, a organização verifica se a falha foi eliminada e se não há endpoints equivalentes. O risco residual pode continuar existindo por erros futuros, falhas desconhecidas ou credenciais comprometidas. A aceitação do risco residual deve ser formal e compatível com os critérios institucionais.</p>
+<h3 id="c10-6">10.6. Indicadores</h3>
+<ul>
+<li>percentual de APIs críticas inventariadas;</li>
+<li>percentual de APIs com testes de autorização;</li>
+<li>número de falhas de autorização críticas abertas;</li>
+<li>tempo entre identificação e mitigação;</li>
+<li>número de incidentes de acesso indevido.</li>
+</ul>
+<p>Os indicadores devem ser acompanhados e relacionados ao risco, não tratados como metas isoladas.</p>
+<h3 id="c10-7">10.7. Redução da superfície</h3>
+<p>A instituição também:</p><ul><li>remove endpoints obsoletos;</li><li>restringe APIs administrativas;</li><li>reduz permissões de contas de serviço;</li><li>limita integrações externas;</li><li>mantém inventário de APIs.</li></ul>
+<p>Assim, combina correção de vulnerabilidade com redução estrutural da superfície de ataque.</p>
+</div><label class="donel"><input type="checkbox" class="done" id="done10" data-c="10"> Marcar capítulo 10 como estudado</label></section><section class="ch" id="c11"><header><span class="num">11</span><h2>Pegadinhas e distinções que merecem atenção</h2></header><div class="bd"><figure class="dia cards"><p class="dia-t">Flashcards das pegadinhas</p>
+<button aria-live="polite" class="fc" id="fc" type="button"></button>
+<div class="fc-nav"><button id="fcP" type="button">Anterior</button><span id="fcN"></span><button id="fcS" type="button">Embaralhar</button><button id="fcX" type="button">Próximo</button></div></figure>
+<div class="tw"><table>
+
+<thead>
+<tr>
+<th>Conceitos confundidos</th>
+<th>Distinção correta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Conceitos confundidos">Ameaça × vulnerabilidade</td>
+<td data-l="Distinção correta">A ameaça tem potencial de causar dano; a vulnerabilidade é uma fraqueza que pode ser explorada.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Vulnerabilidade × risco</td>
+<td data-l="Distinção correta">Vulnerabilidade é uma condição; risco depende de cenário, possibilidade, impacto e contexto.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Severidade técnica × risco institucional</td>
+<td data-l="Distinção correta">Severidade caracteriza a falha; risco institucional considera ativos, exposição, controles e consequências para objetivos.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Identificação × análise × avaliação de riscos</td>
+<td data-l="Distinção correta">Identificar descreve cenários; analisar estima possibilidade e consequências; avaliar compara com critérios e decide.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Análise × tratamento</td>
+<td data-l="Distinção correta">Análise compreende o risco; tratamento modifica o risco.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Evitar × reduzir</td>
+<td data-l="Distinção correta">Evitar retira a atividade ou condição geradora; reduzir mantém a atividade, mas modifica possibilidade ou impacto.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Compartilhar/transferir × eliminar</td>
+<td data-l="Distinção correta">Compartilhar distribui parte das consequências; o risco e a responsabilidade institucional podem permanecer.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Aceitar × ignorar</td>
+<td data-l="Distinção correta">Aceitar é uma decisão informada, documentada e autorizada; ignorar é deixar de gerir.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Risco inerente × residual</td>
+<td data-l="Distinção correta">Inerente é avaliado sem considerar controles, conforme convenção adotada; residual permanece após controles/tratamento.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Plano aprovado × controle eficaz</td>
+<td data-l="Distinção correta">Aprovação não comprova implantação; implantação não comprova eficácia.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Impacto × probabilidade</td>
+<td data-l="Distinção correta">Impacto é consequência; probabilidade é possibilidade de ocorrência.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">BIA × avaliação de riscos</td>
+<td data-l="Distinção correta">BIA analisa efeitos da interrupção de atividades; avaliação de riscos analisa cenários incertos e suas consequências.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">RTO × RPO</td>
+<td data-l="Distinção correta">RTO é tempo-alvo de recuperação; RPO é perda de dados tolerável expressa em tempo.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">KRI × KPI</td>
+<td data-l="Distinção correta">KRI sinaliza exposição ao risco; KPI mede desempenho em relação a objetivo.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">KCI × KRI</td>
+<td data-l="Distinção correta">KCI acompanha implementação/eficácia de controle; KRI acompanha exposição, embora um dado possa alimentar ambos.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Indicador antecedente × consequente</td>
+<td data-l="Distinção correta">Antecedente sinaliza condição anterior ao evento; consequente mede evento ou efeito ocorrido.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">CVSS × EPSS</td>
+<td data-l="Distinção correta">CVSS estima severidade técnica; EPSS estima probabilidade de exploração em horizonte definido.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Superfície de ataque × perímetro de rede</td>
+<td data-l="Distinção correta">Superfície inclui identidades, APIs, nuvem, pessoas, fornecedores e processos, além da rede.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Redução da superfície × correção de vulnerabilidade</td>
+<td data-l="Distinção correta">A primeira restringe pontos e caminhos de ataque; a segunda elimina ou reduz uma fraqueza específica.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Hardening × patching</td>
+<td data-l="Distinção correta">Hardening fortalece configurações; patching aplica atualizações/correções.</td>
+</tr>
+<tr>
+<td data-l="Conceitos confundidos">Risk owner × action owner</td>
+<td data-l="Distinção correta">O primeiro responde pelo risco; o segundo executa uma ação de tratamento.</td>
+</tr>
+</tbody>
+</table></div>
+</div><label class="donel"><input type="checkbox" class="done" id="done11" data-c="11"> Marcar capítulo 11 como estudado</label></section><section class="ch" id="c12"><header><span class="num">12</span><h2>Referências teóricas e normativas</h2></header><div class="bd">
+<p>As referências abaixo fundamentam conceitos e práticas discutidos. A aplicabilidade de cada documento depende do contexto, da versão adotada pela organização e das normas internas.</p>
+<h3 id="c12-1">12.1. Gestão de riscos</h3>
+<ol type="1">
+<li><strong>ISO 31000:2018 — Risk management — Guidelines.</strong> Referência geral para princípios, estrutura e processo de gestão de riscos. Fundamenta identificação, análise, avaliação, tratamento, monitoramento e comunicação.</li>
+<li><strong>ISO/IEC 27005:2022 — Information security, cybersecurity and privacy protection — Guidance on managing information security risks.</strong> Orientação específica para gestão de riscos de segurança da informação. É uma das referências centrais para avaliação e tratamento de riscos cibernéticos.</li>
+<li><strong>NIST SP 800-30 Rev. 1 — Guide for Conducting Risk Assessments (2012).</strong> Referência para preparação, condução e manutenção de avaliações de risco, incluindo ameaças, vulnerabilidades, possibilidade e impacto.</li>
+<li><strong>NIST SP 800-39 — Managing Information Security Risk: Organization, Mission, and Information System View (2011).</strong> Aborda gestão de risco em níveis organizacional, de missão/processo de negócio e de sistemas de informação.</li>
+<li><strong>NIST SP 800-37 Rev. 2 — Risk Management Framework for Information Systems and Organizations (2018).</strong> Estrutura o ciclo de gestão de risco de sistemas e organizações, incluindo categorização, seleção, implementação, avaliação, autorização e monitoramento de controles.</li>
+</ol>
+<h3 id="c12-2">12.2. Controles e segurança cibernética</h3>
+<ol start="6" type="1">
+<li><strong>ISO/IEC 27001:2022 — Information security management systems — Requirements.</strong> Estabelece requisitos para o sistema de gestão de segurança da informação, incluindo avaliação e tratamento de riscos.</li>
+<li><strong>ISO/IEC 27002:2022 — Information security controls.</strong> Apresenta orientações para controles de segurança da informação.</li>
+<li><strong>NIST Cybersecurity Framework (CSF) 2.0 (2024).</strong> Organiza resultados de segurança cibernética nas funções Govern, Identify, Protect, Detect, Respond e Recover. É útil para relacionar governança, riscos, controles e resultados.</li>
+<li><strong>CIS Critical Security Controls v8.1.</strong> Conjunto priorizado de salvaguardas práticas. É útil para transformar riscos em medidas concretas de proteção e redução da superfície de ataque.</li>
+</ol>
+<h3 id="c12-3">12.3. Continuidade e impacto</h3>
+<ol start="10" type="1">
+<li><strong>ISO 22301:2019 — Security and resilience — Business continuity management systems — Requirements.</strong> Referência para sistemas de gestão de continuidade de negócios.</li>
+<li><strong>ISO/TS 22317:2021 — Security and resilience — Business continuity management systems — Guidelines for business impact analysis.</strong> Orienta a realização de BIA.</li>
+</ol>
+<h3 id="c12-4">12.4. Severidade e exploração de vulnerabilidades</h3>
+<ol start="12" type="1">
+<li><strong>FIRST — Common Vulnerability Scoring System (CVSS), versão 4.0.</strong> Modelo para caracterizar a severidade técnica de vulnerabilidades.</li>
+<li><strong>FIRST — Exploit Prediction Scoring System (EPSS).</strong> Modelo que estima a probabilidade de exploração de vulnerabilidades em um horizonte temporal.</li>
+<li><strong>CISA — Known Exploited Vulnerabilities (KEV) Catalog.</strong> Catálogo de vulnerabilidades para as quais há evidência de exploração conhecida. É um insumo importante para priorização, mas não substitui a análise contextual.</li>
+</ol>
+<h3 id="c12-5">12.5. Análise quantitativa</h3>
+<ol start="15" type="1">
+<li><strong>FAIR Institute — Factor Analysis of Information Risk.</strong> Modelo de análise quantitativa de risco de informação, útil para estruturar frequência de eventos e magnitude de perdas.</li>
+</ol>
+<h4 id="como-usar-as-referências-em-conjunto">Como usar as referências em conjunto</h4>
+<ul>
+<li><strong>ISO 31000 e ISO/IEC 27005:</strong> processo e linguagem de gestão de riscos.</li>
+<li><strong>NIST SP 800-30:</strong> método e elementos para avaliação.</li>
+<li><strong>NIST SP 800-37 e ISO/IEC 27001:</strong> integração da gestão de riscos à governança e ao ciclo de controles.</li>
+<li><strong>NIST CSF e CIS Controls:</strong> organização de resultados e medidas de segurança.</li>
+<li><strong>ISO 22301 e ISO/TS 22317:</strong> impacto da interrupção e continuidade.</li>
+<li><strong>CVSS, EPSS e CISA KEV:</strong> informações para priorização de vulnerabilidades.</li>
+<li><strong>FAIR:</strong> quantificação econômica e análise de incerteza.</li>
+</ul>
+</div><label class="donel"><input type="checkbox" class="done" id="done12" data-c="12"> Marcar capítulo 12 como estudado</label></section><section class="ch" id="c13"><header><span class="num">13</span><h2>Síntese para revisão</h2></header><div class="bd">
+<ul>
+<li><strong>Avaliação de riscos:</strong> identifica cenários, analisa possibilidade e impacto e compara o resultado com critérios institucionais.</li>
+<li><strong>Tratamento:</strong> seleciona e implementa medidas para evitar, reduzir, compartilhar/transferir ou aceitar o risco.</li>
+<li><strong>Análise de impactos:</strong> examina consequências sobre objetivos, serviços, pessoas, dados e obrigações; não se limita a perdas financeiras.</li>
+<li><strong>Risco residual:</strong> risco que permanece após os controles; deve ser reavaliado com base na eficácia real das medidas.</li>
+<li><strong>Plano de tratamento:</strong> converte a decisão em ações, responsáveis, prazos, recursos, evidências e critérios de validação.</li>
+<li><strong>Indicadores de risco:</strong> sinalizam exposição e tendências; precisam de fórmula, fonte, periodicidade, limites e resposta definida.</li>
+<li><strong>Priorização:</strong> deve refletir risco institucional, e não apenas CVSS, volume de alertas ou facilidade de correção.</li>
+<li><strong>Superfície de ataque:</strong> abrange todos os pontos e caminhos de interação exploráveis; sua redução envolve inventário, desativação, restrição, hardening, identidade e controle de terceiros.</li>
+</ul>
+<blockquote>
+<p><strong>Regra prática:</strong> primeiro compreenda o cenário e o impacto institucional; depois escolha o tratamento; em seguida planeje, implemente, valide e monitore. <mark>Não confunda a existência de um controle com a redução comprovada do risco</mark>.</p>
+</blockquote>
+</div><label class="donel"><input type="checkbox" class="done" id="done13" data-c="13"> Marcar capítulo 13 como estudado</label></section>
+</main></div>
+<script>
+const $=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+all('mark').forEach(m=>{const b=m.closest('.case>*,.bd>*');if(b)b.classList.add('has-mark')});
+$('menu').onclick=()=>{const o=$('nav').classList.toggle('open');$('menu').setAttribute('aria-expanded',o)};
+$('nav').addEventListener('click',e=>{if(e.target.closest('a')){$('nav').classList.remove('open');clearSearch()}});
+$('th').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark';store.set('tema',r.dataset.theme)};
+if(store.get('tema'))document.documentElement.dataset.theme=store.get('tema');
+$('rev').onclick=()=>{const o=document.body.classList.toggle('review');$('rev').setAttribute('aria-pressed',o)};
+const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+function search(){const t=norm($('q').value.trim());let n=0;all('.ch').forEach(c=>{const ok=!t||norm(c.textContent).includes(t);c.classList.toggle('hide',!ok);n+=ok;document.querySelector(`nav li[data-c="${c.id.slice(1)}"]`).classList.toggle('hide',!ok)});$('none').classList.toggle('hide',n>0)}
+function clearSearch(){if($('q').value){$('q').value='';search()}}
+$('q').addEventListener('input',search);
+function count(){const d=all('.done');d.forEach(x=>document.querySelector(`nav li[data-c="${x.dataset.c}"]`).classList.toggle('ok',x.checked));$('count').textContent=d.filter(x=>x.checked).length+' de '+d.length}
+all('.done').forEach(x=>{x.checked=store.get(x.id)==='1';x.onchange=()=>{store.set(x.id,x.checked?'1':'0');count()}});count();
+function onScroll(){const h=document.documentElement;$('prog').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+let cur='1';all('.ch:not(.hide)').forEach(c=>{if(c.getBoundingClientRect().top<160)cur=c.id.slice(1)});all('nav li[data-c]').forEach(l=>l.classList.toggle('on',l.dataset.c===cur))}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+/* matriz */
+const level=v=>v>=16?['Crítico','--coral']:v>=10?['Alto','--yel']:v>=5?['Médio','--violet']:['Baixo','--green'];
+function mx(){const p=+$('mxP').value,i=+$('mxI').value;$('mxPo').textContent=p;$('mxIo').textContent=i;let h='';for(let a=5;a>0;a--)for(let b=1;b<=5;b++)h+=`<span class="${a===p&&b===i?'sel':''}" style="background:var(${level(a*b)[1]})">${a*b}</span>`;$('mx').innerHTML=h;const l=level(p*i);$('mxV').textContent=`${p} × ${i} = ${p*i}: risco ${l[0].toLowerCase()} (faixa ilustrativa)`;$('mxV').style.background=`var(${l[1]})`}
+['mxP','mxI'].forEach(i=>$(i).addEventListener('input',mx));mx();
+function loss(){const v=(+$('lf').value)*(+$('lm').value);$('lr').textContent=v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})+' por ano'}
+['lf','lm'].forEach(i=>$(i).addEventListener('input',loss));loss();
+function kri(){const v=+$('kr').value;$('kro').textContent=v.toFixed(1).replace('.',',')+'%';const r=v===0?['Normal: dentro do esperado','--green']:v<=2?['Atenção: aproximação do limite','--yel']:['Crítico: agir e escalonar','--coral'];$('krv').textContent=r[0];$('krv').style.background=`var(${r[1]})`}
+$('kr').addEventListener('input',kri);kri();
+function prio(){const s=+$('sv').value,e=$('pe').checked,d=$('pd').checked,es=$('ps').checked,a=$('pa').checked;let r;
+if(es&&(a||s===3||(e&&s>=2)))r=['Crítica','--coral','Regra 1: serviço essencial somado a um agravante.'];else if(es)r=['Alta','--yel','Regra 2: o alcance transversal já eleva a prioridade.'];else if(e&&(d||a))r=['Alta','--yel','Regra 3: exposição combinada com dados ou exploração.'];else if(d&&a&&s>=2)r=['Alta','--yel','Regra 4: dados, exploração e severidade alta.'];else if(s===3||e||d||a)r=['Média','--violet','Regra 5: há um fator isolado; validar o contexto.'];else r=['Baixa','--green','Regra 6: nenhum agravante marcado.'];
+$('prl').textContent='Prioridade '+r[0].toLowerCase();$('prw').textContent=r[2]+($('pc').checked?' Os controles compensatórios podem reduzir o risco atual, mas só contam se a eficácia for verificada.':'');document.querySelector('.pres').style.background=`var(${r[1]})`}
+['sv','pe','pd','ps','pa','pc'].forEach(i=>$(i).addEventListener('change',prio));prio();
+/* flashcards a partir da tabela do capítulo 11 */
+const deck=all('#c11 tbody tr').map(r=>[...r.cells].map(c=>c.textContent));let k=0,back=false;
+function card(){const c=$('fc');c.textContent='';const t=document.createElement(back?'span':'b');t.textContent=deck[k][back?1:0];const s=document.createElement('small');s.textContent=back?'Toque para ver a pergunta':'Explique a diferença e toque para conferir';c.append(t,s);$('fcN').textContent=(k+1)+' / '+deck.length}
+const go=d=>{k=(k+d+deck.length)%deck.length;back=false;card()};
+$('fc').onclick=()=>{back=!back;card()};$('fcP').onclick=()=>go(-1);$('fcX').onclick=()=>go(1);
+$('fcS').onclick=()=>{for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}k=0;back=false;card()};card();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not(.done),textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

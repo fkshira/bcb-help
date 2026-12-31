@@ -1,0 +1,980 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Continuidade, resiliência e backup (7.9 a 7.12)</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&family=Source+Sans+3:wght@400;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#17262e;--mut:#566a73;--line:#cfdbe0;--ac:#0b6775;--red:#b3362c;--amb:#94650a;--ok:#22744a;--mk:#ffe58a;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#101a1f;--card:#18262d;--ink:#e3edf0;--mut:#9db2bb;--line:#2e444e;--ac:#5cc5d3;--red:#ff8b80;--amb:#e8b650;--ok:#6fd39c;--mk:#665310}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Source Sans 3",system-ui,sans-serif}
+nav{position:fixed;top:0;bottom:0;left:0;width:280px;overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--card)}
+nav a{display:block;color:var(--mut);text-decoration:none;font-size:14px;padding:4px 8px;line-height:1.35}nav .l1{font-weight:700;color:var(--ink);margin-top:10px}nav a.on{color:var(--ac);border-left:3px solid var(--ac)}
+#menu{display:none}main{margin-left:280px;padding:32px 24px 80px}article{max-width:820px;margin:auto}
+h1,h2,h3{font-family:"Archivo",system-ui,sans-serif;line-height:1.2}h1{font-size:30px;border-top:5px solid var(--ac);padding-top:16px;margin-top:56px}h2{color:var(--ac);margin-top:40px}hr{border:0}
+a{color:var(--ac);overflow-wrap:anywhere}mark{background:var(--mk);color:inherit}
+blockquote,.peg,.att,.ex,figure{margin:16px 0;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.peg{border-left:6px solid var(--red)}.att{border-left:6px solid var(--amb)}.ex{border-left:6px solid var(--ac)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card);font-size:15px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;min-width:120px}th{border-bottom:3px solid var(--ac)}
+figure{border:2px solid var(--ac)}figcaption{font-weight:700;font-size:19px}label{display:block}input[type=range]{width:100%}
+.flow{display:flex;flex-wrap:wrap;gap:8px 26px}.flow div{position:relative;flex:1 1 140px;padding:10px;border:2px solid var(--ac);border-radius:8px;background:var(--card)}.flow span{display:block;font-size:14px;color:var(--mut)}.flow div:not(:last-child)::after{content:"→";position:absolute;right:-20px;top:20px}
+.lanes{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px}.lanes>*{padding:8px;border:1px solid var(--line)}
+.bar{position:relative;height:56px;margin:28px 0 8px;background:var(--line)}.bar i,.bar u{position:absolute;top:0;height:100%}#br{background:var(--red)}#bt{background:var(--ac);opacity:.55}.bar u{width:4px;background:var(--red)}.bar u.r{background:var(--ok)}.bar em{position:absolute;left:20%;top:-24px}
+.ok{color:var(--ok)}.no{color:var(--red)}.dp{color:var(--amb)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;padding:6px 12px;border:1px solid var(--ac);background:none;color:var(--ink);border-radius:6px;cursor:pointer}button[aria-pressed=true]{background:var(--ac);color:var(--card)}
+.chain{display:flex;flex-wrap:wrap;gap:6px}.chain span{padding:6px 10px;border:2px solid var(--ok);border-radius:6px}.chain .x{border-color:var(--red);text-decoration:line-through}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:10px 14px}summary{cursor:pointer;font-weight:700}
+@media(max-width:900px){nav{display:none;width:100%;top:48px;z-index:2}nav.open{display:block}main{margin:0;padding:56px 16px 60px}#menu{display:block;position:fixed;top:8px;left:8px;z-index:3;background:var(--card)}}
+@media print{nav,#menu{display:none}main{margin:0}}
+</style></head><body><button id="menu">☰ Sumário</button><nav><a class="l1" href="#s3">7.9. Continuidade de negócios e resiliência</a><a class="l2" href="#s4">7.9.1. Gestão da Continuidade de Negócios (GCN)</a><a class="l2" href="#s9">7.9.2. Gestão da resiliência cibernética</a><a class="l1" href="#s14">7.10. Análise de impacto e objetivos de recuperação</a><a class="l2" href="#s15">7.10.1. Análise de Impacto nos Negócios (BIA)</a><a class="l2" href="#s20">7.10.2. Objetivo de Tempo de Recuperação (RTO)</a><a class="l2" href="#s24">7.10.3. Objetivo de Ponto de Recuperação (RPO)</a><a class="l2" href="#s28">7.10.4. Quadro comparativo dos principais objetivos</a><a class="l1" href="#s31">7.11. Planos de continuidade e recuperação</a><a class="l2" href="#s32">7.11.1. Planos de Continuidade de Negócios (PCN)</a><a class="l2" href="#s36">7.11.2. Planos de Recuperação de Desastres (PRD)</a><a class="l2" href="#s40">7.11.3. Estratégias de continuidade e recuperação</a><a class="l2" href="#s43">7.11.4. Testes, exercícios e manutenção dos planos</a><a class="l1" href="#s44">7.12. Backup e restauração</a><a class="l2" href="#s45">7.12.1. Backup: conceito e finalidade</a><a class="l2" href="#s47">7.12.2. Tipos de backup</a><a class="l2" href="#s53">7.12.3. Estratégias de armazenamento e proteção</a><a class="l2" href="#s57">7.12.4. Backup × snapshot × replicação × alta disponibilidade</a><a class="l2" href="#s59">7.12.5. Restauração de dados</a><a class="l2" href="#s64">7.12.6. Testes de recuperação de ambientes computacionais</a><a class="l1" href="#s70">Síntese integradora: como os conceitos se conectam</a><a class="l2" href="#s71">Exemplo integrado</a><a class="l1" href="#s72">Quadro de revisão: distinções que podem ser cobradas em prova</a><a class="l1" href="#s73">Referências teóricas e técnicas</a><a class="l2" href="#s74">Normas ISO</a><a class="l2" href="#s75">NIST</a><a class="l2" href="#s76">CISA</a><a class="l2" href="#s77">Como usar as referências</a><a class="l2" href="#quiz">Pegadinhas</a></nav><main><article><h1 id="s1">7. Arquitetura, planejamento e avaliação de controles de segurança</h1>
+<h2 id="s2">Itens 7.9 a 7.12 — Continuidade, resiliência, recuperação e backup</h2>
+<blockquote>
+<p><strong>Finalidade:</strong> material de estudo e consulta sobre continuidade de negócios e recuperação de ambientes computacionais. O texto combina conceitos de gestão, segurança da informação e planejamento de contingência. As referências indicadas são bases técnicas para aprofundamento; não substituem normas, políticas internas, contratos ou requisitos regulatórios aplicáveis à organização.</p>
+</blockquote>
+<hr />
+<h1 id="s3">7.9. Continuidade de negócios e resiliência</h1>
+<h2 id="s4">7.9.1. Gestão da Continuidade de Negócios (GCN)</h2>
+<h3 id="s5">Conceito</h3>
+<p>A <strong>Gestão da Continuidade de Negócios (GCN)</strong> — <em>Business Continuity Management (BCM)</em> — é o processo de gestão que permite à organização identificar ameaças e impactos potenciais, preparar-se para interrupções e <mark>manter ou retomar a entrega de produtos e serviços</mark> em níveis previamente definidos e aceitáveis.</p>
+<p>Não se limita à área de tecnologia. Abrange pessoas, instalações, processos, fornecedores, comunicações, dados, sistemas, equipamentos, logística, obrigações legais e relações com usuários e outras partes interessadas.</p>
+<p>A GCN é uma capacidade organizacional contínua, e não apenas um documento elaborado para ser consultado durante uma crise. Envolve, em linhas gerais:</p>
+<ol>
+<li>compreender a organização, seus serviços e suas dependências;</li>
+<li>identificar atividades prioritárias e impactos de interrupções;</li>
+<li>definir estratégias e soluções de continuidade;</li>
+<li>elaborar planos, procedimentos e estruturas de resposta;</li>
+<li>capacitar as pessoas envolvidas;</li>
+<li>exercitar, testar, revisar e melhorar os arranjos.</li>
+</ol>
+<p class="ex"><strong>Exemplo concreto:</strong> um órgão público mantém um serviço digital de emissão de certidões. Se o prédio ficar inacessível, a GCN prevê trabalho remoto, acesso alternativo aos sistemas, comunicação aos cidadãos, priorização dos pedidos urgentes e procedimentos temporários para atendimento. A solução não depende exclusivamente de restaurar o servidor: é preciso manter o serviço público, ainda que temporariamente em capacidade reduzida.</p>
+<h3 id="s6">O que a GCN procura assegurar?</h3>
+<ul>
+<li><strong>Continuidade:</strong> manutenção de atividades prioritárias durante a interrupção, dentro de limites definidos.</li>
+<li><strong>Recuperação:</strong> retorno dos processos e recursos a condições operacionais adequadas.</li>
+<li><strong>Priorização:</strong> direcionamento dos recursos escassos para atividades de maior criticidade.</li>
+<li><strong>Coordenação:</strong> definição de responsabilidades, autoridade decisória e comunicação.</li>
+<li><strong>Melhoria contínua:</strong> aprendizado com testes, incidentes e mudanças no contexto organizacional.</li>
+</ul>
+<h3 id="s7">Distinções importantes</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Conceito</th>
+<th>Foco</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gestão da continuidade de negócios</td>
+<td>Capacidade organizacional de se preparar, responder e continuar entregando serviços</td>
+<td>Definir como o órgão mantém atendimento durante uma indisponibilidade prolongada</td>
+</tr>
+<tr>
+<td>Plano de continuidade de negócios (PCN)</td>
+<td>Documento ou conjunto de procedimentos que orienta a continuidade</td>
+<td>Instruções para transferir o atendimento a uma unidade alternativa</td>
+</tr>
+<tr>
+<td>Recuperação de desastres (DR)</td>
+<td>Recuperação de recursos e serviços de tecnologia após evento disruptivo</td>
+<td>Restaurar servidores e bancos de dados em ambiente alternativo</td>
+</tr>
+<tr>
+<td>Gestão de incidentes</td>
+<td>Tratar eventos que afetam ou podem afetar a segurança ou a operação</td>
+<td>Conter um malware e investigar sua origem</td>
+</tr>
+<tr>
+<td>Gestão de crises</td>
+<td>Coordenar decisões estratégicas diante de situação grave e incerta</td>
+<td>Comitê executivo decidir prioridades, comunicação pública e alocação de recursos</td>
+</tr>
+</tbody>
+</table></div>
+<p class="peg"><strong>Pegadinha:</strong> GCN <mark>não é sinônimo de recuperação de desastres</mark>. A recuperação tecnológica é normalmente uma parte da continuidade, mas a continuidade pode exigir soluções não tecnológicas — por exemplo, atendimento presencial alternativo, procedimentos manuais ou redistribuição de equipes.</p>
+<h3 id="s8">Sistema de Gestão da Continuidade de Negócios (SGCN)</h3>
+<p>Um <strong>Sistema de Gestão da Continuidade de Negócios</strong> — <em>Business Continuity Management System (BCMS)</em> — é a estrutura de políticas, objetivos, processos, responsabilidades, recursos e mecanismos de avaliação usada para estabelecer, operar, manter e melhorar a continuidade.</p>
+<p>A ISO 22301 trata dos requisitos para um SGCN. Portanto, a norma não deve ser confundida com um plano isolado: o plano é um dos produtos de um sistema de gestão mais amplo.</p>
+<p class="ex"><strong>Exemplo:</strong> uma instituição estabelece política de continuidade, atribui responsabilidades, realiza BIA, aprova estratégias, mantém planos, executa exercícios anuais, registra falhas e acompanha ações corretivas. Esse conjunto constitui o SGCN.</p>
+<p><strong>Referência:</strong> ISO 22301:2019, <em>Security and resilience — Business continuity management systems — Requirements</em>; ISO 22313:2020, orientação para aplicação da ISO 22301.</p>
+<h2 id="s9">7.9.2. Gestão da resiliência cibernética</h2>
+<h3 id="s10">Conceito</h3>
+<p><strong>Resiliência cibernética</strong> é a capacidade de uma organização de antecipar, resistir, absorver, adaptar-se, responder e recuperar-se de condições adversas, ataques ou comprometimentos que afetem o uso de recursos digitais.</p>
+<p>A ideia central não é prometer que ataques ou falhas nunca ocorrerão. É reconhecer que incidentes podem acontecer e projetar pessoas, processos, tecnologias e estruturas de governança para limitar seus efeitos e preservar ou restabelecer funções essenciais.</p>
+<p>Uma organização ciberneticamente resiliente procura:</p>
+<ul>
+<li>reduzir a probabilidade de comprometimento;</li>
+<li>detectar atividades anormais com rapidez;</li>
+<li>conter incidentes e impedir sua propagação;</li>
+<li>manter funções críticas, quando possível;</li>
+<li>recuperar sistemas e dados de forma confiável;</li>
+<li>aprender com o incidente e adaptar suas defesas.</li>
+</ul>
+<p class="ex"><strong>Exemplo concreto:</strong> um ransomware compromete parte da rede de uma autarquia. A instituição isola os segmentos afetados, ativa o processo de resposta a incidentes, mantém um serviço prioritário em ambiente segregado, verifica a integridade dos backups, reconstrói os servidores a partir de imagens confiáveis e monitora o ambiente após a restauração.</p>
+<h3 id="s11">Resiliência não é apenas prevenção</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Abordagem</th>
+<th>Pergunta principal</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prevenção</td>
+<td>Como evitar que o evento ocorra?</td>
+<td>Corrigir vulnerabilidades e aplicar autenticação multifator</td>
+</tr>
+<tr>
+<td>Detecção</td>
+<td>Como perceber o evento?</td>
+<td>Monitorar comportamentos anômalos no EDR/SIEM</td>
+</tr>
+<tr>
+<td>Resistência/absorção</td>
+<td>Como limitar o efeito enquanto o evento ocorre?</td>
+<td>Segmentar a rede para conter a propagação</td>
+</tr>
+<tr>
+<td>Resposta</td>
+<td>Como controlar e coordenar o incidente?</td>
+<td>Isolar ativos, preservar evidências e acionar equipes</td>
+</tr>
+<tr>
+<td>Recuperação</td>
+<td>Como retomar serviços confiáveis?</td>
+<td>Restaurar dados e sistemas a partir de cópias verificadas</td>
+</tr>
+<tr>
+<td>Adaptação/aprendizado</td>
+<td>Como reduzir a chance ou o impacto de recorrência?</td>
+<td>Corrigir a causa-raiz e revisar arquitetura e procedimentos</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s12">Resiliência cibernética × segurança da informação</h3>
+<p>A <strong>segurança da informação</strong> busca proteger informações e sistemas — tradicionalmente por meio dos atributos de confidencialidade, integridade e disponibilidade, além de autenticidade, rastreabilidade e outros requisitos.</p>
+<p>A <strong>resiliência cibernética</strong> enfatiza a capacidade de continuar funcionando e se recuperar diante de adversidades. Ela depende de controles de segurança, mas também de redundância, continuidade, resposta, recuperação, governança e aprendizado.</p>
+<p class="ex"><strong>Exemplo:</strong> criptografar um banco de dados é um controle de segurança. Manter uma cópia de backup isolada, testar sua restauração e ter um procedimento para operar enquanto o banco é reconstruído são medidas que contribuem diretamente para a resiliência.</p>
+<p class="peg"><strong>Pegadinha:</strong> disponibilidade e resiliência se relacionam, mas não são sinônimos. Disponibilidade é um atributo/resultado esperado de um serviço; resiliência é a capacidade mais ampla de suportar perturbações, adaptar-se e recuperar-se.</p>
+<h3 id="s13">Resiliência × redundância</h3>
+<p><strong>Redundância</strong> é a duplicação ou disponibilização de componentes ou recursos alternativos. Pode contribuir para a resiliência, mas não a garante.</p>
+<p class="ex"><strong>Exemplo:</strong> dois servidores idênticos no mesmo datacenter oferecem redundância contra falha de um servidor, mas podem ser atingidos simultaneamente por incêndio, inundação, erro administrativo ou ransomware com alcance sobre ambos.</p>
+<p class="peg"><strong>Pegadinha:</strong> redundância sem independência de falhas pode criar uma falsa sensação de segurança. É necessário avaliar domínios de falha comuns, dependências, credenciais compartilhadas, conectividade e localização física.</p>
+<hr />
+<h1 id="s14">7.10. Análise de impacto e objetivos de recuperação</h1>
+<h2 id="s15">7.10.1. Análise de Impacto nos Negócios (BIA)</h2>
+<h3 id="s16">Conceito</h3>
+<p>A <strong>Análise de Impacto nos Negócios (Business Impact Analysis — BIA)</strong> é um processo estruturado para identificar atividades, produtos e serviços organizacionais prioritários e analisar as consequências de sua interrupção ao longo do tempo.</p>
+<p>A BIA busca responder, entre outras, às seguintes perguntas:</p>
+<ul>
+<li>Quais atividades e serviços são essenciais?</li>
+<li>Quem depende deles — cidadãos, clientes, outras unidades, fornecedores ou órgãos?</li>
+<li>Quais consequências surgem se forem interrompidos?</li>
+<li>Como os impactos aumentam conforme a interrupção se prolonga?</li>
+<li>Quais recursos e dependências são necessários para retomá-los?</li>
+<li>Em que prazo e com que capacidade mínima precisam ser retomados?</li>
+<li>Quanta perda de dados pode ser tolerada?</li>
+</ul>
+<p>Os impactos podem ser financeiros, operacionais, legais, regulatórios, contratuais, reputacionais, sociais ou relacionados à saúde e à segurança das pessoas. No setor público, a interrupção de um serviço pode afetar direitos, políticas públicas, arrecadação, fiscalização ou prestação de serviços essenciais.</p>
+<p class="ex"><strong>Exemplo concreto:</strong> uma BIA identifica que o sistema de protocolo eletrônico é essencial para receber petições dentro de prazos legais. Uma indisponibilidade curta pode ser contornada por procedimento excepcional; uma interrupção de vários dias pode gerar perda de prazos, prejuízo aos usuários, questionamentos jurídicos e acúmulo operacional. A análise registra esses impactos e fundamenta a prioridade de recuperação.</p>
+<h3 id="s17">O que a BIA normalmente identifica?</h3>
+<ol>
+<li><strong>Atividades e serviços:</strong> o que a organização precisa continuar entregando.</li>
+<li><strong>Prioridade e criticidade:</strong> quais atividades são mais relevantes para a missão.</li>
+<li><strong>Impactos no tempo:</strong> como a gravidade cresce conforme a interrupção se prolonga.</li>
+<li><strong>Dependências:</strong> pessoas, instalações, sistemas, dados, fornecedores, energia, telecomunicações e processos de terceiros.</li>
+<li><strong>Recursos mínimos:</strong> capacidade mínima necessária para operar.</li>
+<li><strong>Requisitos de recuperação:</strong> parâmetros como RTO e RPO, além de necessidades de capacidade e sequência de retomada.</li>
+</ol>
+<h3 id="s18">BIA não é análise de riscos</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>BIA</th>
+<th>Análise de riscos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Analisa consequências da interrupção de atividades e serviços</td>
+<td>Analisa riscos, considerando eventos, ameaças, vulnerabilidades, probabilidades e consequências</td>
+</tr>
+<tr>
+<td>Pergunta: “O que acontece se esta atividade parar, e por quanto tempo?”</td>
+<td>Pergunta: “O que pode acontecer, por que, com que probabilidade e com quais consequências?”</td>
+</tr>
+<tr>
+<td>Fundamenta prioridades e requisitos de continuidade</td>
+<td>Fundamenta tratamento de riscos e seleção de controles</td>
+</tr>
+<tr>
+<td>Pode identificar a criticidade mesmo sem definir a causa da interrupção</td>
+<td>Examina cenários e causas possíveis de eventos indesejados</td>
+</tr>
+</tbody>
+</table></div>
+<p class="ex"><strong>Exemplo comparativo:</strong> a BIA conclui que o sistema de pagamentos deve ser recuperado em até quatro horas. A análise de riscos identifica que ransomware, falha elétrica e erro de atualização são cenários capazes de interrompê-lo, estima suas consequências e orienta controles para reduzir esses riscos.</p>
+<p class="peg"><strong>Pegadinha:</strong> a BIA não é simplesmente uma lista de ameaças nem uma avaliação de vulnerabilidades. Seu foco característico é o impacto da interrupção sobre as atividades organizacionais.</p>
+<h3 id="s19">BIA e análise de dependências</h3>
+<p>Uma atividade pode depender de vários recursos simultaneamente. A BIA deve evitar olhar apenas para o sistema principal.</p>
+<p class="ex"><strong>Exemplo:</strong> para emitir uma autorização, uma unidade precisa de:</p>
+<ul>
+<li>sistema de processos;</li>
+<li>banco de dados;</li>
+<li>serviço de autenticação;</li>
+<li>conexão de rede;</li>
+<li>equipe habilitada;</li>
+<li>integração com uma base externa;</li>
+<li>fornecedor responsável por determinado componente.</li>
+</ul>
+<p>Restaurar o servidor principal não restabelece necessariamente o serviço se a autenticação ou a integração externa continuar indisponível.</p>
+<p class="att"><strong>Ponto de atenção:</strong> a recuperação de um serviço depende de sua cadeia de dependências, e não apenas de seu componente mais visível.</p>
+<h2 id="s20">7.10.2. Objetivo de Tempo de Recuperação (RTO)</h2>
+<h3 id="s21">Conceito</h3>
+<p>O <strong>Objetivo de Tempo de Recuperação (Recovery Time Objective — RTO)</strong> é o prazo-alvo definido para restabelecer um sistema, serviço, recurso ou atividade após uma interrupção.</p>
+<p>Em termos práticos, indica <strong><mark>quanto tempo de indisponibilidade pode ser tolerado</mark> até que o serviço precise ser recuperado</strong>.</p>
+<p class="ex"><strong>Exemplo concreto:</strong> o RTO de um sistema de autenticação é de duas horas. Após uma falha, a organização deve restabelecer o serviço dentro desse prazo, pois diversos sistemas dependem dele.</p>
+<p>O RTO influencia decisões de arquitetura e investimento. Um RTO muito curto pode exigir infraestrutura redundante, automação de failover, equipe de prontidão, ambiente alternativo e procedimentos previamente testados. Um RTO mais longo pode permitir reconstrução a partir de backups.</p>
+<h3 id="s22">RTO não é o tempo efetivamente gasto</h3>
+<ul>
+<li><strong>RTO:</strong> objetivo ou limite de planejamento.</li>
+<li><strong>Tempo real de recuperação:</strong> duração efetivamente observada em um incidente ou teste.</li>
+</ul>
+<p>Se o RTO é de duas horas e a recuperação demora três horas, houve descumprimento do objetivo. O RTO não muda automaticamente porque a equipe demorou mais.</p>
+<h3 id="s23">RTO × MTD/MTPD</h3>
+<p>O <strong>Maximum Tolerable Downtime (MTD)</strong>, também chamado em determinados referenciais de <strong>Maximum Tolerable Period of Disruption (MTPD)</strong>, representa o período máximo durante o qual a organização consegue tolerar a interrupção antes que os impactos se tornem inaceitáveis.</p>
+<p>O RTO deve ser estabelecido de modo a permitir a recuperação antes de ultrapassar esse limite, considerando também o tempo necessário para retomar a operação em nível suficiente.</p>
+<p class="ex"><strong>Exemplo:</strong> uma atividade pode tolerar no máximo 12 horas de interrupção (MTD/MTPD). A organização define RTO de 8 horas para deixar margem para validação, processamento acumulado e normalização.</p>
+<p class="peg"><strong>Pegadinha:</strong> RTO não é necessariamente igual ao MTD/MTPD. Em regra, <mark>o RTO deve ser menor</mark>, pois a recuperação precisa ocorrer antes de o limite máximo tolerável ser ultrapassado.</p>
+<h2 id="s24">7.10.3. Objetivo de Ponto de Recuperação (RPO)</h2>
+<h3 id="s25">Conceito</h3>
+<p>O <strong>Objetivo de Ponto de Recuperação (Recovery Point Objective — RPO)</strong> define o ponto no tempo ao qual os dados devem ser recuperados após uma interrupção. Na prática, expressa <mark>a perda de dados que a organização está disposta a tolerar</mark>, medida como intervalo de tempo anterior ao incidente.</p>
+<p class="ex"><strong>Exemplo concreto:</strong> um sistema tem RPO de 30 minutos. Se ocorrer uma falha às 14h, a organização pretende recuperar os dados até um ponto não anterior a aproximadamente 13h30. Assim, pode haver perda de até 30 minutos de transações, conforme a estratégia e o momento da última cópia consistente.</p>
+<h3 id="s26">RPO não é prazo de recuperação</h3>
+<ul>
+<li><strong>RTO:</strong> quanto tempo o serviço pode ficar indisponível.</li>
+<li><strong>RPO:</strong> quanto de atualização dos dados pode ser perdido, expresso em tempo.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> um sistema pode ter RTO de 4 horas e RPO de 15 minutos. A organização aceita levar até quatro horas para restabelecer o serviço, mas não aceita perder mais do que 15 minutos de dados.</p>
+<h3 id="s27">RPO e frequência de backup</h3>
+<p>A frequência de backup é uma decisão técnica que precisa ser compatível com o RPO, mas os conceitos não são idênticos.</p>
+<p>Se são feitas cópias completas apenas uma vez por dia, pode ser impossível cumprir RPO de 15 minutos sem outro mecanismo, como backups incrementais frequentes, captura de alterações, logs transacionais ou replicação adequada.</p>
+<p class="peg"><strong>Pegadinha:</strong> RPO de zero ou próximo de zero não significa necessariamente que há backup contínuo tradicional. Pode exigir replicação síncrona ou mecanismos específicos de captura e recuperação de dados. Replicação, por sua vez, pode copiar também exclusões, corrupção ou criptografia maliciosa.</p>
+<h2 id="s28">7.10.4. Quadro comparativo dos principais objetivos</h2><figure id="tl"><figcaption>Simulador: falha às 14h</figcaption>
+<label>RPO <output></output><input type="range" id="rpo" min="0" max="240" step="15" value="30"></label>
+<label>RTO <output></output><input type="range" id="rto" min="1" max="16" value="4"></label>
+<label>MTD/MTPD <output></output><input type="range" id="mtd" min="1" max="16" value="12"></label>
+<label>Recuperação real <output></output><input type="range" id="real" min="1" max="16" value="3"></label>
+<label>Idade da última cópia boa <output></output><input type="range" id="age" min="0" max="240" step="15" value="15"></label>
+<div class="bar"><i id="br"></i><i id="bt"></i><u id="um"></u><u id="ur" class="r"></u><em>14h</em></div>
+<small>Vermelho: dados perdidos. Azul: meta de retorno. Traço vermelho: MTD. Traço verde: retorno real.</small><div id="vd" aria-live="polite"></div></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Parâmetro</th>
+<th>O que representa?</th>
+<th>Pergunta que responde</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BIA</td>
+<td>Análise dos impactos da interrupção</td>
+<td>O que é crítico e quais são as consequências da parada?</td>
+<td>Identificar que o protocolo eletrônico é prioritário</td>
+</tr>
+<tr>
+<td>RTO</td>
+<td>Prazo-alvo para recuperar serviço/recurso</td>
+<td>Em quanto tempo deve voltar?</td>
+<td>Até 2 horas</td>
+</tr>
+<tr>
+<td>RPO</td>
+<td>Ponto temporal dos dados a recuperar</td>
+<td>Quanto de atualização dos dados pode ser perdido?</td>
+<td>No máximo 30 minutos</td>
+</tr>
+<tr>
+<td>MTD/MTPD</td>
+<td>Limite máximo tolerável de interrupção</td>
+<td>Por quanto tempo a interrupção pode ser suportada antes de impactos inaceitáveis?</td>
+<td>Até 12 horas</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s29">Linha do tempo ilustrativa</h3>
+<p>Considere uma falha às 14h, RPO de 30 minutos e RTO de 4 horas:</p>
+<ul>
+<li><strong>14h:</strong> ocorre a interrupção.</li>
+<li><strong>Até aproximadamente 13h30:</strong> ponto de recuperação dos dados pretendido, conforme o RPO.</li>
+<li><strong>Até 18h:</strong> prazo-alvo para restabelecer o serviço, conforme o RTO.</li>
+</ul>
+<p>O horário do ponto de recuperação e o horário de retorno do serviço são dimensões diferentes.</p>
+<h3 id="s30">Relação lógica entre os parâmetros</h3>
+<ul>
+<li>A BIA fornece a base para definir prioridades e requisitos.</li>
+<li>O MTD/MTPD expressa o limite de interrupção tolerável.</li>
+<li>O RTO traduz um objetivo de recuperação que deve respeitar esse limite.</li>
+<li>O RPO traduz a tolerância à perda de dados.</li>
+<li>Estratégias técnicas e operacionais são selecionadas para atender aos objetivos, dentro das restrições de custo, risco e viabilidade.</li>
+</ul>
+<p class="att"><strong>Atenção:</strong> não existe um RTO ou RPO universalmente correto. Os valores dependem da criticidade, dos impactos, das obrigações aplicáveis, das necessidades dos usuários e da capacidade de investimento da organização.</p>
+<hr />
+<h1 id="s31">7.11. Planos de continuidade e recuperação</h1>
+<h2 id="s32">7.11.1. Planos de Continuidade de Negócios (PCN)</h2>
+<h3 id="s33">Conceito</h3>
+<p>O <strong>Plano de Continuidade de Negócios (PCN)</strong> reúne orientações, responsabilidades, procedimentos e recursos necessários para manter ou restabelecer atividades prioritárias durante uma interrupção.</p>
+<p>Seu foco é a continuidade da atividade ou do serviço, não apenas a restauração de equipamentos.</p>
+<p>Um PCN bem elaborado deve deixar claro:</p>
+<ul>
+<li>em quais circunstâncias é ativado;</li>
+<li>quem tem autoridade para ativá-lo;</li>
+<li>quem coordena a resposta;</li>
+<li>quais atividades têm prioridade;</li>
+<li>quais procedimentos alternativos podem ser usados;</li>
+<li>quais recursos e equipes são necessários;</li>
+<li>como será feita a comunicação interna e externa;</li>
+<li>como e quando retornar à operação normal.</li>
+</ul>
+<p class="ex"><strong>Exemplo concreto:</strong> o sistema de agendamento de um órgão fica indisponível. O PCN prevê que a unidade utilize temporariamente um canal alternativo, registre os pedidos em formulário controlado, informe os cidadãos, priorize casos urgentes e depois reconcilie os registros com o sistema restaurado.</p>
+<h3 id="s34">Componentes frequentes de um PCN</h3>
+<ol>
+<li><strong>Critérios de ativação:</strong> eventos e níveis de impacto que justificam o acionamento.</li>
+<li><strong>Governança e responsabilidades:</strong> coordenação, substitutos e autoridade para decisões.</li>
+<li><strong>Comunicação:</strong> contatos, mensagens, canais alternativos e públicos interessados.</li>
+<li><strong>Procedimentos de continuidade:</strong> operação mínima, manual ou alternativa.</li>
+<li><strong>Recursos:</strong> pessoas, instalações, equipamentos, dados e fornecedores.</li>
+<li><strong>Priorização:</strong> sequência de atividades e serviços.</li>
+<li><strong>Retorno à normalidade:</strong> critérios de desativação e reconciliação de operações.</li>
+<li><strong>Manutenção:</strong> responsáveis por atualizar o plano e controlar versões.</li>
+</ol>
+<h3 id="s35">PCN × plano de recuperação de desastres</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>PCN</th>
+<th>Plano de Recuperação de Desastres (PRD/DRP)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Foco na continuidade de atividades e serviços</td>
+<td>Foco na recuperação de infraestrutura, sistemas, aplicações e dados, especialmente de TI</td>
+</tr>
+<tr>
+<td>Pode prever trabalho remoto, operação manual e local alternativo</td>
+<td>Pode prever restauração de backups, reconstrução de servidores e ativação de datacenter alternativo</td>
+</tr>
+<tr>
+<td>Considera pessoas, processos, instalações, fornecedores e tecnologia</td>
+<td>Concentra-se nos recursos tecnológicos e suas dependências</td>
+</tr>
+<tr>
+<td>Busca manter ou retomar a entrega do serviço</td>
+<td>Busca recuperar os recursos necessários para suportar o serviço</td>
+</tr>
+</tbody>
+</table></div>
+<p class="peg"><strong>Pegadinha:</strong> o PCN não é apenas um plano de TI. O PRD pode ser um componente ou plano especializado dentro do arranjo de continuidade organizacional.</p>
+<h2 id="s36">7.11.2. Planos de Recuperação de Desastres (PRD)</h2>
+<h3 id="s37">Conceito</h3>
+<p>O <strong>Plano de Recuperação de Desastres (Disaster Recovery Plan — DRP)</strong> descreve como recuperar sistemas de informação, infraestrutura tecnológica, dados e serviços de TI após uma interrupção grave.</p>
+<p>O plano deve transformar objetivos de recuperação em procedimentos executáveis, com responsáveis, recursos, dependências, sequência de atividades e critérios de validação.</p>
+<p class="ex"><strong>Exemplo concreto:</strong> após uma falha física no datacenter principal, a equipe de infraestrutura:</p>
+<ol>
+<li>confirma o acionamento do PRD;</li>
+<li>verifica a segurança e a extensão do dano;</li>
+<li>ativa o ambiente alternativo;</li>
+<li>restaura ou promove os dados conforme a arquitetura;</li>
+<li>recupera serviços na ordem de prioridade;</li>
+<li>valida integridade, autenticação e integrações;</li>
+<li>libera o serviço aos usuários;</li>
+<li>monitora a operação e registra o resultado.</li>
+</ol>
+<h3 id="s38">Elementos que um PRD deve contemplar</h3>
+<ul>
+<li>inventário de sistemas e ativos abrangidos;</li>
+<li>responsáveis técnicos e contatos de emergência;</li>
+<li>dependências e ordem de recuperação;</li>
+<li>localização e requisitos do ambiente alternativo;</li>
+<li>procedimentos de restauração de dados;</li>
+<li>imagens, configurações, licenças, chaves e credenciais necessárias;</li>
+<li>requisitos de rede, DNS, identidade, certificados e conectividade;</li>
+<li>critérios de integridade e segurança para liberar os sistemas;</li>
+<li>procedimentos de comunicação e escalonamento;</li>
+<li>procedimentos de retorno ao ambiente primário, quando aplicável.</li>
+</ul>
+<h3 id="s39">Recuperação de desastre × resposta a incidente</h3><figure><figcaption>Ransomware: três frentes em paralelo</figcaption><div class="lanes"><b>Resposta a incidente</b><span>conter → erradicar → investigar</span><b>PRD</b><span>reconstruir → restaurar → validar</span><b>PCN</b><span>atendimento alternativo até o serviço voltar</span></div><p>Condição para liberar o sistema: contido <b>E</b> erradicado <b>E</b> íntegro.</p></figure>
+<p>Esses processos podem ser acionados em conjunto, mas têm objetivos diferentes.</p>
+<ul>
+<li><strong>Resposta a incidente:</strong> detectar, analisar, conter, erradicar e tratar o incidente de segurança.</li>
+<li><strong>Recuperação de desastre:</strong> restabelecer sistemas, infraestrutura e dados.</li>
+<li><strong>Continuidade de negócios:</strong> manter ou recuperar a entrega das atividades e serviços prioritários.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> em um ataque de ransomware, a resposta a incidentes investiga e contém o comprometimento; o PRD reconstrói os sistemas e restaura os dados; o PCN organiza o atendimento alternativo enquanto a recuperação tecnológica não termina.</p>
+<p class="att"><strong>Ponto de atenção:</strong> restaurar rapidamente um sistema ainda comprometido pode reinserir o invasor no ambiente. A recuperação deve considerar contenção, erradicação, validação de integridade e segurança antes da liberação.</p>
+<h2 id="s40">7.11.3. Estratégias de continuidade e recuperação</h2>
+<p>A estratégia define <strong>como</strong> a organização pretende cumprir os objetivos estabelecidos pela BIA. O plano descreve <strong>quem faz o quê e como executar</strong> a estratégia.</p>
+<p>Estratégias comuns:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Estratégia</th>
+<th>Descrição</th>
+<th>Exemplo</th>
+<th>Limitação/ponto de atenção</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operação manual temporária</td>
+<td>Executar atividade sem o sistema principal</td>
+<td>Receber solicitações em formulário controlado</td>
+<td>Pode ter baixa capacidade e exigir reconciliação posterior</td>
+</tr>
+<tr>
+<td>Trabalho remoto</td>
+<td>Transferir a execução para locais alternativos</td>
+<td>Equipe acessa sistemas por conexão segura</td>
+<td>Depende de conectividade, dispositivos e autenticação</td>
+</tr>
+<tr>
+<td>Instalação alternativa</td>
+<td>Usar outro local físico</td>
+<td>Transferir atendimento para unidade secundária</td>
+<td>Precisa estar preparada e acessível</td>
+</tr>
+<tr>
+<td>Ambiente de recuperação</td>
+<td>Usar infraestrutura alternativa de TI</td>
+<td>Ativar ambiente em outra região</td>
+<td>Pode ter custo elevado e dependências próprias</td>
+</tr>
+<tr>
+<td>Redundância/cluster</td>
+<td>Manter componentes alternativos prontos</td>
+<td>Nó secundário assume após falha</td>
+<td>Não substitui backup nem protege de todos os desastres</td>
+</tr>
+<tr>
+<td>Contrato com fornecedor</td>
+<td>Obter capacidade ou serviço alternativo</td>
+<td>Contratar hospedagem de contingência</td>
+<td>Exige SLA, responsabilidades e testes</td>
+</tr>
+<tr>
+<td>Priorização/degradação controlada</td>
+<td>Operar com capacidade reduzida</td>
+<td>Processar primeiro solicitações urgentes</td>
+<td>Requer critérios transparentes e aprovados</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s41">Ambientes de recuperação: cold, warm e hot site</h3>
+<p>A terminologia varia entre organizações e fornecedores, mas a distinção didática usual é:</p>
+<ul>
+<li><strong>Cold site (sítio frio):</strong> local alternativo com estrutura básica, mas que exige instalação, configuração ou disponibilização de recursos antes de operar. Em geral, tende a apresentar maior tempo de ativação e menor custo de prontidão.</li>
+<li><strong>Warm site (sítio morno):</strong> ambiente parcialmente preparado, com parte da infraestrutura e dos recursos disponíveis, mas que ainda exige atividades para assumir a operação.</li>
+<li><strong>Hot site (sítio quente):</strong> ambiente alternativo preparado e operacional, com recursos e dados atualizados conforme a estratégia adotada, permitindo retomada mais rápida.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> uma organização mantém um local alternativo vazio (cold), outro com servidores e conectividade preparados, mas que requer ativação (warm), e um terceiro ambiente com serviços prontos para assumir (hot).</p>
+<p class="peg"><strong>Pegadinha:</strong> hot site não significa necessariamente cópia perfeita, instantânea e sem perda. O desempenho real depende de sincronização, capacidade, testes, dependências e desenho técnico.</p>
+<h3 id="s42">Estratégia × plano</h3>
+<ul>
+<li><strong>Estratégia:</strong> decisão sobre a solução escolhida — por exemplo, manter ambiente alternativo em outra região.</li>
+<li><strong>Plano:</strong> instruções operacionais para executar a solução — por exemplo, responsáveis, sequência de failover, validações e comunicação.</li>
+</ul>
+<p>Uma estratégia sem plano pode não ser executável. Um plano sem estratégia coerente pode detalhar uma solução incapaz de cumprir o RTO ou o RPO.</p>
+<h2 id="s43">7.11.4. Testes, exercícios e manutenção dos planos</h2>
+<p>Planos não devem ser considerados eficazes apenas porque foram escritos. É necessário verificar se as pessoas, os recursos, os procedimentos e as dependências funcionam como previsto.</p>
+<p>Modalidades comuns:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Modalidade</th>
+<th>Como funciona</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Revisão documental</td>
+<td>Verifica atualidade, coerência e completude</td>
+<td>Conferir contatos, responsáveis e fornecedores</td>
+</tr>
+<tr>
+<td>Exercício de mesa (<em>tabletop</em>)</td>
+<td>Participantes discutem um cenário e suas decisões, sem executar a recuperação real</td>
+<td>Simular ransomware e discutir quem ativa cada plano</td>
+</tr>
+<tr>
+<td>Teste de componente</td>
+<td>Verifica parte isolada da solução</td>
+<td>Testar restauração de um banco em ambiente controlado</td>
+</tr>
+<tr>
+<td>Teste técnico integrado</td>
+<td>Exercita vários componentes e dependências</td>
+<td>Recuperar aplicação, banco, autenticação e rede</td>
+</tr>
+<tr>
+<td>Simulação</td>
+<td>Reproduz cenário de forma controlada, podendo envolver equipes e processos reais</td>
+<td>Simular indisponibilidade de uma unidade</td>
+</tr>
+<tr>
+<td>Exercício completo</td>
+<td>Executa o plano de modo abrangente, podendo envolver mudança efetiva para ambiente alternativo</td>
+<td>Operar temporariamente no datacenter secundário</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pontos de atenção:</strong></p>
+<ul>
+<li>O teste deve ter escopo, objetivos, responsáveis, critérios de sucesso e plano de segurança.</li>
+<li>Testes em produção podem causar indisponibilidade; devem ser autorizados e controlados.</li>
+<li>Um teste bem-sucedido em laboratório não prova, sozinho, que a organização conseguirá recuperar o serviço em escala real.</li>
+<li>Resultados, falhas, tempos medidos e ações corretivas devem ser registrados.</li>
+<li>Planos precisam ser revistos após mudanças relevantes, incidentes, testes, alterações de fornecedores, sistemas ou estrutura organizacional.</li>
+</ul>
+<hr />
+<h1 id="s44">7.12. Backup e restauração</h1>
+<h2 id="s45">7.12.1. Backup: conceito e finalidade</h2>
+<p><strong>Backup</strong> é a criação e manutenção de cópias de dados ou informações de sistemas para possibilitar sua recuperação em caso de perda, corrupção, exclusão, falha, ataque ou outro evento.</p>
+<p>O backup é um mecanismo de recuperação de dados. Não garante, por si só, continuidade do serviço, recuperação integral do ambiente ou cumprimento de RTO e RPO.</p>
+<p class="ex"><strong>Exemplo concreto:</strong> um banco de dados é copiado diariamente e seus registros de transação são protegidos em intervalos menores. Após uma exclusão acidental, a equipe restaura a cópia e aplica os registros necessários para recuperar o estado desejado.</p>
+<h3 id="s46">O que deve ser protegido?</h3>
+<p>O escopo não deve se limitar aos arquivos visíveis ao usuário. Dependendo do sistema, pode incluir:</p>
+<ul>
+<li>bancos de dados e logs transacionais;</li>
+<li>arquivos e documentos;</li>
+<li>máquinas virtuais e imagens de sistemas;</li>
+<li>configurações de servidores, rede e aplicações;</li>
+<li>código-fonte, scripts e infraestrutura como código;</li>
+<li>diretórios de identidade e configurações de autenticação;</li>
+<li>certificados, chaves e material criptográfico, com proteção apropriada;</li>
+<li>documentação técnica e procedimentos necessários à reconstrução.</li>
+</ul>
+<p class="att"><strong>Ponto de atenção:</strong> backup de dados sem backup ou documentação das configurações, dependências e componentes necessários pode ser insuficiente para reconstruir o serviço.</p>
+<h2 id="s47">7.12.2. Tipos de backup</h2><figure id="bk"><figcaption>Simulador: o que restaurar?</figcaption><p>Completo no domingo, depois uma cópia por dia. Restaurar até:</p><div class="btns" id="days"></div>
+<label><input type="checkbox" id="bad"> A cópia de terça está corrompida</label><h4>Incremental</h4><div class="chain" id="ci"></div><h4>Diferencial</h4><div class="chain" id="cd"></div></figure>
+<h3 id="s48">Backup completo (<em>full backup</em>)</h3>
+<p>Copia todo o conjunto de dados selecionado em cada execução.</p>
+<ul>
+<li><strong>Vantagem:</strong> restauração conceitualmente mais simples, pois a cópia contém o conjunto completo abrangido.</li>
+<li><strong>Desvantagem:</strong> demanda mais espaço, tempo e tráfego, especialmente em grandes volumes.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> todos os arquivos de um servidor são copiados integralmente no domingo.</p>
+<h3 id="s49">Backup incremental</h3>
+<p>Copia os dados alterados desde o último backup realizado, seja ele completo ou incremental, conforme a cadeia utilizada pelo produto.</p>
+<ul>
+<li><strong>Vantagem:</strong> normalmente reduz o volume de dados e o tempo de cada execução.</li>
+<li><strong>Desvantagem:</strong> a restauração pode depender do backup completo e de vários incrementais posteriores. A perda ou corrupção de um elo pode comprometer a cadeia.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> após um backup completo no domingo, são copiados apenas os dados alterados na segunda, terça e quarta-feira, sempre em relação à cópia imediatamente anterior.</p>
+<h3 id="s50">Backup diferencial</h3>
+<p>Copia os dados alterados <mark>desde o último backup completo</mark>.</p>
+<ul>
+<li><strong>Vantagem:</strong> para restaurar, em geral, basta o backup completo e o diferencial mais recente.</li>
+<li><strong>Desvantagem:</strong> o volume do diferencial tende a crescer até a próxima cópia completa.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> após o backup completo de domingo, o diferencial de segunda contém as alterações desde domingo; o de terça contém todas as alterações ocorridas desde domingo, inclusive as já presentes no diferencial de segunda.</p>
+<h3 id="s51">Comparação: incremental × diferencial</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Incremental</th>
+<th>Diferencial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base de comparação</td>
+<td>Último backup da cadeia</td>
+<td>Último backup completo</td>
+</tr>
+<tr>
+<td>Volume de cada execução</td>
+<td>Em geral, menor</td>
+<td>Em geral, cresce ao longo do ciclo</td>
+</tr>
+<tr>
+<td>Restauração</td>
+<td>Completo + cadeia de incrementais necessária</td>
+<td>Completo + diferencial mais recente</td>
+</tr>
+<tr>
+<td>Complexidade da cadeia</td>
+<td>Pode ser maior</td>
+<td>Em geral, menor</td>
+</tr>
+<tr>
+<td>Exemplo</td>
+<td>Alterações desde o backup de ontem</td>
+<td>Alterações desde o último completo</td>
+</tr>
+</tbody>
+</table></div>
+<p class="peg"><strong>Pegadinha clássica:</strong> incremental não significa “tudo que mudou desde o último backup completo”. Essa é a lógica do diferencial. No incremental, considera-se o último backup da sequência.</p>
+<h3 id="s52">Outros métodos e modalidades</h3>
+<ul>
+<li><strong>Backup sintético completo:</strong> solução que consolida cópias existentes para produzir uma nova representação de backup completo, sem necessariamente reler todos os dados da origem.</li>
+<li><strong>Backup de imagem:</strong> captura um volume, sistema ou máquina em nível de imagem, útil para reconstrução de ambientes.</li>
+<li><strong>Backup consistente com aplicação:</strong> coordena a cópia com a aplicação ou banco de dados para preservar consistência lógica.</li>
+<li><strong>Backup de logs transacionais:</strong> preserva registros de operações para permitir recuperação a um ponto no tempo, quando suportado.</li>
+<li><strong>Snapshot:</strong> registro do estado de um volume ou sistema em determinado instante. Pode ser útil para recuperação rápida, mas não deve ser automaticamente tratado como backup independente.</li>
+</ul>
+<h2 id="s53">7.12.3. Estratégias de armazenamento e proteção</h2>
+<h3 id="s54">Regra 3-2-1</h3>
+<p>A regra tradicional <strong>3-2-1</strong> recomenda:</p>
+<ul>
+<li>manter pelo menos <strong>3 cópias</strong> dos dados (incluindo a cópia de produção);</li>
+<li>usar <strong>2 tipos de mídia ou meios de armazenamento</strong>;</li>
+<li>manter <strong>1 cópia fora do ambiente principal</strong> (<em>off-site</em>).</li>
+</ul>
+<p>A ideia é reduzir a possibilidade de um único evento comprometer todas as cópias.</p>
+<p>Uma extensão frequentemente citada é a <strong>3-2-1-1-0</strong>:</p>
+<ul>
+<li>3 cópias;</li>
+<li>2 tipos de mídia;</li>
+<li>1 cópia fora do local principal;</li>
+<li>1 cópia offline ou imutável;</li>
+<li>0 erros verificados após testes de integridade.</li>
+</ul>
+<p>A formulação 3-2-1-1-0 é uma prática de mercado, não uma exigência universal de uma única norma.</p>
+<p class="ex"><strong>Exemplo:</strong> dados de produção, backup em appliance local e cópia em armazenamento remoto isolado; adicionalmente, uma cópia offline ou imutável é mantida, e as rotinas verificam a integridade dos dados.</p>
+<h3 id="s55">Backup offline, isolado e imutável</h3>
+<ul>
+<li><strong>Offline:</strong> não está conectado de forma permanente à rede ou ao ambiente de produção. Isso reduz a exposição a ataques que alcançam recursos conectados.</li>
+<li><strong>Isolado/segregado:</strong> possui separação lógica, administrativa ou de rede que dificulta o acesso a partir do ambiente comprometido.</li>
+<li><strong>Imutável:</strong> possui mecanismo que impede ou restringe alteração e exclusão durante período definido, inclusive por credenciais administrativas comuns, conforme a implementação.</li>
+</ul>
+<p>Essas propriedades não são idênticas. Um backup pode ser imutável e estar conectado; pode ser offline sem possuir controles adequados de integridade; pode estar em nuvem e ainda assim ser acessível por credenciais comprometidas.</p>
+<p class="ex"><strong>Exemplo:</strong> uma cópia é enviada a um repositório com retenção imutável e credenciais administrativas separadas. Uma cópia adicional é mantida offline, com processo controlado de acesso.</p>
+<p class="peg"><strong>Pegadinha:</strong> “estar na nuvem” não significa automaticamente estar protegido contra ransomware. Se a conta de backup estiver acessível ao invasor, ou se a sincronização replicar arquivos criptografados, a cópia pode ser afetada.</p>
+<h3 id="s56">Criptografia e controle de acesso</h3>
+<p>Backups podem conter grandes volumes de informações sensíveis. Devem ser protegidos contra acesso, alteração, exclusão e exposição indevidos.</p>
+<p>Medidas importantes:</p>
+<ul>
+<li>criptografia em trânsito e em repouso;</li>
+<li>gestão segura de chaves;</li>
+<li>contas administrativas separadas;</li>
+<li>autenticação multifator;</li>
+<li>menor privilégio;</li>
+<li>segregação de funções;</li>
+<li>registro e monitoramento de operações;</li>
+<li>retenção e descarte controlados;</li>
+<li>proteção física de mídias removíveis.</li>
+</ul>
+<p class="att"><strong>Ponto de atenção:</strong> criptografar backup sem proteger as chaves pode tornar a recuperação impossível. As chaves e os procedimentos de acesso precisam estar disponíveis de forma segura durante a contingência.</p>
+<h2 id="s57">7.12.4. Backup × snapshot × replicação × alta disponibilidade</h2><figure id="ev"><figcaption>Se acontecer isto, o que ajuda?</figcaption><div class="btns"></div><div class="res" aria-live="polite"></div></figure>
+<p>Esses mecanismos podem ser complementares, mas não intercambiáveis.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mecanismo</th>
+<th>Finalidade predominante</th>
+<th>Exemplo</th>
+<th>Limitação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backup</td>
+<td>Preservar cópia recuperável de dados ou sistemas</td>
+<td>Cópia diária em repositório separado</td>
+<td>Pode exigir tempo de restauração</td>
+</tr>
+<tr>
+<td>Snapshot</td>
+<td>Registrar estado de volume/sistema em certo instante</td>
+<td>Snapshot antes de atualização</td>
+<td>Pode depender do mesmo storage e não ser cópia independente</td>
+</tr>
+<tr>
+<td>Replicação</td>
+<td>Copiar alterações para outro sistema/local</td>
+<td>Replicar banco para outra região</td>
+<td>Pode replicar corrupção, exclusão ou criptografia maliciosa</td>
+</tr>
+<tr>
+<td>Alta disponibilidade</td>
+<td>Manter serviço funcionando diante de falha de componente</td>
+<td>Cluster com failover automático</td>
+<td>Não garante recuperação de dados apagados ou comprometidos</td>
+</tr>
+<tr>
+<td>Arquivamento</td>
+<td>Preservar informação por longo prazo, consulta ou obrigação de retenção</td>
+<td>Guardar documentos por prazo legal</td>
+<td>Não é necessariamente adequado para recuperação operacional rápida</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s58">Exemplos de confusão</h3>
+<p><strong>1. <mark>Replicação não é backup.</mark></strong> Se um arquivo for apagado e a exclusão for replicada imediatamente, a réplica também poderá perder o arquivo.</p>
+<p><strong>2. Snapshot não é necessariamente backup.</strong> Se o snapshot estiver no mesmo equipamento de armazenamento, a falha física ou o comprometimento administrativo desse equipamento pode afetar tanto os dados quanto os snapshots.</p>
+<p><strong>3. <mark>RAID não é backup.</mark></strong> RAID aumenta tolerância a determinadas falhas de disco, mas não protege contra exclusão acidental, ransomware, corrupção lógica ou desastre que destrua o conjunto.</p>
+<p><strong>4. Alta disponibilidade não é recuperação de desastre.</strong> Um cluster pode manter o serviço diante da falha de um nó, mas não necessariamente diante da perda do datacenter inteiro.</p>
+<h2 id="s59">7.12.5. Restauração de dados</h2>
+<h3 id="s60">Conceito</h3>
+<p><strong>Restauração</strong> é o processo de recuperar dados a partir de uma cópia de backup ou outro mecanismo de recuperação, colocando-os novamente em condição utilizável.</p>
+<p>A restauração pode ser:</p>
+<ul>
+<li><strong>granular:</strong> recuperar um arquivo, registro, caixa postal ou objeto específico;</li>
+<li><strong>completa:</strong> recuperar todo o conjunto de dados abrangido;</li>
+<li><strong>de sistema:</strong> recuperar uma máquina, volume ou imagem;</li>
+<li><strong>para ponto no tempo (<em>point-in-time recovery</em>):</strong> retornar os dados a um estado consistente anterior, usando backup e, quando aplicável, logs ou registros de transação.</li>
+</ul>
+<p class="ex"><strong>Exemplo:</strong> um usuário exclui acidentalmente uma pasta. A equipe recupera apenas aquela pasta, sem restaurar todo o servidor. Em outro cenário, um banco de dados é recuperado para um ponto anterior a uma transação que causou corrupção.</p>
+<h3 id="s61">Etapas gerais de uma restauração segura</h3>
+<ol>
+<li><strong>Identificar a necessidade:</strong> determinar quais dados ou serviços foram perdidos ou comprometidos.</li>
+<li><strong>Definir o ponto de recuperação:</strong> escolher a cópia e o momento compatíveis com o RPO e com a necessidade operacional.</li>
+<li><strong>Verificar a origem:</strong> confirmar que a cópia é íntegra, autêntica e não está comprometida.</li>
+<li><strong>Preparar o ambiente:</strong> garantir infraestrutura, versões, dependências, chaves e permissões.</li>
+<li><strong>Restaurar:</strong> executar o procedimento documentado.</li>
+<li><strong>Validar:</strong> conferir integridade, consistência, permissões e funcionamento.</li>
+<li><strong>Liberar:</strong> autorizar o retorno à operação, observando segurança e prioridades.</li>
+<li><strong>Registrar:</strong> documentar tempos, problemas, decisões e resultados.</li>
+</ol>
+<h3 id="s62">Restauração não é simplesmente copiar arquivos</h3>
+<p>Um serviço pode depender de banco de dados, aplicação, sistema operacional, certificados, identidade, DNS, rede, integrações e configurações. Restaurar apenas os arquivos pode não produzir um ambiente funcional.</p>
+<p class="ex"><strong>Exemplo:</strong> recuperar os arquivos de uma aplicação sem recuperar a base de dados e as chaves necessárias não restabelece o serviço.</p>
+<h3 id="s63">Recuperação limpa após ransomware</h3>
+<p>Em incidentes de ransomware, não basta selecionar o backup mais recente. É necessário avaliar se ele foi produzido antes do comprometimento e se não contém persistência maliciosa ou dados já criptografados/corrompidos.</p>
+<p>Boas práticas incluem:</p>
+<ul>
+<li>conter o incidente antes de reconectar sistemas;</li>
+<li>identificar o provável período de comprometimento;</li>
+<li>selecionar cópias confiáveis;</li>
+<li>reconstruir sistemas a partir de imagens e fontes verificadas;</li>
+<li>corrigir vulnerabilidades e credenciais comprometidas;</li>
+<li>validar integridade e segurança antes da liberação;</li>
+<li>monitorar o ambiente após o retorno.</li>
+</ul>
+<p class="peg"><strong>Pegadinha:</strong> <mark>o backup mais recente pode não ser o backup mais seguro</mark>. A prioridade é recuperar um estado confiável, não simplesmente o estado cronologicamente mais próximo do incidente.</p>
+<h2 id="s64">7.12.6. Testes de recuperação de ambientes computacionais</h2>
+<h3 id="s65">Conceito</h3>
+<p>Testar a recuperação significa verificar, de forma planejada e controlada, se os dados, sistemas, infraestrutura, pessoas e procedimentos conseguem efetivamente cumprir os objetivos de recuperação.</p>
+<p>Um teste de backup que verifica apenas se o arquivo foi criado não comprova que os dados podem ser restaurados nem que a aplicação voltará a funcionar.</p>
+<h3 id="s66">Níveis de verificação</h3>
+<ol>
+<li><strong>Verificação da execução:</strong> confirmar que o job de backup terminou.</li>
+<li><strong>Verificação de integridade:</strong> verificar se os dados armazenados não apresentam corrupção, conforme os mecanismos disponíveis.</li>
+<li><strong>Teste de restauração:</strong> recuperar amostras ou conjuntos de dados em ambiente controlado.</li>
+<li><strong>Teste de aplicação:</strong> confirmar que a aplicação consegue usar os dados restaurados.</li>
+<li><strong>Teste de recuperação integrada:</strong> validar o funcionamento de toda a cadeia de dependências.</li>
+<li><strong>Teste de metas:</strong> medir o tempo real e o ponto de recuperação obtidos e compará-los com RTO e RPO.</li>
+</ol>
+<p class="ex"><strong>Exemplo concreto:</strong> a equipe restaura uma cópia do banco de dados em ambiente isolado, aplica os logs necessários, inicia a aplicação, executa transações de teste e mede o tempo total. O resultado é comparado ao RTO e ao RPO aprovados.</p>
+<h3 id="s67">O que medir?</h3>
+<ul>
+<li>sucesso ou falha da restauração;</li>
+<li>tempo para localizar e disponibilizar a cópia;</li>
+<li>tempo de restauração dos dados;</li>
+<li>tempo de recuperação do serviço completo;</li>
+<li>ponto temporal efetivamente recuperado;</li>
+<li>integridade e consistência dos dados;</li>
+<li>capacidade e desempenho do ambiente alternativo;</li>
+<li>dependências que impediram ou atrasaram a recuperação;</li>
+<li>necessidade de intervenção manual;</li>
+<li>divergências entre o procedimento documentado e a execução real.</li>
+</ul>
+<h3 id="s68">Teste de backup × teste de recuperação</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Teste de backup</th>
+<th>Teste de recuperação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Verifica a execução e a produção da cópia</td>
+<td>Verifica se a cópia permite recuperar dados ou serviço</td>
+</tr>
+<tr>
+<td>Pode conferir logs, status e integridade</td>
+<td>Exige restauração e validação do resultado</td>
+</tr>
+<tr>
+<td>Não demonstra, isoladamente, que o serviço pode voltar</td>
+<td>Fornece evidência mais direta da capacidade de recuperação</td>
+</tr>
+<tr>
+<td>Exemplo: job terminou sem erro</td>
+<td>Exemplo: banco restaurado e aplicação validada</td>
+</tr>
+</tbody>
+</table></div>
+<p class="peg"><strong>Pegadinha:</strong> backup concluído com sucesso não equivale a recuperação testada com sucesso.</p>
+<h3 id="s69">Testes devem ser seguros</h3>
+<p>Testes precisam ser planejados para evitar que a própria atividade de recuperação provoque perda de dados ou indisponibilidade. Sempre que possível, deve-se usar ambiente isolado ou cópias de teste, com autorização, critérios de interrupção e plano de retorno.</p>
+<hr />
+<h1 id="s70">Síntese integradora: como os conceitos se conectam</h1><div class="flow"><div><b>Organização</b><span>serviços e dependências</span></div><div><b>BIA</b><span>impactos no tempo</span></div><div><b>Objetivos</b><span>MTD, RTO, RPO</span></div><div><b>Estratégias</b><span>como recuperar</span></div><div><b>Planos</b><span>PCN e PRD</span></div><div><b>Controles</b><span>backup e redundância</span></div><div><b>Testes</b><span>metas cumpridas?</span></div><div><b>Melhoria</b><span>volta ao início</span></div></div>
+<p>A sequência abaixo representa uma lógica de planejamento — não necessariamente uma ordem rígida e única para todas as organizações:</p>
+<ol>
+<li><strong>Conhecer a organização:</strong> identificar serviços, atividades, obrigações, partes interessadas e dependências.</li>
+<li><strong>Executar a BIA:</strong> avaliar consequências de interrupções e priorizar atividades.</li>
+<li><strong>Definir objetivos:</strong> estabelecer RTO, RPO e limites de tolerância à interrupção.</li>
+<li><strong>Escolher estratégias:</strong> decidir como manter atividades e recuperar recursos.</li>
+<li><strong>Elaborar planos:</strong> documentar continuidade de negócios e recuperação de desastres.</li>
+<li><strong>Implementar controles:</strong> estruturar backups, ambientes alternativos, redundância, procedimentos e comunicação.</li>
+<li><strong>Testar:</strong> verificar se a recuperação é executável e atende aos objetivos.</li>
+<li><strong>Melhorar:</strong> corrigir falhas, atualizar planos e repetir os exercícios.</li>
+</ol>
+<h2 id="s71">Exemplo integrado</h2>
+<p>Uma agência pública mantém um sistema de concessão de benefícios.</p>
+<ul>
+<li><strong>BIA:</strong> identifica que a interrupção impede a análise de requerimentos e pode prejudicar cidadãos e prazos administrativos.</li>
+<li><strong>RTO:</strong> estabelece que o sistema deve voltar em até 6 horas.</li>
+<li><strong>RPO:</strong> estabelece que a perda de dados não pode ultrapassar 15 minutos.</li>
+<li><strong>PCN:</strong> prevê canal alternativo de atendimento, comunicação aos usuários e priorização de casos urgentes.</li>
+<li><strong>PRD:</strong> define como ativar ambiente alternativo, recuperar banco de dados e restabelecer integrações.</li>
+<li><strong>Backup:</strong> combina cópias completas e incrementais, logs transacionais e cópia isolada/imutável.</li>
+<li><strong>Teste:</strong> a equipe restaura o ambiente em local controlado, valida os dados e mede se o RTO e o RPO foram cumpridos.</li>
+<li><strong>Resiliência cibernética:</strong> após um incidente, a organização contém o comprometimento, recupera um estado confiável, mantém serviços prioritários e incorpora as lições aprendidas.</li>
+</ul>
+<hr />
+<h1 id="s72">Quadro de revisão: distinções que podem ser cobradas em prova</h1>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Termos</th>
+<th>Distinção essencial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Continuidade de negócios × recuperação de desastres</td>
+<td>Continuidade trata da entrega de atividades e serviços; recuperação de desastres trata principalmente da recuperação de recursos e serviços de TI</td>
+</tr>
+<tr>
+<td>GCN × PCN</td>
+<td>GCN é a disciplina/sistema de gestão; PCN é um plano ou conjunto de procedimentos</td>
+</tr>
+<tr>
+<td>Resiliência × prevenção</td>
+<td>Resiliência inclui prevenção, mas também absorção, resposta, recuperação e adaptação</td>
+</tr>
+<tr>
+<td>BIA × análise de riscos</td>
+<td>BIA analisa impactos da interrupção; análise de riscos examina eventos incertos, ameaças, vulnerabilidades, probabilidade e consequências</td>
+</tr>
+<tr>
+<td>RTO × RPO</td>
+<td>RTO é prazo para recuperar; RPO é perda de dados tolerável, expressa como intervalo de tempo</td>
+</tr>
+<tr>
+<td>RTO × MTD/MTPD</td>
+<td>RTO é objetivo de recuperação; MTD/MTPD é limite máximo tolerável de interrupção</td>
+</tr>
+<tr>
+<td>PCN × PRD</td>
+<td>PCN mantém atividades; PRD recupera recursos tecnológicos</td>
+</tr>
+<tr>
+<td>Estratégia × plano</td>
+<td>Estratégia escolhe a abordagem; plano descreve a execução</td>
+</tr>
+<tr>
+<td>Backup × replicação</td>
+<td>Backup preserva cópia recuperável; replicação mantém cópia sincronizada, podendo propagar corrupção ou exclusões</td>
+</tr>
+<tr>
+<td>Backup × snapshot</td>
+<td>Snapshot registra estado; não é necessariamente independente nem suficiente como backup</td>
+</tr>
+<tr>
+<td>Backup × RAID</td>
+<td>Backup permite recuperar dados; RAID oferece tolerância a certas falhas de disco</td>
+</tr>
+<tr>
+<td>Backup × alta disponibilidade</td>
+<td>Backup preserva cópias; alta disponibilidade busca manter o serviço operacional</td>
+</tr>
+<tr>
+<td>Backup bem-sucedido × recuperação comprovada</td>
+<td>A execução do backup não prova que os dados podem ser restaurados e usados</td>
+</tr>
+<tr>
+<td>Cópia mais recente × cópia confiável</td>
+<td>A cópia mais recente pode estar comprometida; deve-se selecionar um ponto íntegro e seguro</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="quiz">Pegadinhas: julgue antes de abrir</h2><details class="q"><summary>A BIA identifica as ameaças e calcula a probabilidade de cada uma.</summary><p>Incorreto como definição central. Isso é próprio da análise de riscos. A BIA concentra-se nos impactos da interrupção das atividades.</p></details><details class="q"><summary>O RPO indica o tempo máximo para restabelecer um sistema.</summary><p>Incorreto. Essa é a função do RTO. O RPO indica o ponto temporal dos dados que se pretende recuperar.</p></details><details class="q"><summary>O RTO deve ser necessariamente igual ao MTD.</summary><p>Incorreto. O RTO normalmente deve ser inferior ao limite máximo tolerável, permitindo recuperar a atividade antes de consequências inaceitáveis.</p></details><details class="q"><summary>A existência de backup garante continuidade de negócios.</summary><p>Incorreto. Backup é apenas um dos recursos de recuperação. A continuidade também depende de pessoas, processos, instalações, fornecedores, comunicação e capacidade operacional.</p></details><details class="q"><summary>A replicação elimina a necessidade de backup.</summary><p>Incorreto. A replicação pode reproduzir exclusões, corrupção ou criptografia maliciosa.</p></details><details class="q"><summary>RAID é uma estratégia de backup.</summary><p>Incorreto. RAID é uma técnica de armazenamento voltada à disponibilidade/tolerância a falhas específicas, não uma cópia independente para recuperação lógica ou contra desastres.</p></details><details class="q"><summary>O plano de recuperação de desastres substitui o plano de continuidade.</summary><p>Incorreto. A recuperação de TI não cobre, sozinha, todos os aspectos organizacionais necessários para manter serviços.</p></details><details class="q"><summary>Um backup cujo job terminou sem erro já teve sua recuperabilidade comprovada.</summary><p>Incorreto. É necessário testar restauração e validar os dados e, quando pertinente, a aplicação.</p></details><details class="q"><summary>Uma cópia em nuvem está necessariamente protegida contra ransomware.</summary><p>Incorreto. A proteção depende de isolamento, controle de acesso, imutabilidade, retenção, credenciais e desenho da solução.</p></details><details class="q"><summary>A restauração deve sempre utilizar o backup cronologicamente mais recente.</summary><p>Incorreto. Deve-se escolher uma cópia íntegra e confiável, especialmente quando há suspeita de comprometimento anterior.</p></details>
+<hr />
+<h1 id="s73">Referências teóricas e técnicas</h1>
+<h2 id="s74">Normas ISO</h2>
+<ul>
+<li><strong>ISO 22301:2019 — Security and resilience — Business continuity management systems — Requirements.</strong> Referência central para requisitos de um Sistema de Gestão da Continuidade de Negócios (SGCN). Trata da estrutura de gestão, planejamento, operação, avaliação e melhoria contínua.</li>
+<li>
+<p>Página oficial: https://www.iso.org/standard/22301</p>
+</li>
+<li>
+<p><strong>ISO 22313:2020 — Security and resilience — Business continuity management systems — Guidance on the use of ISO 22301.</strong> Orienta a aplicação dos requisitos da ISO 22301.</p>
+</li>
+<li>
+<p>Página oficial: https://www.iso.org/standard/75107.html</p>
+</li>
+<li>
+<p><strong>ISO/TS 22317:2021 — Security and resilience — Business continuity management systems — Guidelines for business impact analysis.</strong> Referência específica para o processo de BIA; orienta sua implementação sem impor um único método universal.</p>
+</li>
+<li>Página oficial: https://www.iso.org/standard/79000.html</li>
+</ul>
+<h2 id="s75">NIST</h2>
+<ul>
+<li><strong>NIST SP 800-34 Rev. 1 — Contingency Planning Guide for Federal Information Systems (2010).</strong> Guia prático para planejamento de contingência de sistemas de informação. Discute BIA, prioridades, estratégias de recuperação, backup, planos e testes. É uma publicação antiga, mas continua sendo uma referência técnica útil; deve ser lida considerando seu contexto e eventuais atualizações de outras publicações.</li>
+<li>Página oficial: https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final</li>
+<li>
+<p>PDF: https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-34r1.pdf</p>
+</li>
+<li>
+<p><strong>NIST SP 800-34 Rev. 1, seção sobre BIA e objetivos de recuperação.</strong> Apresenta definições de MTD, RTO e RPO e sua relação com o planejamento de contingência. O documento explica que o RTO deve respeitar o limite de interrupção tolerável e que o RPO se relaciona à perda de dados tolerável.</p>
+</li>
+<li>Referência: https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-34r1.pdf</li>
+</ul>
+<h2 id="s76">CISA</h2>
+<ul>
+<li><strong>CISA/FBI/MS-ISAC — StopRansomware Guide.</strong> Reúne recomendações de proteção e recuperação contra ransomware, incluindo backups offline, criptografados e testes regulares de disponibilidade e integridade.</li>
+<li>Guia: https://www.cisa.gov/stopransomware/ransomware-guide</li>
+<li>PDF consultado: https://www.cisa.gov/sites/default/files/2025-03/StopRansomware-Guide%20508.pdf</li>
+</ul>
+<h2 id="s77">Como usar as referências</h2>
+<ul>
+<li>Para <strong>GCN, SGCN e PCN</strong>, priorize ISO 22301 e ISO 22313.</li>
+<li>Para <strong>BIA</strong>, priorize ISO/TS 22317 e complemente com NIST SP 800-34.</li>
+<li>Para <strong>RTO, RPO e planejamento de contingência de TI</strong>, consulte NIST SP 800-34 Rev. 1.</li>
+<li>Para <strong>proteção de backups contra ransomware</strong>, consulte as recomendações da CISA.</li>
+<li>Para <strong>provas</strong>, dê especial atenção às distinções conceituais e às relações entre BIA, RTO, RPO, MTD/MTPD, PCN, PRD, backup, replicação e alta disponibilidade.</li>
+</ul>
+<blockquote>
+<p><strong>Nota de precisão:</strong> siglas e traduções podem variar entre referenciais e organizações. Em particular, MTD e MTPD são termos usados em referenciais distintos para expressar o limite máximo tolerável de interrupção; convém observar a terminologia adotada pelo enunciado da questão ou pela norma indicada.</p>
+</blockquote></article></main><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$('#menu').onclick=()=>$('nav').classList.toggle('open');$$('nav a').forEach(a=>a.onclick=()=>$('nav').classList.remove('open'));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+e.target.id))}}),{rootMargin:'0px 0px -75% 0px'});$$('h1,h2').forEach(x=>io.observe(x));
+const hm=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
+const line=(ok,t)=>`<div class="${ok?'ok':'no'}">${ok?'✔':'✘'} ${t}</div>`;
+function tl(){const v=k=>+$('#'+k).value,[p,t,m,r,g]=['rpo','rto','mtd','real','age'].map(v);
+$$('#tl output').forEach((o,i)=>o.value=[hm(p),t+'h',m+'h',r+'h',hm(g)][i]);
+const x=h=>20+h*5+'%';$('#br').style.cssText=`left:${20-g/60*5}%;width:${g/60*5}%`;$('#bt').style.cssText=`left:20%;width:${t*5}%`;$('#um').style.left=x(m);$('#ur').style.left=x(r);
+$('#vd').innerHTML=line(t<m,t<m?'Planejamento coerente: RTO menor que o MTD':'Planejamento falho: RTO sem margem até o MTD')+line(r<=t,r<=t?'RTO cumprido':'RTO descumprido')+line(r<=m,r<=m?'Dentro do limite tolerável':'MTD estourado: impactos inaceitáveis')+line(g<=p,g<=p?'RPO cumprido':'RPO descumprido: perdeu mais dados que o tolerado')}
+$$('#tl input').forEach(i=>i.oninput=tl);tl();
+const D=['Seg','Ter','Qua','Qui','Sex','Sáb'];let d=3;
+function bk(){const bad=$('#bad').checked,s=(n,x)=>`<span class="${x?'x':''}">${n}</span>`;
+$$('#days button').forEach((b,i)=>b.setAttribute('aria-pressed',i==d));
+$('#ci').innerHTML=s('Dom (completo)')+D.slice(0,d+1).map((n,i)=>s(n,bad&&i==1)).join('')+(bad&&d>=1?'<p class="no">Cadeia quebrada: só há recuperação segura até segunda.</p>':'');
+$('#cd').innerHTML=s('Dom (completo)')+s(D[d],bad&&d==1)+(bad&&d==1?'<p class="no">A cópia escolhida falhou: volte ao diferencial de segunda.</p>':'')}
+D.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{d=i;bk()};$('#days').append(b)});$('#bad').onchange=bk;bk();
+const M=['RAID','Snapshot no mesmo storage','Replicação para outro local','Cluster HA no mesmo local','Backup isolado e fora do local'];
+const E={'Falha de um disco':['s:se o nível de RAID tolerar','n:não substitui a redundância do disco','d:exige failover para a réplica','d:se os nós não dependerem do mesmo disco','s:recupera, mas leva tempo'],
+'Exclusão acidental':['n:o disco reflete a exclusão','s:se anterior à exclusão e retido','n:a exclusão é propagada','n:mantém o serviço, não os dados','s:se houver cópia anterior'],
+'Ransomware':['n:criptografia atinge o conjunto','d:só se o invasor não o alcançou','n:pode replicar dados cifrados','n:os nós compartilham o dano','d:se a cópia for limpa e testada'],
+'Perda do datacenter':['n:destruído junto','n:destruído junto','d:se o destino estiver atualizado e pronto','n:mesmo domínio de falha','s:se o restante do ambiente puder ser reconstruído']};
+const C={s:['ok','Sim'],n:['no','Não'],d:['dp','Depende']};
+Object.keys(E).forEach((k,i)=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{$$('#ev button').forEach(x=>x.setAttribute('aria-pressed',x==b));$('#ev .res').innerHTML=E[k].map((r,j)=>{const[c,w]=C[r[0]];return `<p><b>${M[j]}:</b> <b class="${c}">${w}</b>, ${r.slice(2)}.</p>`}).join('')};$('#ev .btns').append(b);if(!i)b.click()});
+</script></body></html>
