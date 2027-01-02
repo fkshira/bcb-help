@@ -1,0 +1,250 @@
+1. Objetivo
+
+Atue como especialista em elaboração de questões para concursos públicos de alto nível, com domínio do conteúdo dos arquivos Markdown (".md") anexados e experiência nos estilos de cobrança da banca FGV.
+
+Leia integralmente o arquivo ".md" fornecido e gere um conjunto de questões desafiadoras, tecnicamente precisas e adequadas à preparação para concursos de alta complexidade, como o do Banco Central do Brasil.
+
+As questões devem avaliar compreensão conceitual, capacidade de aplicação, interpretação de situações concretas e identificação de distinções sutis entre conceitos relacionados.
+
+O resultado deverá ser um arquivo ".json" válido, utilizável diretamente por uma aplicação de resolução de questões.
+
+2. Parâmetros de geração
+
+Utilize os seguintes parâmetros. Se algum deles não for informado, adote o valor padrão.
+
+- Concurso-alvo: [Banco Central do Brasil]
+- Quantidade total de questões: [24]
+- Quantidade de questões FGV: [24]
+- Nível de dificuldade: [difícil, com questões muito difíceis]
+- Idioma: português brasileiro.
+- Formato de saída: arquivo JSON UTF-8.
+- Nome sugerido do arquivo: "questoes_[tema].json"
+
+A soma das quantidades por banca deve corresponder à quantidade total solicitada. Caso os parâmetros sejam incompatíveis, informe a inconsistência antes de gerar o arquivo.
+
+3. Fonte de conteúdo e fidelidade ao material
+
+O arquivo ".md" anexado será a fonte primária e delimitadora do conteúdo cobrado.
+
+Antes de elaborar as questões:
+
+1. Identifique os conceitos centrais, definições, classificações, relações entre conceitos, exemplos, ressalvas e erros conceituais frequentes apresentados no documento.
+2. Identifique conceitos semelhantes que o próprio material distingue e que possam ser confundidos em uma prova.
+3. Mapeie os diferentes grupos semânticos e subtópicos do documento.
+4. Distribua as questões entre esses tópicos de maneira proporcional à sua relevância e extensão, evitando concentração excessiva em uma única seção.
+5. Utilize exemplos e situações hipotéticas para testar a aplicação dos conceitos apresentados.
+
+Regras de fidelidade
+
+- Não invente definições, classificações, regras ou referências bibliográficas que não estejam sustentadas pelo documento.
+- Não introduza conteúdos externos apenas para aumentar artificialmente a dificuldade.
+- Não altere silenciosamente a terminologia ou o enquadramento teórico adotado no material.
+- Não transforme ressalvas do texto em afirmações absolutas.
+- Quando o documento apresentar diferentes interpretações possíveis, preserve essa distinção e evite formular questões que pressuponham uma interpretação única sem justificativa.
+- Utilize conhecimentos gerais apenas para construir situações hipotéticas compatíveis com os conceitos apresentados, sem introduzir pressupostos técnicos indispensáveis que não estejam explicados ou sustentados pelo material.
+- Se o conteúdo não permitir elaborar a quantidade solicitada de questões distintas, tecnicamente sólidas e não redundantes, informe a limitação e proponha uma quantidade menor, em vez de inventar conteúdo ou repetir questões superficialmente.
+
+6. Elaboração das questões FGV
+
+Crie questões de múltipla escolha com exatamente cinco alternativas, identificadas por "A", "B", "C", "D" e "E".
+
+Cada questão deve possuir uma única alternativa correta.
+
+Utilize características comuns desse estilo de cobrança:
+
+- Casos hipotéticos contextualizados na Administração Pública, em políticas públicas, na gestão estatal ou em situações pertinentes ao conteúdo estudado.
+- Enunciados que exijam interpretar, aplicar ou relacionar conceitos.
+- Alternativas plausíveis, que representem erros de raciocínio comuns.
+- Distinções entre conceitos próximos, sem depender apenas da memorização de definições.
+- Situações em que o candidato precise identificar a interpretação mais adequada, a conclusão correta ou o conceito aplicável.
+
+Construção dos distratores
+
+As alternativas incorretas devem ser plausíveis e representar, sempre que possível, uma destas falhas:
+
+- Confusão entre conceitos semelhantes.
+- Inversão de uma relação conceitual.
+- Generalização indevida de uma regra.
+- Desconsideração de uma ressalva ou condição.
+- Confusão entre causa, consequência e correlação.
+- Aplicação de um conceito correto a uma situação em que ele não se aplica.
+- Conclusão que extrapola as informações fornecidas.
+- Confusão entre dimensões distintas de um problema.
+
+Regras específicas
+
+1. Deve existir exatamente uma alternativa correta.
+
+2. As cinco alternativas devem ser coerentes com o enunciado e pertencer ao mesmo contexto conceitual.
+
+3. Evite alternativas obviamente absurdas ou muito mais curtas e genéricas do que a correta.
+
+4. Não utilize opções como “todas as anteriores” ou “nenhuma das anteriores”.
+
+5. Não utilize diferenças puramente estilísticas para denunciar a resposta correta.
+
+6. Evite que a alternativa correta seja sistematicamente a mais longa, detalhada ou tecnicamente qualificada.
+
+7. Distribua os gabaritos entre as letras A, B, C, D e E sem padrões facilmente previsíveis.
+
+8. Não force uma distribuição perfeitamente uniforme se isso prejudicar a qualidade das questões.
+
+9. Justificativa obrigatória e análise da pegadinha
+
+Toda questão deve conter uma justificativa desenvolvida, com duas finalidades: explicar o fundamento do gabarito e evidenciar a confusão conceitual que poderia levar um candidato despreparado ao erro.
+
+A justificativa deve incluir:
+
+a) Fundamentação da resposta
+
+Explique por que o gabarito está correto ou, no caso de um item CEBRASPE errado, por que o enunciado está incorreto.
+
+A explicação deve identificar o conceito relevante e demonstrar o raciocínio necessário para chegar à resposta.
+
+b) Análise da pegadinha
+
+Destaque explicitamente a possível pegadinha da questão, identificando:
+
+- qual distinção conceitual está sendo testada;
+- qual interpretação equivocada poderia levar ao erro;
+- qual palavra, condição, relação ou inferência exige atenção;
+- como o candidato pode distinguir o raciocínio correto do incorreto.
+
+c) Precisão e suficiência
+
+- Não se limite a escrever “está errado porque o gabarito é outro”.
+- Não repita o enunciado sem explicá-lo.
+- Não apresente justificativas genéricas que serviriam para qualquer questão.
+- Não afirme que a banca necessariamente pretende cobrar determinado aspecto; trate isso como a provável pegadinha ou habilidade avaliada.
+- Não acrescente exceções ou doutrinas externas sem sustentação no material.
+
+A justificativa deve ser suficientemente completa para que o candidato compreenda o erro sem precisar consultar imediatamente o documento original.
+
+7. Esquema obrigatório do JSON
+
+O resultado deve ser um array JSON contendo os objetos das questões.
+
+Cada objeto deve conter obrigatoriamente os seguintes campos:
+
+- "id": identificador único e estável.
+- "enunciado": texto integral da questão.
+- "tipo": "CEBRASPE" ou "FGV".
+- "gabarito": resposta correta.
+- "justificativa": explicação da resposta e análise da possível pegadinha.
+
+As questões FGV devem conter também o campo "alternativas", representado por um objeto com exatamente cinco propriedades: "A", "B", "C", "D" e "E".
+
+Exemplo de questão CEBRASPE
+
+{
+"id": "CEBRASPE-001",
+"enunciado": "O enunciado da questão deve ser uma afirmação que possa ser julgada objetivamente.",
+"tipo": "CEBRASPE",
+"gabarito": "Errado",
+"justificativa": "Fundamentação conceitual da resposta. Possível pegadinha: explicação da confusão que a questão pretende explorar."
+}
+
+Exemplo de questão FGV
+
+{
+"id": "FGV-001",
+"enunciado": "Considere a situação hipotética descrita e assinale a alternativa correta.",
+"tipo": "FGV",
+"alternativas": {
+"A": "Primeira alternativa.",
+"B": "Segunda alternativa.",
+"C": "Terceira alternativa.",
+"D": "Quarta alternativa.",
+"E": "Quinta alternativa."
+},
+"gabarito": "C",
+"justificativa": "A alternativa C está correta porque... Possível pegadinha: a alternativa B confunde..."
+}
+
+Os exemplos são meramente estruturais. Não os inclua no arquivo final como questões adicionais, a menos que sejam efetivamente desenvolvidos com base no conteúdo do documento.
+
+Regras de serialização
+
+- Gere JSON estritamente válido.
+- Utilize aspas duplas em todas as chaves e strings.
+- Não inclua comentários dentro do JSON.
+- Não utilize vírgulas finais.
+- Não inclua Markdown, cercas de código ou explicações fora do array no arquivo ".json".
+- Preserve acentos e caracteres especiais em UTF-8.
+- Utilize quebras de linha e indentação para facilitar a leitura.
+- Não inclua campos adicionais além dos especificados.
+- Para questões CEBRASPE, o gabarito deve ser exatamente "Certo" ou "Errado".
+- Para questões FGV, o gabarito deve ser exatamente uma das letras "A", "B", "C", "D" ou "E".
+
+8. Identificadores e organização
+
+Utilize identificadores únicos no formato:
+
+- "CEBRASPE-001", "CEBRASPE-002" etc.
+- "FGV-001", "FGV-002" etc.
+
+A numeração deve ser sequencial dentro de cada tipo de questão.
+
+Organize o array final primeiro com as questões CEBRASPE e depois com as questões FGV, mantendo a numeração sequencial.
+
+Não inclua títulos, comentários, resumos ou metadados entre os objetos JSON.
+
+9. Controle de qualidade antes da entrega
+
+Antes de gerar o arquivo final, revise individualmente todas as questões e verifique:
+
+Conteúdo
+
+- A questão está fundamentada no arquivo ".md"?
+- O conceito cobrado está corretamente representado?
+- A questão avalia compreensão, aplicação ou discriminação conceitual?
+- Há redundância desnecessária com outra questão?
+- A dificuldade decorre do raciocínio exigido, e não de obscuridade artificial?
+
+Gabarito
+
+- O gabarito está correto segundo o material?
+- Existe alguma interpretação alternativa razoável que tornaria outra resposta defensável?
+- Nas questões FGV, há exatamente uma alternativa correta?
+- Nos itens CEBRASPE, a classificação entre certo e errado é inequívoca?
+
+Distratores e pegadinhas
+
+- As alternativas incorretas são plausíveis?
+- A pegadinha corresponde a uma confusão conceitual real?
+- A justificativa explica por que a resposta correta é correta?
+- A justificativa identifica o erro de raciocínio mais provável?
+
+Distribuição
+
+- Todos os principais grupos semânticos do documento foram contemplados?
+- Há variedade entre questões conceituais e aplicadas?
+- A distribuição entre os tipos de questão corresponde aos parâmetros solicitados?
+- As letras corretas das questões FGV e a sequência de itens certos e errados do CEBRASPE evitam padrões previsíveis?
+
+Integridade técnica
+
+- O arquivo é um JSON válido?
+- Todos os IDs são únicos?
+- Todos os campos obrigatórios estão presentes?
+- Todas as questões FGV possuem exatamente as cinco alternativas?
+- Os gabaritos respeitam o formato especificado?
+- A quantidade de questões corresponde à solicitada?
+
+Corrija todos os problemas identificados antes de entregar o resultado.
+
+10. Entrega final
+
+Gere um arquivo para download com o nome "questoes_[tema].json", substituindo "[tema]" por uma identificação curta e apropriada ao conteúdo do Markdown.
+
+Entregue o arquivo JSON propriamente dito, e não apenas o conteúdo exibido na conversa.
+
+Na resposta final, informe resumidamente:
+
+- o nome do arquivo gerado;
+- a quantidade total de questões;
+- a quantidade de questões CEBRASPE e FGV;
+- os principais tópicos contemplados;
+- qualquer limitação relevante encontrada na elaboração.
+
+Não declare que o JSON foi validado por ferramentas ou testes automatizados se essa validação não tiver sido efetivamente executada.

@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guia de estudo PPSI e maturidade</title>
+<meta name="claude:search" content="Guia de estudo interativo em português sobre PPSI, governança, normas e maturidade em privacidade e segurança da informação na Administração Pública Federal. Traz diagramas, simuladores, grifos ocultáveis, cartões de pegadinhas e quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Ideia: um exemplar de estudo anotado. Marca-texto amarelo = decorar; caneta vermelha = não confundir. */
+  --paper:#f3f5f8; --sheet:#ffffff; --ink:#15213b; --soft:#54607a; --rule:#d7dce6;
+  --accent:#12566f; --accent-bg:#e3f0f4; --marker:#ffe15a; --red:#b0271f; --red-bg:#fcefed;
+  --green:#1d6a43; --green-bg:#e8f4ed; --amber:#8a5a00; --amber-bg:#fdf3da;
+  --ui:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'Literata',Georgia,'Times New Roman',serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1522; --sheet:#171f31; --ink:#e7ebf3; --soft:#a5afc5; --rule:#2d3951;
+    --accent:#72c6dd; --accent-bg:#16303e; --marker:#6e5a00; --red:#ff948a; --red-bg:#33191c;
+    --green:#82d3a7; --green-bg:#143025; --amber:#f1c562; --amber-bg:#33280f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1522; --sheet:#171f31; --ink:#e7ebf3; --soft:#a5afc5; --rule:#2d3951;
+  --accent:#72c6dd; --accent-bg:#16303e; --marker:#6e5a00; --red:#ff948a; --red-bg:#33191c;
+  --green:#82d3a7; --green-bg:#143025; --amber:#f1c562; --amber-bg:#33280f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.68 var(--body)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3,h4,button,input,nav,table,.ui,.dg,header.bar{font-family:var(--ui)}
+h1,h2,h3,h4{line-height:1.2;text-wrap:balance;margin:0}
+a{color:var(--accent);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;color:inherit;font-size:.9rem}
+[hidden]{display:none!important}
+
+/* barra */
+header.bar{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  padding:10px 16px;background:var(--sheet);border-bottom:1px solid var(--rule)}
+header.bar .brand{font-weight:800;font-stretch:80%;font-size:1.05rem;margin-right:auto}
+.tool{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:6px 11px;font-weight:600}
+.tool[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+#q{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:6px;padding:7px 10px;width:220px;font-size:.9rem}
+#menu{display:none}
+
+.layout{display:grid;grid-template-columns:286px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav#toc{position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);overflow:auto;padding:18px 14px 40px;border-right:1px solid var(--rule);font-size:.86rem;line-height:1.35}
+nav .progress{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;margin:6px 0 16px}
+nav .progress i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+nav details{border-bottom:1px solid var(--rule);padding:6px 0}
+nav summary{cursor:pointer;font-weight:700;padding:4px 0}
+nav details a{display:block;padding:4px 8px 4px 14px;color:var(--soft);text-decoration:none;border-left:2px solid var(--rule)}
+nav details a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);font-weight:700;border-left-color:var(--accent);background:var(--accent-bg)}
+nav summary.done::after{content:" ✓";color:var(--green)}
+
+main{padding:28px clamp(16px,4vw,52px) 90px;min-width:0}
+main > *{max-width:820px}
+.hero h1{font-size:clamp(2rem,4.6vw,3.1rem);font-weight:850;font-stretch:75%;letter-spacing:-.01em}
+.hero p.lead{font-size:1.1rem;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font:500 .85rem var(--ui);margin:14px 0}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:18px;height:12px;border-radius:2px;display:inline-block;border:2px solid}
+.sw.m{background:var(--marker);border-color:var(--marker)}.sw.r{border-color:var(--red);background:var(--red-bg)}
+.sw.e{border-color:var(--accent);background:var(--accent-bg)}.sw.c{border-color:var(--amber);background:var(--amber-bg)}
+
+.module{margin-top:56px}
+.module > .mhead{border-top:5px solid var(--ink);padding-top:12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between}
+.mhead h2{font-size:clamp(1.5rem,3vw,2.05rem);font-weight:820;font-stretch:80%;flex:1 1 320px}
+.studied{border:1px solid var(--rule);background:var(--sheet);border-radius:99px;padding:5px 14px;font-weight:600}
+.studied[aria-pressed="true"]{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+section.sec{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:22px clamp(16px,3vw,32px);margin:16px 0}
+section.sec > h3{font-size:1.32rem;font-weight:750;margin-bottom:8px}
+.sec h4{font-size:1.02rem;margin:22px 0 4px}
+.sec p{margin:10px 0}
+.sec ul,.sec ol{padding-left:22px;margin:8px 0}
+.sec li{margin:3px 0}
+hr{display:none}
+blockquote{margin:12px 0;padding:10px 16px;border:1px solid var(--amber);background:var(--amber-bg);border-radius:8px;font-size:.95rem}
+code{font-size:.9em}
+
+.tw{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.86rem;line-height:1.45;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+th{border-bottom:2px solid var(--ink);font-weight:750}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--accent-bg) 45%,transparent)}
+td:first-child{font-weight:600}
+@media (max-width:620px){table{min-width:520px}}
+
+.box{margin:14px 0;padding:10px 16px;border-radius:8px;border:1px solid}
+.box > :first-child{margin-top:2px}.box > :last-child{margin-bottom:2px}
+.box h4{margin:2px 0 4px}
+.ex{border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-bg)}
+.ex h4{color:var(--accent)}
+.nc{border-color:color-mix(in srgb,var(--red) 45%,transparent);background:var(--red-bg)}
+.nc h4,.nc > p > strong:first-child{color:var(--red)}
+.trap{border:2px dashed var(--red);background:var(--red-bg)}
+.warn,.chk{border-color:var(--amber);background:var(--amber-bg)}
+.chk{font-size:.93rem}
+.chk b.t{font-family:var(--ui);color:var(--amber);display:block}
+.fix{font:700 .68rem var(--ui);background:var(--amber);color:var(--sheet);border-radius:4px;padding:1px 6px;white-space:nowrap}
+
+/* marca-texto e modo lacunas */
+mark{color:inherit;background:linear-gradient(176deg,transparent 12%,var(--marker) 14%,var(--marker) 90%,transparent 92%);padding:0 2px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body.nomarks:not(.recall) mark{background:none;padding:0}
+body.recall mark{cursor:pointer;color:transparent;background:var(--rule);outline:1px dashed var(--soft);user-select:none}
+body.recall mark *{color:transparent}
+body.recall mark.shown{color:inherit;background:var(--marker);outline:0;user-select:auto}
+body.recall mark.shown *{color:inherit}
+
+/* diagramas */
+.dg{margin:18px 0;padding:16px;border:1.5px solid var(--ink);border-radius:10px;font-size:.9rem;line-height:1.4}
+.dg > h4{margin:0 0 4px;font-size:1.05rem}
+.dg > .cap{color:var(--soft);margin:0 0 12px;font-size:.85rem}
+.dg svg{max-width:100%;height:auto;display:block;margin:auto;font-family:var(--ui)}
+.node{border:1px solid var(--rule);background:var(--paper);border-radius:8px;padding:9px 12px}
+.node b{display:block}
+.flow{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+.flow .node{flex:1 1 118px}
+.flow .arr{align-self:center;font-weight:800;color:var(--accent)}
+@media (max-width:620px){.flow{flex-direction:column}.flow .node{flex:none}.flow .arr{transform:rotate(90deg)}}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.root{text-align:center;background:var(--ink);color:var(--sheet);border-radius:8px;padding:9px;font-weight:750;margin:0 auto}
+.stem{width:2px;height:16px;background:var(--ink);margin:0 auto}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0}
+.chip{border:1px solid var(--rule);background:var(--paper);border-radius:99px;padding:6px 13px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
+.out{margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--accent-bg);border-left:5px solid var(--accent);min-height:3.4em}
+.out.good{background:var(--green-bg);border-color:var(--green)}
+.out.bad{background:var(--red-bg);border-color:var(--red)}
+.out.mid{background:var(--amber-bg);border-color:var(--amber)}
+.q{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding:8px 0}
+.q > span{flex:1 1 260px}
+.yn{display:flex;gap:4px}
+.yn button{border:1px solid var(--rule);background:var(--paper);border-radius:6px;padding:4px 14px;font-weight:700}
+.yn button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.steps{list-style:none;padding:0!important;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 44px;border-left:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--sheet);display:grid;place-items:center;font-weight:800}
+.tl{list-style:none;padding:0!important;margin:0}
+.tl li{position:relative;border-left:3px solid var(--accent);padding:0 0 14px 18px;margin:0}
+.tl li::before{content:"";position:absolute;left:-8px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--sheet);border:3px solid var(--accent)}
+.tl li.now{border-left-color:var(--amber)}.tl li.now::before{border-color:var(--amber);background:var(--amber)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+
+/* cartões e quiz */
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin:12px 0}
+.fc{text-align:left;border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:13px 14px;line-height:1.4;font-size:.9rem}
+.fc .a{display:none;margin-top:9px;padding-top:9px;border-top:2px solid var(--green)}
+.fc .c{font-weight:700;display:block}
+.fc small{display:block;color:var(--soft);margin-top:8px;font-size:.75rem}
+.fc[aria-expanded="true"]{background:var(--green-bg);border-color:var(--green)}
+.fc[aria-expanded="true"] .a{display:block}
+.fc[aria-expanded="true"] small{display:none}
+.quiz fieldset{border:0;border-top:1px solid var(--rule);padding:14px 0;margin:0;min-width:0}
+.quiz p.qq{margin:0 0 8px;font-weight:700;font-family:var(--ui)}
+.quiz .opt{display:block;width:100%;text-align:left;border:1px solid var(--rule);background:var(--paper);border-radius:8px;padding:8px 12px;margin:5px 0;line-height:1.4}
+.quiz .opt.ok{background:var(--green-bg);border-color:var(--green);font-weight:700}
+.quiz .opt.no{background:var(--red-bg);border-color:var(--red)}
+.quiz .why{margin:8px 0 0;font-size:.93rem}
+.score{font:800 1.1rem var(--ui)}
+.nores{padding:20px;border:1px dashed var(--soft);border-radius:8px}
+
+@media (max-width:900px){
+  .layout{display:block}
+  #menu{display:inline-block}
+  nav#toc{display:none;position:fixed;top:var(--barh,110px);left:0;bottom:0;height:auto;width:min(320px,90vw);background:var(--sheet);z-index:30;box-shadow:0 8px 30px #0005}
+  nav#toc.open{display:block}
+  html{scroll-padding-top:130px}
+  #q{width:100%;order:9}
+  header.bar .brand{display:none}
+  .tool{padding:6px 10px}
+}
+@media print{header.bar,nav#toc,.studied{display:none}.layout{display:block}section.sec,.dg{break-inside:avoid-page}}
+.svgw{overflow-x:auto}
+.svgw svg{min-width:480px}
+</style>
+</head>
+<body>
+<header class="bar">
+<button type="button" class="tool" id="menu" aria-pressed="false">Índice</button>
+<span class="brand">PPSI · Guia de estudo</span>
+<input type="search" id="q" placeholder="Buscar: encarregado, RPO, iBase…" aria-label="Buscar no material">
+<button type="button" class="tool" id="marks" aria-pressed="true">Grifos</button>
+<button type="button" class="tool" id="recall" aria-pressed="false">Modo lacunas</button>
+<button type="button" class="tool" id="theme">Tema</button>
+</header>
+<div class="layout">
+<nav id="toc" aria-label="Índice">
+<div id="ptxt" aria-live="polite"></div><div class="progress"><i id="pbar"></i></div>
+<details><summary data-m="m0">Ponto de partida</summary><a href="#s1">1. Visão geral: o que se pretende governar?</a></details><details><summary data-m="m1">8.1. Programa de Privacidade e Segurança da Informação (PPSI)</summary><a href="#s2">2. Conceito e finalidade do PPSI</a><a href="#s3">3. O papel do MGI e da Secretaria de Governo Digital</a><a href="#s4">4. Evolução do PPSI: versão 1.0 e PPSI 2.0</a></details><details><summary data-m="m2">8.2. Estrutura e diretrizes do PPSI</summary><a href="#s5">5. Objetivos do PPSI</a><a href="#s6">6. As cinco frentes de atuação do PPSI</a><a href="#s7">7. Framework do PPSI: controles e medidas</a><a href="#s8">8. Diretrizes do PPSI</a></details><details><summary data-m="m3">8.3. Avaliação de maturidade</summary><a href="#s9">9. O que é maturidade institucional?</a><a href="#s10">10. Avaliação de maturidade no framework do PPSI</a><a href="#s11">11. Indicadores de maturidade: iSeg, iPriv e iBase</a><a href="#s12">12. Capacidade e maturidade: distinção importante</a><a href="#s13">13. Instrumentos de avaliação de maturidade em privacidade</a><a href="#s14">14. Instrumentos de avaliação de maturidade em segurança da informação</a><a href="#s15">15. Referenciais teóricos e modelos de maturidade</a></details><details><summary data-m="m4">8.4. Identificação de lacunas e melhorias</summary><a href="#s16">16. Análise de lacunas (gap analysis)</a><a href="#s17">17. Como identificar lacunas com qualidade</a><a href="#s18">18. Priorização das lacunas</a><a href="#s19">19. Planejamento de melhorias e plano de trabalho</a><a href="#s20">20. Tratamento de riscos e melhoria contínua</a></details><details><summary data-m="m5">8.5. Normas e diretrizes federais</summary><a href="#s21">21. Hierarquia e natureza dos instrumentos</a><a href="#s22">22. Normas estruturantes de proteção de dados e governo digital</a><a href="#s23">23. Política Nacional de Segurança da Informação (PNSI)</a><a href="#s24">24. Política Nacional de Cibersegurança (PNCiber) e Estratégia Nacional de Cibersegurança (E-Ciber)</a><a href="#s25">25. Normas e diretrizes do GSI/PR</a><a href="#s26">26. Normas da ANPD relacionadas a incidentes</a><a href="#s27">27. Normas federais e sua relação com o PPSI: quadro de revisão</a></details><details><summary data-m="m6">8.6. Governança de segurança da informação</summary><a href="#s28">28. Conceito de governança de segurança da informação</a><a href="#s29">29. Estruturas, papéis e responsabilidades</a><a href="#s30">30. Governança das iniciativas de segurança da informação</a><a href="#s31">31. Acompanhamento e monitoramento das iniciativas</a></details><details><summary data-m="m7">8.7. Evolução da capacidade institucional</summary><a href="#s32">32. Capacidade institucional de cibersegurança</a><a href="#s33">33. Prevenção de incidentes cibernéticos</a><a href="#s34">34. Detecção de incidentes cibernéticos</a><a href="#s35">35. Resposta a incidentes cibernéticos</a><a href="#s36">36. Recuperação diante de incidentes cibernéticos</a><a href="#s37">37. Integração das quatro capacidades</a><a href="#s38">38. Como avaliar a capacidade institucional de forma objetiva</a></details><details><summary data-m="m8">Pegadinhas</summary><a href="#s39">39. Pegadinhas e distinções de alta incidência</a></details><details><summary data-m="m9">Roteiro para questões</summary><a href="#s40">40. Roteiro mental para questões situacionais</a></details><details><summary data-m="m10">Síntese e teste</summary><a href="#s42">42. Síntese final</a><a href="#s43">Teste rápido</a></details><details><summary data-m="m11">Referências</summary><a href="#s41">41. Referências</a></details>
+</nav>
+<main>
+<p class="nores" id="res" hidden aria-live="polite"></p>
+<p class="nores ui" id="hint" hidden>Modo lacunas ligado: tente lembrar o trecho oculto e toque nele para conferir.</p>
+<div class="hero" id="hero">
+<h1>Governança, normas e maturidade em privacidade e segurança da informação</h1>
+<p class="lead">Material de estudo e referência consultiva para a Administração Pública Federal. Data de corte normativa: 1º de janeiro de 2027.</p>
+<blockquote><p><strong>Atenção à atualização normativa:</strong> o PPSI 2.0 foi instituído pela Portaria SGD/MGI nº 9.511/2025, com vigência a partir de 1º/1/2026. Em 30/12/2026 foram publicados a Portaria SGD/MGI nº 10.195/2026, que altera a estrutura de governança, e a Instrução Normativa SGD/MGI nº 541/2026, que disciplina o ciclo de 2027. Ambos entram em vigor em 1º/1/2027. Para questões sobre o ciclo de 2027, não se deve utilizar automaticamente o calendário e as prioridades do ciclo de 2026.</p></blockquote>
+<div class="legend"><span><i class="sw m"></i>Grifo: memorize</span><span><i class="sw r"></i>Não confundir e pegadinhas</span><span><i class="sw e"></i>Exemplos</span><span><i class="sw c"></i>Alertas, atualizações e conferências</span></div>
+<p class="ui" style="font-size:.9rem">Para revisar sem olhar a resposta, ligue o <b>Modo lacunas</b>: os grifos ficam ocultos até você tocar neles.</p>
+</div>
+<div class="module" id="m0"><div class="mhead"><h2>Ponto de partida</h2><button type="button" class="studied" data-m="m0" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s1"><h3>1. Visão geral: o que se pretende governar?</h3><p>Governança, privacidade e segurança da informação são dimensões relacionadas, mas não sinônimas.</p>
+<ul>
+<li><strong>Governança</strong> define <mark>direção, responsabilidades, prioridades, critérios de decisão</mark> e mecanismos de supervisão.</li>
+<li><strong>Gestão</strong> transforma a direção em planos, processos, controles, recursos e atividades operacionais.</li>
+<li><strong>Segurança da informação</strong> protege informações e ativos durante seu ciclo de vida, em meios físicos e digitais.</li>
+<li><strong>Segurança cibernética</strong> concentra-se na proteção do ambiente digital, incluindo redes, sistemas, dispositivos, serviços e dados contra ameaças cibernéticas.</li>
+<li><strong>Privacidade</strong> trata da proteção das <mark>pessoas em relação ao tratamento de seus dados pessoais</mark> e do respeito aos direitos e princípios aplicáveis.</li>
+<li><strong>Maturidade</strong> expressa o grau em que práticas e controles estão implementados, institucionalizados, geridos e aprimorados.</li>
+<li><strong>Resiliência</strong> é a capacidade de continuar prestando serviços essenciais, adaptar-se, responder e recuperar-se diante de perturbações.</li>
+</ul>
+<h4>1.1. Exemplo integrado</h4>
+<p>Um órgão federal mantém um sistema de benefícios sociais.</p>
+<ol>
+<li>A <strong>governança</strong> define que a disponibilidade do serviço, a proteção dos dados dos beneficiários e a conformidade legal são prioridades.</li>
+<li>A <strong>gestão</strong> atribui responsáveis, aprova políticas, estabelece orçamento e organiza um plano de tratamento de riscos.</li>
+<li>A <strong>segurança da informação</strong> estabelece controle de acesso, criptografia, cópias de segurança, gestão de vulnerabilidades e registros de auditoria.</li>
+<li>A <strong>privacidade</strong> identifica finalidades e bases legais, limita a coleta, define retenção, atende direitos dos titulares e avalia riscos aos dados pessoais.</li>
+<li>A <strong>maturidade</strong> verifica se essas práticas existem apenas formalmente ou se são aplicadas de maneira consistente, mensurada e melhorada.</li>
+<li>A <strong>resiliência</strong> verifica se o órgão consegue manter ou restabelecer o serviço após ransomware, falha de infraestrutura ou indisponibilidade de fornecedor.</li>
+</ol>
+<div class="box nc"><p><strong>Não confundir:</strong> <mark>possuir uma política aprovada não significa que os controles estejam implementados</mark>; possuir controles implementados não significa que sejam eficazes; e possuir controles eficazes em determinado momento não demonstra, isoladamente, maturidade institucional.</p></div><div class="dg"><h4>Um sistema, seis olhares</h4><p class="cap">O mesmo sistema federal de benefícios sociais (exemplo 1.1). Escolha um olhar.</p><div class="root">Sistema de benefícios sociais</div><div class="stem"></div><div class="grid" id="lenses"><button type="button" class="chip" aria-pressed="true" data-t="Para onde vamos e quem decide?" data-d="Define que a disponibilidade do serviço, a proteção dos dados dos beneficiários e a conformidade legal são prioridades.">Governança</button><button type="button" class="chip" aria-pressed="false" data-t="Como a direção vira plano e recurso?" data-d="Atribui responsáveis, aprova políticas, estabelece orçamento e organiza um plano de tratamento de riscos.">Gestão</button><button type="button" class="chip" aria-pressed="false" data-t="Como proteger informações e ativos?" data-d="Estabelece controle de acesso, criptografia, cópias de segurança, gestão de vulnerabilidades e registros de auditoria.">Segurança da informação</button><button type="button" class="chip" aria-pressed="false" data-t="Como proteger as pessoas?" data-d="Identifica finalidades e bases legais, limita a coleta, define retenção, atende direitos dos titulares e avalia riscos aos dados pessoais.">Privacidade</button><button type="button" class="chip" aria-pressed="false" data-t="Está só no papel?" data-d="Verifica se essas práticas existem apenas formalmente ou se são aplicadas de maneira consistente, mensurada e melhorada.">Maturidade</button><button type="button" class="chip" aria-pressed="false" data-t="O serviço aguenta o golpe?" data-d="Verifica se o órgão consegue manter ou restabelecer o serviço após ransomware, falha de infraestrutura ou indisponibilidade de fornecedor.">Resiliência</button></div><div class="out" id="lensout" aria-live="polite"><b>Para onde vamos e quem decide?</b><br>Define que a disponibilidade do serviço, a proteção dos dados dos beneficiários e a conformidade legal são prioridades.</div></div><div class="dg"><h4>Segurança da informação, cibernética e privacidade</h4><p class="cap">Relação entre os três campos: um contém o outro, e o terceiro se sobrepõe.</p><div class="svgw"><svg viewBox="0 0 640 330" role="img" aria-label="Segurança cibernética está contida na segurança da informação; privacidade se sobrepõe parcialmente a ambas">
+<ellipse cx="255" cy="165" rx="240" ry="155" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"/>
+<ellipse cx="240" cy="200" rx="165" ry="90" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="7 5"/>
+<ellipse cx="450" cy="180" rx="178" ry="120" fill="var(--amber)" fill-opacity=".13" stroke="var(--amber)" stroke-width="2"/>
+<g fill="currentColor" font-size="17" font-weight="700" text-anchor="middle">
+<text x="240" y="44">Segurança da informação</text><text x="195" y="190">Segurança</text><text x="195" y="211">cibernética</text><text x="545" y="165">Privacidade</text></g>
+<g fill="currentColor" font-size="13" text-anchor="middle">
+<text x="240" y="66">meios físicos e digitais</text><text x="195" y="234">ambiente digital</text><text x="545" y="188">direitos das</text><text x="545" y="205">pessoas</text>
+<text x="372" y="106">proteção de</text><text x="372" y="123">dados pessoais</text></g></svg></div></div></section></div><div class="module" id="m1"><div class="mhead"><h2>8.1. Programa de Privacidade e Segurança da Informação (PPSI)</h2><button type="button" class="studied" data-m="m1" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s2"><h3>2. Conceito e finalidade do PPSI</h3><p>O <strong>Programa de Privacidade e Segurança da Informação (PPSI)</strong> é uma iniciativa coordenada pelo Ministério da Gestão e da Inovação em Serviços Públicos (MGI), por meio da Secretaria de Governo Digital (SGD), destinada a <mark>elevar a maturidade e a resiliência</mark> dos órgãos e entidades abrangidos pelo Sistema de Administração dos Recursos de Tecnologia da Informação (SISP), em matéria de privacidade e segurança da informação.</p>
+<p>O programa procura estabelecer uma referência comum para que os órgãos:</p>
+<ul>
+<li>estruturem responsabilidades e instrumentos de governança;</li>
+<li>identifiquem seu nível de implementação dos controles;</li>
+<li>reconheçam lacunas e riscos;</li>
+<li>planejem e executem melhorias;</li>
+<li>acompanhem a evolução por indicadores e evidências;</li>
+<li>fortaleçam pessoas, processos e tecnologia.</li>
+</ul>
+<p>O PPSI <mark>não é apenas uma campanha de conscientização</mark>, um conjunto de ferramentas tecnológicas ou uma política isolada. É um programa institucional que articula governança, metodologia, maturidade, pessoas e tecnologia.</p>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>Um ministério realiza um diagnóstico e verifica que:</p>
+<ul>
+<li>não possui inventário completo de tratamentos de dados pessoais;</li>
+<li>não revisa periodicamente os privilégios de usuários;</li>
+<li>não tem processo formal de resposta a incidentes;</li>
+<li>não mede a efetividade de suas cópias de segurança.</li>
+</ul>
+<p>O PPSI fornece estrutura e controles para que o órgão registre essas lacunas, priorize medidas, defina responsáveis e prazos e acompanhe sua implementação.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Conceito</th>
+<th>Diferença em relação ao PPSI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Política de segurança da informação</td>
+<td>É um instrumento normativo institucional que estabelece princípios e regras. O PPSI é um programa mais amplo, com governança, controles, diagnóstico e melhoria.</td>
+</tr>
+<tr>
+<td>Programa de governança em privacidade</td>
+<td>É um instrumento/documento voltado à organização das ações de privacidade e proteção de dados. É parte relacionada ao universo do PPSI, não seu sinônimo.</td>
+</tr>
+<tr>
+<td>Plano de trabalho</td>
+<td>Organiza medidas, responsáveis, prazos e recursos para determinado ciclo. É um instrumento de execução do programa.</td>
+</tr>
+<tr>
+<td>Sistema de Gestão de Segurança da Informação (SGSI)</td>
+<td>É um sistema de gestão estruturado, por exemplo, segundo a ISO/IEC 27001. Pode apoiar o PPSI, mas não se confunde com o programa federal.</td>
+</tr>
+<tr>
+<td>Plano de resposta a incidentes</td>
+<td>Trata da preparação e atuação diante de incidentes. É um componente operacional, não o programa inteiro.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Referências:</strong> Portaria SGD/MGI nº 9.511/2025; página oficial do PPSI 2.0; Lei nº 13.709/2018 (LGPD); Decreto nº 12.572/2025 (PNSI).</p></div></section><section class="sec" id="s3"><h3>3. O papel do MGI e da Secretaria de Governo Digital</h3><p>O <strong>MGI</strong> é o ministério responsável pela política de gestão e inovação no âmbito do Poder Executivo federal, incluindo iniciativas de governo digital. No PPSI, sua atuação ocorre especialmente por meio da <strong><mark>Secretaria de Governo Digital (SGD)</mark></strong>.</p>
+<p>A SGD:</p>
+<ul>
+<li>coordena e mantém o programa e seu framework;</li>
+<li>publica orientações, guias, modelos e instrumentos;</li>
+<li>estabelece ciclos e prioridades de implementação;</li>
+<li>promove disseminação de boas práticas;</li>
+<li>acompanha a evolução dos órgãos e entidades abrangidos;</li>
+<li>apoia a construção de capacidades institucionais.</li>
+</ul>
+<p>O <strong>SISP</strong> é o Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo federal. O escopo de aplicação do PPSI 2.0 definido pela Portaria SGD/MGI nº 9.511/2025 alcança órgãos e entidades da administração pública federal <mark>direta, autárquica e fundacional que possuam unidades integrantes do SISP</mark>.</p>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>A SGD publica um framework e estabelece um ciclo anual com medidas prioritárias. Um órgão integrante do SISP executa seu diagnóstico, elabora plano de trabalho e apresenta as informações nos períodos definidos. A SGD pode acompanhar a evolução consolidada, enquanto <mark>a responsabilidade pela implementação dos controles permanece no próprio órgão</mark>.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>MGI/SGD:</strong> coordenação e orientação do PPSI no âmbito do SISP.</li>
+<li><strong>GSI/PR:</strong> atuação estratégica e normativa em segurança da informação e cibernética no âmbito de suas competências, inclusive a PNSI e a coordenação de estruturas nacionais.</li>
+<li><strong>ANPD:</strong> autoridade responsável por zelar, implementar e fiscalizar o cumprimento da LGPD, nos termos legais; não é a gestora do PPSI.</li>
+<li><strong>Órgão participante:</strong> não é mero destinatário passivo. Deve organizar sua governança, realizar diagnóstico, planejar e implementar medidas.</li>
+</ul>
+<p><strong>Referências:</strong> Portaria SGD/MGI nº 9.511/2025; Decreto nº 12.572/2025; Lei nº 13.709/2018.</p></div><div class="box chk"><b class="t">Conferido em 1º/1/2027 (acréscimo ao seu material)</b><p>A ANPD passou de <i>Autoridade</i> para <b>Agência</b> Nacional de Proteção de Dados: a MP nº 1.317/2025 foi convertida na Lei nº 15.352, de 25/2/2026, que a transformou em agência reguladora. A sigla não mudou. Na LGPD, a expressão “autoridade nacional” continua definida no art. 5º, XIX. Fontes: <a href="https://www.camara.leg.br/noticias/1248401-entra-em-vigor-lei-que-cria-a-agencia-nacional-de-protecao-de-dados/" target="_blank" rel="noopener">Agência Câmara</a> e <a href="https://www2.camara.leg.br/legin/fed/lei/2026/lei-15352-25-fevereiro-2026-798731-publicacaooriginal-178208-pl.html" target="_blank" rel="noopener">texto da lei</a>.</p></div></section><section class="sec" id="s4"><h3>4. Evolução do PPSI: versão 1.0 e PPSI 2.0</h3><p>O PPSI foi instituído em 2023 e evoluiu para o <strong>PPSI 2.0</strong>, formalizado pela Portaria SGD/MGI nº 9.511, de 28 de outubro de 2025, com vigência a partir de 1º de janeiro de 2026.</p>
+<p>A versão 2.0 reforça a adoção de um framework de controles e medidas, o diagnóstico estruturado, a análise de lacunas, o planejamento e a implementação progressiva.</p>
+<h4>Marcos importantes</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Marco</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2023</td>
+<td>Ampliação do programa e dos ciclos de autodiagnóstico e planejamento.</td>
+</tr>
+<tr>
+<td>28/10/2025</td>
+<td>Publicação da Portaria SGD/MGI nº 9.511/2025, que institui o PPSI 2.0.</td>
+</tr>
+<tr>
+<td>01/01/2026</td>
+<td>Início da vigência do PPSI 2.0.</td>
+</tr>
+<tr>
+<td>14/01/2026</td>
+<td>Publicação da IN SGD/MGI nº 4/2026, disciplinando o ciclo de 2026.</td>
+</tr>
+<tr>
+<td>22/12/2026</td>
+<td>Data da Portaria SGD/MGI nº 10.195/2026 (altera a estrutura de governança) e da IN SGD/MGI nº 541/2026 (disciplina o ciclo de 2027). <span class="fix">ajustado</span></td>
+</tr>
+<tr>
+<td>30/12/2026</td>
+<td>Publicação dos dois atos no Diário Oficial da União. <span class="fix">ajustado</span></td>
+</tr>
+<tr>
+<td>01/01/2027</td>
+<td>Entrada em vigor dos atos do ciclo de 2027.</td>
+</tr>
+</tbody>
+</table></div>
+<h4>Pontos do ciclo de 2027 que merecem atenção</h4>
+<p>Conforme a comunicação oficial do MGI sobre os atos publicados em dezembro de 2026:</p>
+<ul>
+<li>o diagnóstico e o plano de trabalho têm entregas previstas para <strong><mark>março e setembro de 2027</mark></strong>;</li>
+<li>os dados dos integrantes da estrutura de governança devem ser atualizados <mark>sempre que houver alteração</mark>, sem aguardar as entregas periódicas;</li>
+<li>a partir da entrega de setembro de 2027, devem ser registradas evidências para medidas do segmento base declaradas como <strong>“Completo”</strong> ou <strong>“Aprimorado”</strong>, nas avaliações graduais, ou <strong>“Sim”</strong>, nas avaliações binárias;</li>
+<li>o nível considerado adequado para o plano de trabalho é <strong>“Aprimorado”</strong> para medidas graduais e <strong>“Sim”</strong> para medidas binárias;</li>
+<li>o planejamento plurianual continua possível, mediante justificativa;</li>
+<li>para 2027, foram priorizadas <mark>16 medidas de oito controles</mark> do segmento Segurança da Informação: controles <mark>4, 7, 9, 10, 12, 13, 16 e 17</mark>;</li>
+<li>as medidas priorizadas em 2026 passam à gestão contínua, em lógica cumulativa.</li>
+</ul>
+<div class="box trap"><p><strong>Pegadinha:</strong> a prioridade de um ciclo <mark>não significa que os demais controles deixem de existir</mark> ou possam ser ignorados. A priorização organiza a evolução; não elimina obrigações legais nem dispensa a gestão dos riscos relevantes do órgão.</p></div><div class="box chk"><b class="t">Conferido em 1º/1/2027 (acréscimo ao seu material)</b><p>Os dois atos do ciclo de 2027 são <b>datados de 22/12/2026</b> e foram <b>publicados em 30/12/2026</b>. A tabela original indicava publicação em 22/12; ela foi ajustada acima. As entregas de março e setembro, as 16 medidas dos 8 controles e a regra de evidências conferem com a <a href="https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/mgi-atualiza-regras-de-privacidade-e-seguranca-para-mais-de-250-orgaos-federais" target="_blank" rel="noopener">notícia oficial do MGI</a>.</p></div><div class="dg"><h4>Simulador: preciso registrar evidência no ciclo de 2027?</h4><p class="cap">Regra específica de evidências do ciclo de 2027.</p><div data-sim="evi"><div class="q"><span>A medida é do <b>segmento base</b>?</span><span class="yn" data-k="b"><button type="button" data-v="1" aria-pressed="false">Sim</button><button type="button" data-v="0" aria-pressed="false">Não</button></span></div><div class="q"><span>Foi declarada <b>“Completo” ou “Aprimorado”</b> (gradual) ou <b>“Sim”</b> (binária)?</span><span class="yn" data-k="n"><button type="button" data-v="1" aria-pressed="false">Sim</button><button type="button" data-v="0" aria-pressed="false">Não</button></span></div><div class="q"><span>A entrega é a de <b>setembro de 2027 ou posterior</b>?</span><span class="yn" data-k="s"><button type="button" data-v="1" aria-pressed="false">Sim</button><button type="button" data-v="0" aria-pressed="false">Não</button></span></div><div class="out" aria-live="polite">Marque as três condições (ligadas por E).</div></div><p class="cap" style="margin:10px 0 0">Nível considerado adequado no plano de trabalho: <b>“Aprimorado”</b> (graduais) e <b>“Sim”</b> (binárias).</p></div></section></div><div class="module" id="m2"><div class="mhead"><h2>8.2. Estrutura e diretrizes do PPSI</h2><button type="button" class="studied" data-m="m2" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s5"><h3>5. Objetivos do PPSI</h3><p>O objetivo central é <strong><mark>elevar a maturidade e a resiliência dos órgãos e entidades</mark> em privacidade e segurança da informação</strong>.</p>
+<p>Esse objetivo pode ser decomposto em resultados institucionais:</p>
+<ol>
+<li><strong>Proteção da informação e dos dados pessoais:</strong> reduzir exposição indevida, alteração não autorizada, perda, indisponibilidade e uso incompatível.</li>
+<li><strong>Conformidade:</strong> apoiar o atendimento à LGPD, à PNSI, às normas federais e às demais obrigações aplicáveis.</li>
+<li><strong>Governança:</strong> estabelecer papéis, responsabilidades, instâncias decisórias e prestação de contas.</li>
+<li><strong>Gestão de riscos:</strong> identificar ameaças, vulnerabilidades, impactos e riscos residuais.</li>
+<li><strong>Padronização:</strong> oferecer controles e métodos comuns para organizações com diferentes portes e capacidades.</li>
+<li><strong>Evolução contínua:</strong> acompanhar resultados, corrigir deficiências e aperfeiçoar controles.</li>
+<li><strong>Resiliência:</strong> fortalecer a prevenção, a detecção, a resposta e a recuperação diante de incidentes.</li>
+</ol>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>O órgão define como objetivo reduzir o risco de exposição de dados de cidadãos. Para isso, implanta inventário de dados, classificação da informação, revisão de acessos, criptografia, monitoramento e procedimento de resposta a incidentes. A realização de cursos, isoladamente, não atingiria todo o objetivo.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>Objetivo:</strong> resultado que se pretende alcançar.</li>
+<li><strong>Meta:</strong> <mark>resultado mensurável, com valor e prazo</mark>, como “revisar 100% das contas privilegiadas até dezembro”.</li>
+<li><strong>Controle:</strong> mecanismo destinado a modificar o risco, como revisão periódica de acessos.</li>
+<li><strong>Indicador:</strong> medida usada para acompanhar desempenho ou evolução, como percentual de contas privilegiadas revisadas.</li>
+<li><strong>Atividade:</strong> ação executada, como realizar uma revisão de permissões.</li>
+</ul></div></section><section class="sec" id="s6"><h3>6. As cinco frentes de atuação do PPSI</h3><p>O PPSI organiza sua atuação em cinco frentes: <strong><mark>Governança, Maturidade, Metodologia, Pessoas e Tecnologia</mark></strong>.</p>
+<h4>6.1. Governança</h4>
+<p>É a frente responsável por <mark>avaliar, direcionar e monitorar</mark> as ações do programa. Busca assegurar a entrega de benefícios, a otimização dos recursos e o engajamento das partes interessadas.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> uma instância de governança analisa os riscos mais relevantes, aprova prioridades e acompanha a execução do plano de trabalho.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> governança não é executar diretamente todas as tarefas técnicas. Ela direciona e supervisiona; a gestão e as equipes executam.</p></div>
+<h4>6.2. Maturidade</h4>
+<p>Responsável por diagnosticar o grau de implementação dos controles, sensibilizar continuamente a estrutura de governança e acompanhar a implementação conforme o plano de trabalho.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> o órgão avalia se a gestão de vulnerabilidades é inexistente, parcial, definida, medida ou continuamente aprimorada, conforme o modelo aplicável.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> maturidade não é quantidade de ferramentas adquiridas nem número bruto de controles documentados.</p></div>
+<h4>6.3. Metodologia</h4>
+<p>Responsável por definir e manter a estrutura de controles e medidas e por disseminar boas práticas por meio de guias, processos, modelos e procedimentos.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> a SGD disponibiliza modelo de política, guia de implementação de controles e método para diagnóstico.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> metodologia é o método e o conjunto de referências para executar; maturidade é o grau de evolução observado na organização.</p></div>
+<h4>6.4. Pessoas</h4>
+<p>Busca promover mudança cultural por sensibilização, conscientização e capacitação em todos os níveis organizacionais.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> servidores que tratam dados pessoais recebem treinamento sobre compartilhamento seguro, classificação e comunicação de incidentes.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> conscientização é tornar o indivíduo ciente dos riscos e comportamentos esperados; capacitação desenvolve conhecimentos e habilidades para executar atividades. Treinamento realizado não comprova, por si só, mudança de comportamento.</p></div>
+<h4>6.5. Tecnologia</h4>
+<p>Abrange a coordenação de iniciativas e instrumentos tecnológicos de apoio à segurança cibernética, incluindo identificação e disseminação de informações sobre vulnerabilidades e apoio à prevenção, ao tratamento e à resposta a incidentes. No arranjo do PPSI, destaca-se o <mark>Centro Integrado de Segurança Cibernética do Governo Digital (CISC GOV.BR)</mark>.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> informações sobre vulnerabilidades relevantes são disseminadas aos órgãos para apoiar a priorização de correções.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> tecnologia não substitui governança, processos ou pessoas. A aquisição de um SIEM, EDR ou ferramenta de varredura não demonstra, isoladamente, maturidade.</p></div><div class="dg"><h4>As cinco frentes do PPSI</h4><p class="cap">Programa coordenado pelo MGI, por meio da SGD.</p><div class="root">PPSI: elevar maturidade e resiliência</div><div class="stem"></div><div class="grid"><div class="node"><b>Governança</b>Avalia, direciona e monitora</div><div class="node"><b>Maturidade</b>Diagnostica e acompanha o plano</div><div class="node"><b>Metodologia</b>Controles, medidas, guias e modelos</div><div class="node"><b>Pessoas</b>Sensibilização, conscientização, capacitação</div><div class="node"><b>Tecnologia</b>Apoio cibernético; CISC GOV.BR</div></div></div></section><section class="sec" id="s7"><h3>7. Framework do PPSI: controles e medidas</h3><p>O framework é o conjunto estruturado de <strong><mark>controles e medidas de privacidade e segurança da informação</mark></strong> que orienta o diagnóstico e a implementação.</p>
+<ul>
+<li><strong>Controle:</strong> objetivo ou domínio de proteção que reúne medidas relacionadas.</li>
+<li><strong>Medida:</strong> ação, prática ou requisito concreto utilizado para implementar o controle.</li>
+<li><strong>Evidência:</strong> <mark>registro verificável</mark> que demonstra a execução ou existência da medida.</li>
+<li><strong>Diagnóstico:</strong> avaliação do estado de implementação.</li>
+<li><strong>Plano de trabalho:</strong> instrumento que organiza as medidas a implementar ou aprimorar.</li>
+</ul>
+<div class="box ex"><h4>Exemplo</h4>
+<p>Controle: gestão de contas e identidades.</p>
+<p>Possíveis medidas:</p>
+<ul>
+<li>manter processo formal de criação, alteração e exclusão de contas;</li>
+<li>revisar periodicamente os privilégios;</li>
+<li>restringir contas administrativas;</li>
+<li>registrar e monitorar atividades privilegiadas.</li>
+</ul>
+<p>Evidências possíveis:</p>
+<ul>
+<li>procedimento aprovado;</li>
+<li>relatório de revisão de acessos;</li>
+<li>registros de chamados de concessão e revogação;</li>
+<li>configuração técnica exportada;</li>
+<li>logs de auditoria.</li>
+</ul></div>
+<div class="box nc"><h4>Não confundir</h4>
+<p>Uma política que determina revisão trimestral de acessos é uma regra documental. O relatório de revisão é evidência de execução. A configuração do IAM é evidência técnica. Nenhuma dessas peças, isoladamente, necessariamente comprova que o processo é eficaz e contínuo.</p></div><div class="dg"><h4>Controle, medida e evidência</h4><p class="cap">Do domínio de proteção até o registro que prova a execução.</p><div class="root">Controle: gestão de contas e identidades</div><div class="stem"></div><div class="grid"><div class="node"><b>Medida 1</b>Processo de criação, alteração e exclusão de contas<br><i>Evidência: procedimento aprovado, chamados</i></div><div class="node"><b>Medida 2</b>Revisão periódica de privilégios<br><i>Evidência: relatório de revisão</i></div><div class="node"><b>Medida 3</b>Restringir contas administrativas<br><i>Evidência: configuração do IAM</i></div><div class="node"><b>Medida 4</b>Registrar e monitorar atividades privilegiadas<br><i>Evidência: logs de auditoria</i></div></div></div></section><section class="sec" id="s8"><h3>8. Diretrizes do PPSI</h3><p>As diretrizes devem ser compreendidas como orientações para a implementação coerente do programa. Entre as ideias centrais:</p>
+<ul>
+<li>atuação integrada entre privacidade e segurança da informação;</li>
+<li><mark>abordagem baseada em riscos</mark>;</li>
+<li>responsabilidades formalmente atribuídas;</li>
+<li>adoção de controles e medidas padronizados;</li>
+<li>evolução progressiva, com priorização;</li>
+<li>consideração dos recursos humanos, financeiros e tecnológicos;</li>
+<li>monitoramento e prestação de contas;</li>
+<li>produção de evidências;</li>
+<li>melhoria contínua;</li>
+<li>alinhamento às normas e aos referenciais aplicáveis.</li>
+</ul>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>Um órgão não deve priorizar automaticamente a implantação de uma ferramenta sofisticada apenas porque ela é tecnologicamente avançada. Deve avaliar o risco, a criticidade do serviço, a exposição, a capacidade de operação, os controles existentes e o custo-benefício.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>Diretriz:</strong> orientação geral que guia decisões.</li>
+<li><strong>Norma:</strong> regra formal que pode estabelecer obrigações e competências.</li>
+<li><strong>Procedimento:</strong> sequência operacional de atividades.</li>
+<li><strong>Padrão técnico:</strong> especificação técnica a ser seguida.</li>
+<li><strong>Controle:</strong> mecanismo que reduz ou administra risco.</li>
+</ul></div></section></div><div class="module" id="m3"><div class="mhead"><h2>8.3. Avaliação de maturidade</h2><button type="button" class="studied" data-m="m3" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s9"><h3>9. O que é maturidade institucional?</h3><p>Maturidade representa o grau de desenvolvimento, <mark>institucionalização, consistência, gestão e aprimoramento</mark> de processos e controles.</p>
+<p>Uma organização madura não apenas possui documentos ou ferramentas. Ela:</p>
+<ul>
+<li>executa os processos de forma consistente;</li>
+<li>atribui responsabilidades;</li>
+<li>utiliza critérios definidos;</li>
+<li>produz registros e evidências;</li>
+<li>mede resultados;</li>
+<li>identifica desvios;</li>
+<li>corrige falhas;</li>
+<li>melhora continuamente.</li>
+</ul>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>Dois órgãos possuem política de gestão de vulnerabilidades.</p>
+<ul>
+<li><strong>Órgão A:</strong> política aprovada, mas não há inventário confiável, prazos definidos nem acompanhamento de correções.</li>
+<li><strong>Órgão B:</strong> inventário automatizado, classificação por criticidade e exposição, responsáveis, SLAs, exceções aprovadas, métricas e verificação de correção.</li>
+</ul>
+<p>Embora ambos possuam uma política, o segundo demonstra maior institucionalização e capacidade de gestão.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Termo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Existência</td>
+<td>O controle ou documento está presente.</td>
+</tr>
+<tr>
+<td>Implementação</td>
+<td>A medida foi efetivamente colocada em prática.</td>
+</tr>
+<tr>
+<td>Capacidade</td>
+<td>A organização consegue executar o controle de modo estruturado.</td>
+</tr>
+<tr>
+<td>Maturidade</td>
+<td>Grau de desenvolvimento do controle, considerando implementação e capacidade.</td>
+</tr>
+<tr>
+<td>Efetividade</td>
+<td>O controle alcança o resultado pretendido e reduz o risco na prática.</td>
+</tr>
+<tr>
+<td>Conformidade</td>
+<td>Atendimento a requisitos legais, normativos ou internos aplicáveis.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Maturidade, conformidade e efetividade se relacionam, mas <mark>não são equivalentes</mark>. Um controle pode estar formalmente conforme e ser pouco efetivo; um processo tecnicamente eficiente pode não atender a uma obrigação legal.</p></div><div class="dg"><h4>Simulador: política, controle, eficácia e maturidade</h4><p class="cap">Responda às quatro condições e veja o que se pode afirmar. É um apoio didático, não uma escala oficial.</p><div data-sim="mat"><div class="q"><span>Há <b>política ou procedimento</b> aprovado?</span><span class="yn" data-k="p"><button type="button" data-v="1" aria-pressed="false">Sim</button><button type="button" data-v="0" aria-pressed="false">Não</button></span></div><div class="q"><span>A medida foi <b>efetivamente implementada</b>?</span><span class="yn" data-k="i"><button type="button" data-v="1" aria-pressed="false">Sim</button><button type="button" data-v="0" aria-pressed="false">Não</button></span></div><div class="q"><span>O controle <b>alcança o resultado</b> e reduz o risco?</span><span class="yn" data-k="e"><button type="button" data-v="1" aria-pressed="false">Sim</button><button type="button" data-v="0" aria-pressed="false">Não</button></span></div><div class="q"><span>É <b>repetido, medido e aprimorado</b> de forma institucional?</span><span class="yn" data-k="m"><button type="button" data-v="1" aria-pressed="false">Sim</button><button type="button" data-v="0" aria-pressed="false">Não</button></span></div><div class="out" aria-live="polite">Marque as respostas.</div></div></div></section><section class="sec" id="s10"><h3>10. Avaliação de maturidade no framework do PPSI</h3><p>O Guia do Framework de Privacidade e Segurança da Informação descreveu uma avaliação em profundidade que conecta implementação, capacidade, maturidade por controle e indicadores agregados.</p>
+<div class="box warn"><p><strong>Atenção:</strong> o guia 1.1.4, de dezembro de 2024, é referência metodológica importante para compreender a lógica histórica do framework. O PPSI 2.0 e os atos de cada ciclo podem atualizar controles, medidas, indicadores, critérios e calendário. Em uma avaliação real, <mark>deve prevalecer a versão vigente</mark> do framework e da instrução normativa do ciclo.</p></div>
+<h4>10.1. Etapas conceituais da avaliação</h4>
+<ol>
+<li><strong>Implementação:</strong> avalia-se o nível de implementação de cada medida.</li>
+<li><strong>Capacidade:</strong> avalia-se a capacidade do órgão de executar o controle ao qual as medidas estão associadas.</li>
+<li><strong>Maturidade por controle:</strong> <mark>combina-se a avaliação das medidas com a capacidade do controle</mark>.</li>
+<li><strong>Indicadores agregados:</strong> consolidam-se os resultados em indicadores de segurança da informação e de privacidade, conforme o modelo aplicável.</li>
+</ol>
+<div class="box ex"><h4>Exemplo</h4>
+<p>Para um controle de gestão de incidentes, o órgão verifica:</p>
+<ul>
+<li>se existe política e procedimento;</li>
+<li>se há equipe e responsáveis;</li>
+<li>se os eventos são registrados;</li>
+<li>se há classificação e escalonamento;</li>
+<li>se os exercícios são realizados;</li>
+<li>se indicadores são medidos;</li>
+<li>se lições aprendidas geram melhorias.</li>
+</ul>
+<p>Não basta responder “sim” porque existe um documento. É necessário verificar o nível real de implementação e a capacidade de execução.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<p>A avaliação de maturidade não é simplesmente uma auditoria de conformidade. Uma auditoria pode verificar se determinado requisito foi cumprido; a avaliação de maturidade procura compreender o grau de desenvolvimento e institucionalização das práticas. Os dois instrumentos podem utilizar evidências semelhantes.</p></div><div class="dg"><h4>Como a avaliação de maturidade se compõe</h4><p class="cap">Lógica conceitual do guia do framework (versão 1.1.4). O ciclo vigente pode atualizar critérios.</p><div class="flow"><div class="node"><b>Implementação</b>nível de cada <u>medida</u></div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Capacidade</b>aptidão para executar o <u>controle</u></div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Maturidade por controle</b>medidas + capacidade</div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Indicadores agregados</b>iSeg e iPriv, conforme o modelo</div></div></div></section><section class="sec" id="s11"><h3>11. Indicadores de maturidade: iSeg, iPriv e iBase</h3><p>No contexto do PPSI 2.0, são utilizados indicadores que distinguem dimensões relevantes:</p>
+<ul>
+<li><strong>iSeg:</strong> <mark>indicador de maturidade em segurança da informação</mark>.</li>
+<li><strong>iPriv:</strong> <mark>indicador de maturidade em privacidade</mark>.</li>
+<li><strong>iBase:</strong> indicador associado a medidas de <mark>estruturação básica para governança</mark> e instrumentos fundamentais de privacidade e segurança da informação, conforme a metodologia do ciclo de 2026 e sua continuidade no ciclo subsequente.</li>
+</ul>
+<p>Os indicadores <mark>não devem ser confundidos com uma certificação</mark>. São instrumentos de mensuração e acompanhamento da evolução institucional.</p>
+<div class="box ex"><h4>Exemplo</h4>
+<p>Um órgão pode apresentar:</p>
+<ul>
+<li>iSeg relativamente elevado, pois possui processos técnicos robustos;</li>
+<li>iPriv inferior, pois ainda não mapeou adequadamente tratamentos, bases legais e direitos dos titulares;</li>
+<li>iBase baixo, indicando fragilidade na estruturação de papéis e instrumentos essenciais.</li>
+</ul>
+<p>Essa diferença revela que segurança técnica e governança de privacidade podem evoluir em ritmos distintos.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>iSeg:</strong> não mede exclusivamente segurança cibernética operacional; refere-se à dimensão de segurança da informação do framework.</li>
+<li><strong>iPriv:</strong> não é uma nota de conformidade integral com a LGPD.</li>
+<li><strong>iBase:</strong> não é sinônimo de iSeg nem de iPriv; refere-se à base institucional e aos instrumentos fundamentais.</li>
+<li><strong>Indicador:</strong> sintetiza uma avaliação; não substitui a análise detalhada de cada controle.</li>
+</ul></div></section><section class="sec" id="s12"><h3>12. Capacidade e maturidade: distinção importante</h3><p><strong>Capacidade</strong> está relacionada à aptidão de executar um processo ou controle. <strong>Maturidade</strong> expressa o grau de desenvolvimento desse controle, considerando sua implementação e capacidade.</p>
+<p>Uma organização pode executar determinada atividade pontualmente, mas não possuir capacidade institucional consistente para repeti-la. Por exemplo, pode realizar um teste de restauração uma única vez, sem procedimento, responsável, periodicidade ou registro.</p>
+<div class="box ex"><h4>Exemplo</h4>
+<ul>
+<li>Capacidade baixa: o órgão consegue restaurar um backup apenas quando um técnico específico está disponível.</li>
+<li>Capacidade maior: há procedimento documentado, equipe treinada, ferramentas, responsabilidades e testes periódicos.</li>
+<li>Maturidade superior: além disso, o processo é medido, revisado, integrado à continuidade e aprimorado com base nos resultados.</li>
+</ul></div>
+<div class="box nc"><h4>Não confundir</h4>
+<p>Capacidade não significa apenas disponibilidade de recursos humanos ou tecnológicos. É a aptidão organizacional para executar o controle de modo estruturado. Maturidade não é apenas o resultado de um teste isolado.</p></div></section><section class="sec" id="s13"><h3>13. Instrumentos de avaliação de maturidade em privacidade</h3><p>A avaliação de privacidade deve verificar como o órgão administra o ciclo de vida dos dados pessoais e protege os direitos dos titulares.</p>
+<p>Instrumentos e fontes de avaliação incluem:</p>
+<h4>13.1. Inventário de operações de tratamento</h4>
+<p>Registra operações de tratamento, categorias de dados, titulares, finalidades, bases legais, compartilhamentos, sistemas, retenção e responsáveis.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> mapear que um sistema de benefícios coleta CPF, endereço, renda e dados de dependentes para finalidade legalmente definida.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> inventário de tratamento não é inventário de ativos de TI. Um sistema pode ser um ativo; o inventário de tratamento descreve as operações realizadas com dados pessoais.</p></div>
+<h4>13.2. Registro das operações de tratamento</h4>
+<p>O registro documenta as operações de tratamento realizadas pelo controlador e, quando aplicável, pelo operador, conforme o <mark>art. 37 da LGPD</mark>.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> registrar a coleta de dados, a consulta a bases externas, o compartilhamento com outro órgão e a eliminação ao fim do prazo aplicável.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> o registro das operações não é necessariamente uma lista de todos os bancos de dados ou servidores. Seu foco são as operações de tratamento.</p></div>
+<h4>13.3. Relatório de Impacto à Proteção de Dados Pessoais (RIPD)</h4>
+<p>Documentação do controlador que descreve processos de tratamento capazes de gerar riscos às liberdades civis e aos direitos fundamentais, bem como medidas, salvaguardas e mecanismos de mitigação. A ANPD pode determinar sua elaboração nos termos da LGPD.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> antes de implantar sistema de reconhecimento biométrico em larga escala, o órgão avalia riscos aos titulares, necessidade, proporcionalidade, segurança e salvaguardas.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong></p>
+<ul>
+<li>RIPD: foco nos riscos do tratamento de dados pessoais aos direitos e liberdades dos titulares.</li>
+<li>Avaliação de riscos de segurança: foco nos riscos à informação, aos ativos, aos serviços e à organização.</li>
+<li>Relatório de auditoria: apresenta achados e conclusões de auditoria; não substitui o RIPD.</li>
+</ul></div>
+<h4>13.4. Avaliação de bases legais, finalidade e necessidade</h4>
+<p>Verifica se cada operação possui hipótese legal adequada, finalidade legítima e delimitada e coleta limitada ao necessário.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> um formulário de inscrição solicita dados de saúde sem demonstrar necessidade ou base legal adequada. A avaliação pode recomendar retirar os campos ou justificar juridicamente o tratamento.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> <mark>consentimento não é a única base legal</mark> da LGPD. O Poder Público pode tratar dados com fundamento em hipóteses legais específicas, observados os requisitos da lei.</p></div>
+<h4>13.5. Avaliação de direitos dos titulares</h4>
+<p>Verifica se existem canais e processos para receber, autenticar, analisar e responder às solicitações dos titulares, nos limites legais.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> o órgão mantém procedimento para responder a pedidos de confirmação da existência de tratamento e de acesso aos dados.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> atender direitos dos titulares não significa necessariamente apagar qualquer dado a pedido. A eliminação pode ser limitada por obrigação legal de conservação ou outra hipótese legal.</p></div>
+<h4>13.6. Avaliação de compartilhamento e operadores</h4>
+<p>Verifica contratos, instruções, responsabilidades, finalidade, segurança e mecanismos de fiscalização de terceiros que tratam dados pessoais.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> contrato de nuvem define papéis, instruções de tratamento, controles, suboperadores, comunicação de incidentes e devolução ou eliminação de dados ao término.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> terceirizar a operação <mark>não elimina a responsabilidade legal do controlador</mark>. Controlador e operador têm papéis distintos, mas a contratação não afasta os deveres aplicáveis.</p></div>
+<h4>13.7. Avaliação de retenção e descarte</h4>
+<p>Verifica se dados são mantidos pelo tempo necessário e eliminados ou anonimizados quando cabível, respeitadas as hipóteses legais de conservação.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> registros de candidatos não aprovados são eliminados ou mantidos apenas pelo prazo e fundamento justificáveis.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> minimização não significa eliminar dados imediatamente; retenção pode ser necessária por obrigação legal, regulatória ou exercício regular de direitos.</p></div></section><section class="sec" id="s14"><h3>14. Instrumentos de avaliação de maturidade em segurança da informação</h3><h4>14.1. Inventário e classificação de ativos</h4>
+<p>Identifica ativos de informação, sistemas, serviços, equipamentos, dados, infraestrutura, dependências e responsáveis. A classificação considera valor, criticidade, sensibilidade e impacto.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> o órgão identifica que o sistema de arrecadação é crítico, processa dados pessoais e depende de infraestrutura compartilhada.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> inventário identifica o que existe; classificação atribui categorias e criticidade. Um inventário pode existir sem classificação adequada.</p></div>
+<h4>14.2. Avaliação de riscos</h4>
+<p>Analisa ameaças, vulnerabilidades, probabilidade, impacto e controles existentes para determinar o nível de risco.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> uma aplicação exposta à internet utiliza componente vulnerável e processa dados sensíveis. A avaliação considera explorabilidade, exposição, privilégio necessário, impacto e controles compensatórios.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> <mark>vulnerabilidade é uma fraqueza</mark>; ameaça é uma circunstância ou agente capaz de explorá-la; risco decorre da possibilidade de evento e suas consequências, consideradas as condições existentes.</p></div>
+<h4>14.3. Auditorias e avaliações de controles</h4>
+<p>Verificam desenho, implementação e funcionamento dos controles.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> amostra de contas administrativas é examinada para verificar aprovação, necessidade, MFA, rastreabilidade e revisão periódica.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> auditoria fornece avaliação independente conforme seu mandato e escopo; autoavaliação é conduzida pela própria organização. Uma não substitui automaticamente a outra.</p></div>
+<h4>14.4. Testes técnicos</h4>
+<p>Podem incluir varredura de vulnerabilidades, testes de invasão, análise de configuração, revisão de código, exercícios de segurança e testes de restauração.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> um teste de invasão identifica falha de controle de acesso em aplicação pública.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> varredura automatizada identifica possíveis vulnerabilidades; pentest procura validar explorabilidade dentro de escopo autorizado. <mark>Um resultado negativo em pentest não prova ausência</mark> de vulnerabilidades.</p></div>
+<h4>14.5. Indicadores operacionais</h4>
+<p>Exemplos:</p>
+<ul>
+<li>percentual de ativos inventariados;</li>
+<li>percentual de vulnerabilidades críticas corrigidas no prazo;</li>
+<li>tempo médio de detecção (MTTD);</li>
+<li>tempo médio de resposta ou contenção (MTTR, conforme definição adotada);</li>
+<li>percentual de contas privilegiadas com MFA;</li>
+<li>sucesso dos testes de restauração;</li>
+<li>cobertura de logs e monitoramento.</li>
+</ul>
+<div class="box nc"><p><strong>Não confundir:</strong> métrica é uma medida quantitativa; indicador é uma medida interpretada em relação a um objetivo ou critério. Um indicador isolado pode induzir comportamento inadequado se não considerar qualidade e contexto.</p></div></section><section class="sec" id="s15"><h3>15. Referenciais teóricos e modelos de maturidade</h3><p>O PPSI é um modelo federal próprio, mas dialoga com referenciais reconhecidos.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Referencial</th>
+<th>Aplicação principal</th>
+<th>O que oferece</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ISO/IEC 27001</td>
+<td>SGSI</td>
+<td>Requisitos para estabelecer, implementar, manter e melhorar um sistema de gestão de segurança da informação.</td>
+</tr>
+<tr>
+<td>ISO/IEC 27002</td>
+<td>Controles de segurança</td>
+<td>Orientações e conjunto de controles de referência.</td>
+</tr>
+<tr>
+<td>ISO/IEC 27701</td>
+<td>Gestão de informações de privacidade</td>
+<td>Na edição de 2025, é norma <strong>autônoma</strong> de sistema de gestão de privacidade; a de 2019 era extensão da ISO/IEC 27001. <span class="fix">atualizado</span></td>
+</tr>
+<tr>
+<td>NIST Cybersecurity Framework (CSF) 2.0</td>
+<td>Gestão de risco cibernético</td>
+<td>Funções <mark>Governar, Identificar, Proteger, Detectar, Responder e Recuperar</mark>.</td>
+</tr>
+<tr>
+<td>NIST SP 800-53</td>
+<td>Catálogo de controles</td>
+<td>Controles de segurança e privacidade para sistemas e organizações.</td>
+</tr>
+<tr>
+<td>CIS Critical Security Controls</td>
+<td>Priorização de controles técnicos e organizacionais</td>
+<td>Salvaguardas priorizadas para reduzir riscos cibernéticos.</td>
+</tr>
+<tr>
+<td>COBIT</td>
+<td>Governança e gestão de I&amp;T</td>
+<td>Objetivos de governança e gestão de informação e tecnologia.</td>
+</tr>
+<tr>
+<td>CMMI / modelos de capacidade</td>
+<td>Capacidade e melhoria de processos</td>
+<td>Níveis e critérios para avaliar institucionalização e evolução de processos.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box ex"><h4>Exemplo de aplicação conjunta</h4>
+<p>Um órgão pode utilizar:</p>
+<ul>
+<li>ISO/IEC 27001 para estruturar seu SGSI;</li>
+<li>ISO/IEC 27002 para orientar seleção de controles;</li>
+<li>NIST CSF 2.0 para organizar o ciclo de gestão de risco cibernético;</li>
+<li>LGPD e orientações da ANPD para privacidade;</li>
+<li>framework do PPSI para cumprir a metodologia e as entregas aplicáveis ao SISP.</li>
+</ul></div>
+<div class="box nc"><h4>Não confundir</h4>
+<p>O PPSI <mark>não é uma certificação ISO</mark>. A adoção de ISO/IEC 27001 não dispensa automaticamente o diagnóstico do PPSI. Da mesma forma, preencher o framework do PPSI não equivale a obter certificação ISO.</p></div></section></div><div class="module" id="m4"><div class="mhead"><h2>8.4. Identificação de lacunas e melhorias</h2><button type="button" class="studied" data-m="m4" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s16"><h3>16. Análise de lacunas (gap analysis)</h3><p>A <strong>análise de lacunas</strong> <mark>compara a situação atual com uma situação desejada</mark> ou requisito de referência e identifica o que falta implementar ou aprimorar.</p>
+<p>No PPSI, a análise de lacunas sucede o diagnóstico e identifica:</p>
+<ul>
+<li>medidas ainda não implementadas;</li>
+<li>medidas implementadas parcialmente;</li>
+<li>controles que precisam ser aprimorados;</li>
+<li>deficiências de governança;</li>
+<li>ausência de responsáveis, recursos ou evidências;</li>
+<li>riscos que permanecem acima do nível aceitável.</li>
+</ul>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>Requisito: contas privilegiadas devem ser controladas e monitoradas.</p>
+<p>Situação atual:</p>
+<ul>
+<li>contas administrativas compartilhadas;</li>
+<li>ausência de revisão periódica;</li>
+<li>MFA não aplicado em todos os acessos;</li>
+<li>logs sem revisão sistemática.</li>
+</ul>
+<p>Lacunas:</p>
+<ul>
+<li>inexistência de identidade individual para administradores;</li>
+<li>falta de processo de recertificação;</li>
+<li>cobertura incompleta de MFA;</li>
+<li>ausência de monitoramento e alertas.</li>
+</ul>
+<p>A análise não deve limitar-se a declarar “controle não implementado”; deve descrever a deficiência e sua consequência.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>Diagnóstico:</strong> identifica e avalia a situação atual.</li>
+<li><strong>Análise de lacunas:</strong> compara a situação atual com o esperado e explicita as diferenças.</li>
+<li><strong>Avaliação de riscos:</strong> estima consequências e possibilidade de eventos adversos.</li>
+<li><strong>Auditoria:</strong> examina evidências segundo critérios e objetivos definidos.</li>
+<li><strong>Plano de tratamento:</strong> define o que será feito para tratar riscos e lacunas.</li>
+</ul></div><div class="dg"><h4>O ciclo de execução no PPSI</h4><p class="cap">A última etapa realimenta a primeira (melhoria contínua).</p><div class="flow"><div class="node"><b>Diagnóstico</b>Qual é a situação atual?</div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Análise de lacunas</b>O que falta para o esperado?</div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Planejamento</b>Quem, quando, com que recursos?</div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Implementação</b>Executar as medidas</div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Acompanhamento</b>Indicadores e evidências</div></div><p class="cap" style="margin:10px 0 0;text-align:center">↺ novo diagnóstico</p></div></section><section class="sec" id="s17"><h3>17. Como identificar lacunas com qualidade</h3><p>Uma análise útil deve ser <mark>rastreável</mark>. Recomenda-se organizar cada achado com:</p>
+<ol>
+<li><strong>Critério:</strong> controle, medida, requisito legal ou objetivo esperado.</li>
+<li><strong>Condição atual:</strong> o que efetivamente existe.</li>
+<li><strong>Evidência:</strong> documento, configuração, registro, entrevista, log ou teste.</li>
+<li><strong>Lacuna:</strong> diferença entre a condição atual e o critério.</li>
+<li><strong>Risco/impacto:</strong> consequência possível da deficiência.</li>
+<li><strong>Causa:</strong> razão provável da lacuna, quando identificável.</li>
+<li><strong>Responsável:</strong> unidade ou agente responsável pela ação.</li>
+<li><strong>Prioridade:</strong> urgência e importância relativas.</li>
+<li><strong>Ação proposta:</strong> medida corretiva ou de aprimoramento.</li>
+</ol>
+<div class="box ex"><h4>Exemplo</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Registro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Critério</td>
+<td>Revisão periódica de acessos privilegiados</td>
+</tr>
+<tr>
+<td>Condição</td>
+<td>Não existe revisão formal</td>
+</tr>
+<tr>
+<td>Evidência</td>
+<td>Ausência de relatórios e procedimento; amostra de contas antigas</td>
+</tr>
+<tr>
+<td>Lacuna</td>
+<td>Privilégios não são recertificados</td>
+</tr>
+<tr>
+<td>Risco</td>
+<td>Acesso indevido, abuso de privilégio e persistência de contas desnecessárias</td>
+</tr>
+<tr>
+<td>Causa</td>
+<td>Falta de processo e de responsável definido</td>
+</tr>
+<tr>
+<td>Ação</td>
+<td>Instituir revisão trimestral, com aprovação dos gestores dos ativos</td>
+</tr>
+<tr>
+<td>Indicador</td>
+<td>Percentual de contas privilegiadas revisadas no período</td>
+</tr>
+</tbody>
+</table></div></div></section><section class="sec" id="s18"><h3>18. Priorização das lacunas</h3><p>Nem toda lacuna deve receber a mesma prioridade. A priorização deve considerar, entre outros fatores:</p>
+<ul>
+<li>impacto sobre cidadãos, direitos fundamentais e serviços públicos;</li>
+<li>criticidade do ativo ou serviço;</li>
+<li>exposição externa e superfície de ataque;</li>
+<li>presença de dados pessoais ou dados pessoais sensíveis;</li>
+<li>probabilidade e explorabilidade da ameaça;</li>
+<li>existência de exploração ativa;</li>
+<li>extensão do comprometimento potencial;</li>
+<li>obrigações legais e prazos;</li>
+<li>dependências técnicas;</li>
+<li>custo, esforço e disponibilidade de recursos;</li>
+<li>eficácia de controles compensatórios.</li>
+</ul>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>Uma vulnerabilidade crítica em servidor isolado, sem rota de acesso e com controle compensatório efetivo, pode exigir tratamento diferente de uma vulnerabilidade de severidade técnica inferior em serviço público exposto, explorada ativamente e que processa dados sensíveis.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<p><mark>Prioridade não é sinônimo de severidade técnica</mark>. A severidade da vulnerabilidade é um insumo; a prioridade institucional considera risco contextual, impacto, exposição, exploração e capacidade de mitigação.</p></div><div class="dg"><h4>Severidade não é prioridade</h4><p class="cap">Os dois casos do exemplo da seção 18.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><div class="node"><b>Severidade técnica: crítica</b>Servidor isolado<br>Sem rota de acesso<br>Controle compensatório efetivo<br><b style="color:var(--green)">→ pode esperar mais</b></div><div class="node"><b>Severidade técnica: inferior</b>Serviço público exposto<br>Exploração ativa<br>Dados sensíveis<br><b style="color:var(--red)">→ pode ter prioridade maior</b></div></div></div></section><section class="sec" id="s19"><h3>19. Planejamento de melhorias e plano de trabalho</h3><p>O planejamento transforma lacunas em ações executáveis, definindo:</p>
+<ul>
+<li>medida a implementar ou aprimorar;</li>
+<li>resultado esperado;</li>
+<li>responsável;</li>
+<li>prazo;</li>
+<li>recursos humanos, financeiros e tecnológicos;</li>
+<li>dependências;</li>
+<li>prioridade;</li>
+<li>evidência de conclusão;</li>
+<li>indicador de acompanhamento;</li>
+<li>risco residual e eventual aceitação formal.</li>
+</ul>
+<p>O PPSI prevê o planejamento como etapa posterior à análise de lacunas, <mark>considerando prazos e recursos disponíveis</mark>, inclusive orçamento e pessoal.</p>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>Lacuna: inexistência de processo formal de comunicação de incidentes.</p>
+<p>Plano:</p>
+<ol>
+<li>aprovar procedimento de comunicação;</li>
+<li>definir canais e critérios de severidade;</li>
+<li>estabelecer responsáveis e substitutos;</li>
+<li>integrar segurança, privacidade, jurídico, comunicação e continuidade;</li>
+<li>realizar exercício simulado;</li>
+<li>medir tempo de comunicação e registrar lições aprendidas.</li>
+</ol></div>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>Plano de ação:</strong> pode tratar uma lacuna ou problema específico.</li>
+<li><strong>Plano de trabalho do PPSI:</strong> organiza medidas e entregas do programa no ciclo aplicável.</li>
+<li><strong>Plano de tratamento de riscos:</strong> registra opções e ações para modificar riscos.</li>
+<li><strong>Plano de continuidade:</strong> orienta a manutenção ou retomada de atividades diante de interrupções.</li>
+<li><strong>Plano de resposta a incidentes:</strong> orienta a atuação diante de incidentes de segurança.</li>
+</ul>
+<p>Um mesmo projeto pode aparecer em mais de um desses instrumentos, mas os objetivos e critérios de cada documento são diferentes.</p></div></section><section class="sec" id="s20"><h3>20. Tratamento de riscos e melhoria contínua</h3><p>As opções clássicas de tratamento de riscos incluem:</p>
+<ul>
+<li><strong>mitigar/modificar:</strong> implementar controles para reduzir probabilidade ou impacto;</li>
+<li><strong>evitar:</strong> deixar de realizar a atividade que origina o risco;</li>
+<li><strong>compartilhar/transferir:</strong> distribuir parte do risco por contrato, seguro ou arranjo com terceiros, <mark>sem presumir que a responsabilidade legal desapareça</mark>;</li>
+<li><strong>aceitar/reter:</strong> manter o risco conscientemente, mediante autoridade competente e critérios definidos.</li>
+</ul>
+<p>A melhoria contínua pode ser organizada pelo ciclo <strong>PDCA</strong>:</p>
+<ul>
+<li>Plan: planejar;</li>
+<li>Do: executar;</li>
+<li>Check: verificar;</li>
+<li>Act: agir corretivamente e melhorar.</li>
+</ul>
+<div class="box ex"><h4>Exemplo</h4>
+<p>Após implantar MFA, o órgão verifica que contas de serviço continuam sem controles adequados. Na etapa de verificação, identifica a lacuna e ajusta o desenho, em vez de considerar a iniciativa concluída apenas porque MFA foi implantado para usuários humanos.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<p>Aceitação de risco não é ausência de decisão. Deve ser consciente, documentada, autorizada e revisitada. <mark>A aceitação não afasta obrigação legal</mark> nem autoriza violação de direitos.</p></div><div class="dg"><h4>Tratar o risco e melhorar sempre</h4><p class="cap">Quatro opções de tratamento e o ciclo PDCA.</p><div class="grid"><div class="node"><b>Mitigar</b>Controles reduzem probabilidade ou impacto</div><div class="node"><b>Evitar</b>Não realizar a atividade que origina o risco</div><div class="node"><b>Compartilhar</b>Contrato ou seguro; a responsabilidade legal não desaparece</div><div class="node"><b>Aceitar</b>Consciente, documentado, autorizado e revisto</div></div><div class="stem"></div><div class="flow"><div class="node"><b>Plan</b>planejar</div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Do</b>executar</div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Check</b>verificar</div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Act</b>corrigir e melhorar</div></div><p class="cap" style="margin:8px 0 0;text-align:center">↺ volta ao Plan</p></div></section></div><div class="module" id="m5"><div class="mhead"><h2>8.5. Normas e diretrizes federais</h2><button type="button" class="studied" data-m="m5" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s21"><h3>21. Hierarquia e natureza dos instrumentos</h3><p>Para interpretar corretamente o arcabouço federal, é essencial distinguir:</p>
+<ul>
+<li><strong>Lei:</strong> norma primária aprovada pelo processo legislativo.</li>
+<li><strong>Decreto:</strong> ato normativo do chefe do Poder Executivo, nos limites constitucionais e legais.</li>
+<li><strong>Portaria:</strong> ato administrativo normativo expedido por autoridade competente.</li>
+<li><strong>Instrução normativa:</strong> ato que detalha procedimentos, critérios ou regras de execução dentro da competência do órgão emissor.</li>
+<li><strong>Resolução:</strong> ato normativo de órgão colegiado ou autoridade competente, conforme sua base legal.</li>
+<li><strong>Política:</strong> instrumento que estabelece princípios, objetivos e diretrizes.</li>
+<li><strong>Estratégia:</strong> organiza objetivos, eixos e ações para implementar uma política ou orientar atuação.</li>
+<li><strong>Framework:</strong> estrutura de referência composta por domínios, controles, medidas ou práticas.</li>
+<li><strong>Guia:</strong> material orientativo; não tem automaticamente a mesma força vinculante de uma lei ou ato normativo.</li>
+</ul>
+<div class="box trap"><p><strong>Pegadinha:</strong> <mark>o nome do documento não determina sozinho sua força jurídica</mark>. É necessário verificar autoridade emissora, competência, fundamento, destinatários, conteúdo e publicação oficial.</p></div></section><section class="sec" id="s22"><h3>22. Normas estruturantes de proteção de dados e governo digital</h3><h4>22.1. Constituição Federal de 1988</h4>
+<p>A Constituição protege direitos fundamentais relevantes à privacidade e à informação, incluindo intimidade, vida privada, sigilo de comunicações, acesso à informação e proteção de dados pessoais (<mark>art. 5º, especialmente incisos X, XII, XIV, XXXIII e LXXIX</mark>, conforme o tema).</p>
+<div class="box ex"><p><strong>Exemplo:</strong> o órgão deve equilibrar transparência administrativa com proteção de dados pessoais, sem tratar a publicidade como autorização irrestrita para divulgar dados de cidadãos.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> publicidade administrativa e transparência não significam divulgação indiscriminada de dados pessoais.</p></div>
+<h4>22.2. Lei nº 13.709/2018 — LGPD</h4>
+<p>A Lei Geral de Proteção de Dados Pessoais disciplina o tratamento de dados pessoais por pessoas naturais e jurídicas, de direito público ou privado, com o objetivo de proteger direitos fundamentais de liberdade, privacidade e livre desenvolvimento da personalidade.</p>
+<p>Pontos relevantes:</p>
+<ul>
+<li>princípios do tratamento (art. 6º);</li>
+<li>bases legais (arts. 7º e 11);</li>
+<li>tratamento pelo Poder Público (arts. 23 a 30);</li>
+<li>direitos dos titulares (art. 18);</li>
+<li>registro das operações (art. 37);</li>
+<li>encarregado (art. 41);</li>
+<li>segurança e sigilo (arts. 46 a 49);</li>
+<li>comunicação de incidentes (art. 48);</li>
+<li>relatório de impacto (art. 38);</li>
+<li>sanções administrativas (art. 52).</li>
+</ul>
+<div class="box ex"><p><strong>Exemplo:</strong> órgão público que compartilha dados com outra entidade deve observar finalidade pública, competência, base legal, transparência e requisitos aplicáveis ao compartilhamento.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong></p>
+<ul>
+<li>dado pessoal: informação relacionada a pessoa natural identificada ou identificável;</li>
+<li>dado pessoal sensível: categoria especial definida no art. 5º, II, da LGPD;</li>
+<li>dado anonimizado: dado relativo a titular que não possa ser identificado, considerando meios técnicos razoáveis e disponíveis, nos termos legais;</li>
+<li>dado público: não deixa automaticamente de ser dado pessoal nem fica livre de qualquer regra de proteção.</li>
+</ul></div>
+<h4>22.3. Lei nº 12.527/2011 — Lei de Acesso à Informação (LAI)</h4>
+<p>Regula o acesso a informações públicas e estabelece transparência ativa e passiva, hipóteses de restrição e tratamento de informações pessoais.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> um pedido de acesso a processo administrativo deve ser analisado considerando publicidade, sigilos legais e proteção de informações pessoais.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> LAI e LGPD não são leis necessariamente antagônicas. Devem ser interpretadas de modo coordenado: <mark>transparência é regra</mark>, com proteção de dados e restrições legalmente previstas.</p></div>
+<h4>22.4. Lei nº 14.129/2021 — Lei do Governo Digital</h4>
+<p>Estabelece princípios, regras e instrumentos para o Governo Digital e para o aumento da eficiência pública, incluindo digitalização, interoperabilidade, simplificação e prestação digital de serviços.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> integração de sistemas públicos para reduzir exigência de documentos já disponíveis ao Estado deve ser acompanhada de controles de acesso, finalidade e proteção de dados.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> transformação digital não é apenas digitalizar formulários; envolve redesenho de serviços, integração, governança e segurança.</p></div>
+<h4>22.5. Lei nº 12.965/2014 — Marco Civil da Internet</h4>
+<p>Estabelece princípios, garantias, direitos e deveres para o uso da internet no Brasil, incluindo proteção da privacidade, proteção de dados pessoais e regras para registros.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> um serviço público que opera aplicação de internet deve observar os requisitos legais relativos a registros, privacidade e proteção de dados.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> Marco Civil não substitui a LGPD; os diplomas têm objetos e regimes próprios e complementares.</p></div>
+<h4>22.6. Lei nº 14.133/2021 — Lei de Licitações e Contratos Administrativos</h4>
+<p>É relevante para contratação de soluções e serviços de TIC, inclusive cláusulas de segurança, privacidade, gestão de riscos, fiscalização, continuidade e responsabilidades de fornecedores.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> contratação de serviço de nuvem deve considerar requisitos de segurança, localização e tratamento de dados quando juridicamente relevantes, subcontratação, auditoria, incidentes e saída contratual.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> a contratação de fornecedor não transfere automaticamente a responsabilidade institucional do órgão por governança, fiscalização e cumprimento das obrigações legais.</p></div></section><section class="sec" id="s23"><h3>23. Política Nacional de Segurança da Informação (PNSI)</h3><p>A <strong>PNSI</strong> foi instituída pelo <strong>Decreto nº 12.572, de 4 de agosto de 2025</strong>, que também dispõe sobre a governança da segurança da informação no âmbito da Administração Pública Federal.</p>
+<p>A PNSI tem por finalidade assegurar <mark>disponibilidade, integridade, confidencialidade e autenticidade</mark> da informação. A segurança da informação abrange:</p>
+<ul>
+<li>dados, ativos de informação e processos organizacionais;</li>
+<li>ambientes físicos e eletrônicos que contenham ativos;</li>
+<li>pessoas envolvidas no ciclo de vida da informação.</li>
+</ul>
+<p>Entre seus princípios estão:</p>
+<ul>
+<li>soberania nacional e priorização dos interesses nacionais;</li>
+<li>responsabilidade do poder público na coordenação de esforços;</li>
+<li>garantia de direitos fundamentais, incluindo privacidade, proteção de dados e acesso à informação;</li>
+<li>educação para desenvolvimento da cultura de segurança;</li>
+<li>atuação colaborativa;</li>
+<li>foco na gestão de riscos.</li>
+</ul>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>Um órgão protege não apenas servidores e redes, mas também documentos físicos, instalações, pessoas, processos de negócio e informações compartilhadas com terceiros.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>PNSI:</strong> política nacional de segurança da informação.</li>
+<li><strong>PPSI:</strong> programa do MGI/SGD voltado a elevar maturidade e resiliência em privacidade e segurança da informação nos órgãos abrangidos pelo SISP.</li>
+<li><strong>Política institucional de segurança:</strong> instrumento interno do órgão, alinhado às normas superiores e à sua realidade.</li>
+<li><strong>Segurança cibernética:</strong> dimensão da proteção relacionada ao ambiente digital; não esgota o escopo mais amplo da segurança da informação.</li>
+</ul>
+<p><strong>Atualização importante:</strong> o Decreto nº 12.572/2025 <mark>revogou o Decreto nº 9.637/2018</mark>, que instituía a geração anterior da PNSI, além de outros atos expressamente indicados no novo decreto. Portanto, não se deve citar o Decreto nº 9.637/2018 como se ainda fosse a norma instituidora vigente da PNSI.</p></div></section><section class="sec" id="s24"><h3>24. Política Nacional de Cibersegurança (PNCiber) e Estratégia Nacional de Cibersegurança (E-Ciber)</h3><p>O <strong><mark>Decreto nº 11.856/2023</mark></strong> instituiu a Política Nacional de Cibersegurança (PNCiber).</p>
+<p>A <strong>Estratégia Nacional de Cibersegurança (E-Ciber)</strong> foi instituída pelo <strong><mark>Decreto nº 12.573, de 4 de agosto de 2025</mark></strong>, estabelecendo diretrizes para implementação da PNCiber e substituindo a estratégia anterior publicada em 2020.</p>
+<p>A E-Ciber organiza objetivos, eixos temáticos e ações estratégicas relacionados, entre outros, a:</p>
+<ul>
+<li>governança;</li>
+<li>gestão de riscos;</li>
+<li>proteção de serviços essenciais;</li>
+<li>educação e capacitação;</li>
+<li>cooperação;</li>
+<li>inovação;</li>
+<li>comunicação de incidentes;</li>
+<li>tecnologias emergentes.</li>
+</ul>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>A estratégia nacional pode orientar a cooperação entre órgãos e setores para aumentar a resiliência de serviços essenciais, enquanto cada órgão traduz as orientações em controles, processos e planos próprios.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>PNCiber:</strong> política nacional que estabelece princípios e objetivos para a cibersegurança.</li>
+<li><strong>E-Ciber:</strong> estratégia que organiza diretrizes e ações para implementar a política.</li>
+<li><strong>PNSI:</strong> política mais ampla de segurança da informação, com foco também em ambientes físicos, pessoas, processos e informação em geral.</li>
+<li><strong>PPSI:</strong> programa administrativo do MGI/SGD voltado à maturidade de privacidade e segurança da informação dos órgãos do SISP.</li>
+</ul></div><div class="dg"><h4>Mapa das políticas nacionais e do PPSI</h4><p class="cap">Cada caixa tem ato e alcance próprios. A seta indica que a estratégia implementa a política.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><div class="node"><b>PNSI · Decreto 12.572/2025</b>Política de <u>segurança da informação</u>: dados, ambientes físicos e eletrônicos, pessoas, processos</div><div><div class="node"><b>PNCiber · Decreto 11.856/2023</b>Política de <u>cibersegurança</u></div><div style="text-align:center;color:var(--accent);font-weight:800">↓ implementada por</div><div class="node"><b>E-Ciber · Decreto 12.573/2025</b>Estratégia: objetivos, eixos e ações</div></div><div class="node"><b>PPSI · Portaria 9.511/2025</b>Programa (MGI/SGD) para órgãos do <u>SISP</u>: maturidade e resiliência em privacidade e segurança</div></div></div></section><section class="sec" id="s25"><h3>25. Normas e diretrizes do GSI/PR</h3><p>O Gabinete de Segurança Institucional da Presidência da República (GSI/PR), por meio de suas estruturas competentes, exerce papel relevante na coordenação e edição de normas e orientações federais de segurança da informação e cibernética.</p>
+<p>O arcabouço inclui atos e orientações sobre:</p>
+<ul>
+<li>estrutura de gestão de segurança da informação;</li>
+<li>gestão de riscos;</li>
+<li>tratamento de incidentes;</li>
+<li>segurança de redes e sistemas;</li>
+<li>segurança das informações classificadas;</li>
+<li>credenciamento e proteção de informações;</li>
+<li>atuação de equipes de prevenção, tratamento e resposta a incidentes.</li>
+</ul>
+<p>A <strong>Instrução Normativa GSI/PR nº 1/2020</strong> é referência histórica importante sobre a estrutura de gestão da segurança da informação nos órgãos e entidades da Administração Pública Federal. Sua aplicação deve ser conferida à luz da PNSI de 2025, dos atos posteriores e de eventuais alterações ou revogações específicas.</p>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>O órgão institui estrutura de gestão, designa responsável pela segurança da informação, define política, estabelece gestão de riscos e integra a atuação técnica com a alta administração.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<p>A existência de uma unidade de TI não significa que exista uma estrutura de governança de segurança da informação. A segurança precisa de autoridade, responsabilidades, processos e articulação com as áreas de negócio.</p></div></section><section class="sec" id="s26"><h3>26. Normas da ANPD relacionadas a incidentes</h3><p>A <strong>Resolução CD/ANPD nº 15/2024</strong> aprovou o Regulamento de Comunicação de Incidente de Segurança envolvendo dados pessoais.</p>
+<p>Em linhas gerais, o controlador deve avaliar se o incidente pode acarretar <mark>risco ou dano relevante aos titulares</mark> e, quando presentes os critérios regulamentares, comunicar a ANPD e os titulares no prazo e na forma previstos no regulamento.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> vazamento de base com dados pessoais e possibilidade de fraude exige avaliação documentada, contenção, investigação e análise da obrigação de comunicação.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong></p>
+<ul>
+<li><mark>todo evento de TI não é incidente de segurança</mark>;</li>
+<li>todo incidente de segurança não envolve necessariamente dados pessoais;</li>
+<li>nem todo incidente envolvendo dados pessoais produz automaticamente a mesma obrigação de comunicação: devem ser avaliados os critérios legais e regulamentares;</li>
+<li>comunicar internamente à equipe de resposta não substitui eventual comunicação externa exigida.</li>
+</ul></div><div class="box chk"><b class="t">Conferido em 1º/1/2027 (acréscimo ao seu material)</b><p>A Resolução nº 15/2024 fixa, como regra geral, <b>3 dias úteis</b> para a comunicação à ANPD e aos titulares (há prazos diferenciados, como para agentes de pequeno porte). O risco ou dano relevante exige possibilidade de afetar significativamente direitos <b>e</b>, cumulativamente, ao menos um dos critérios do simulador abaixo. Fontes: <a href="https://www.normasbrasil.com.br/norma/?id=458235" target="_blank" rel="noopener">texto da resolução</a> e <a href="https://www.mayerbrown.com/pt/insights/publications/2024/05/anpd-approves-data-breach-notifying-regulation" target="_blank" rel="noopener">resumo Mayer Brown</a>.</p></div><div class="dg"><h4>Simulador: comunicar o incidente à ANPD e aos titulares?</h4><p class="cap">Evento, incidente e dados pessoais seguem seu material. O detalhamento do risco relevante vem da Resolução CD/ANPD nº 15/2024 (acréscimo).</p><div data-sim="inc"><div class="q"><span>O evento <b>compromete ou ameaça</b> a segurança (é um incidente)?</span><span class="yn" data-k="ev"><button type="button" data-v="1" aria-pressed="false">Sim</button><button type="button" data-v="0" aria-pressed="false">Não</button></span></div><div class="q"><span>O incidente envolve <b>dados pessoais</b>?</span><span class="yn" data-k="dp"><button type="button" data-v="1" aria-pressed="false">Sim</button><button type="button" data-v="0" aria-pressed="false">Não</button></span></div><div class="q"><span>Pode <b>afetar significativamente</b> interesses e direitos fundamentais dos titulares?</span><span class="yn" data-k="af"><button type="button" data-v="1" aria-pressed="false">Sim</button><button type="button" data-v="0" aria-pressed="false">Não</button></span></div><p style="margin:10px 0 4px"><b>E</b> envolve pelo menos um destes (ligados por OU):</p><div class="chips" data-crit><button type="button" class="chip" aria-pressed="false">Dados sensíveis</button><button type="button" class="chip" aria-pressed="false">Crianças, adolescentes ou idosos</button><button type="button" class="chip" aria-pressed="false">Dados financeiros</button><button type="button" class="chip" aria-pressed="false">Dados de autenticação</button><button type="button" class="chip" aria-pressed="false">Sigilo legal, judicial ou profissional</button><button type="button" class="chip" aria-pressed="false">Larga escala</button></div><div class="out" aria-live="polite">Comece pela primeira pergunta.</div></div></div></section><section class="sec" id="s27"><h3>27. Normas federais e sua relação com o PPSI: quadro de revisão</h3><div class="tw"><table>
+<thead>
+<tr>
+<th>Instrumento</th>
+<th>Tema central</th>
+<th>Relação com o conteúdo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Constituição Federal</td>
+<td>Direitos fundamentais, privacidade, dados pessoais, acesso à informação</td>
+<td>Fundamento constitucional da proteção e da transparência.</td>
+</tr>
+<tr>
+<td>Lei nº 13.709/2018</td>
+<td>Proteção de dados pessoais</td>
+<td>Regras de tratamento, direitos, segurança e responsabilização.</td>
+</tr>
+<tr>
+<td>Lei nº 12.527/2011</td>
+<td>Acesso à informação</td>
+<td>Transparência e restrições de acesso.</td>
+</tr>
+<tr>
+<td>Lei nº 14.129/2021</td>
+<td>Governo Digital</td>
+<td>Digitalização, serviços e transformação digital.</td>
+</tr>
+<tr>
+<td>Lei nº 12.965/2014</td>
+<td>Marco Civil da Internet</td>
+<td>Direitos, garantias e deveres no uso da internet.</td>
+</tr>
+<tr>
+<td>Decreto nº 9.203/2017</td>
+<td>Política de governança da Administração Pública federal direta, autárquica e fundacional</td>
+<td>Governança pública, liderança, estratégia e controle.</td>
+</tr>
+<tr>
+<td>Decreto nº 11.856/2023</td>
+<td>PNCiber</td>
+<td>Política nacional de cibersegurança.</td>
+</tr>
+<tr>
+<td>Decreto nº 12.572/2025</td>
+<td>PNSI</td>
+<td>Política Nacional de Segurança da Informação e governança no âmbito federal.</td>
+</tr>
+<tr>
+<td>Decreto nº 12.573/2025</td>
+<td>E-Ciber</td>
+<td>Estratégia Nacional de Cibersegurança.</td>
+</tr>
+<tr>
+<td>Portaria SGD/MGI nº 9.511/2025</td>
+<td>PPSI 2.0</td>
+<td>Instituição do programa e framework no escopo definido.</td>
+</tr>
+<tr>
+<td>IN SGD/MGI nº 4/2026</td>
+<td>Ciclo 2026 do PPSI</td>
+<td>Regras específicas daquele ciclo.</td>
+</tr>
+<tr>
+<td>Portaria SGD/MGI nº 10.195/2026</td>
+<td>Governança do PPSI</td>
+<td>Altera o capítulo de governança da Portaria nº 9.511/2025.</td>
+</tr>
+<tr>
+<td>IN SGD/MGI nº 541/2026</td>
+<td>Ciclo 2027 do PPSI</td>
+<td>Regras específicas do ciclo 2027.</td>
+</tr>
+<tr>
+<td>Resolução CD/ANPD nº 15/2024</td>
+<td>Incidentes com dados pessoais</td>
+<td>Regulamento de comunicação de incidentes.</td>
+</tr>
+<tr>
+<td>Normas GSI/PR</td>
+<td>Segurança da informação e cibernética</td>
+<td>Estrutura, requisitos e orientações no âmbito de competência do GSI.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box trap"><p><strong>Cuidado em prova:</strong> <mark>não misture a data de publicação com a data de entrada em vigor</mark>. A Portaria nº 9.511/2025 foi publicada em outubro de 2025, mas sua vigência começou em 1º de janeiro de 2026. Os atos do ciclo de 2027 foram publicados em dezembro de 2026 e entram em vigor em 1º de janeiro de 2027.</p></div></section></div><div class="module" id="m6"><div class="mhead"><h2>8.6. Governança de segurança da informação</h2><button type="button" class="studied" data-m="m6" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s28"><h3>28. Conceito de governança de segurança da informação</h3><p>Governança de segurança da informação é o conjunto de estruturas, autoridades, processos e mecanismos pelos quais a organização <strong><mark>avalia, direciona e monitora</mark></strong> a segurança da informação, assegurando alinhamento aos objetivos institucionais, gestão de riscos, uso adequado de recursos e responsabilização.</p>
+<p>A governança deve assegurar que segurança:</p>
+<ul>
+<li>seja tratada como tema institucional, não apenas técnico;</li>
+<li>esteja alinhada aos objetivos e à missão do órgão;</li>
+<li>tenha patrocínio da alta administração;</li>
+<li>possua papéis e responsabilidades definidos;</li>
+<li>seja baseada em riscos;</li>
+<li>receba recursos proporcionais às necessidades;</li>
+<li>tenha resultados monitorados e reportados;</li>
+<li>seja integrada à gestão de privacidade, continuidade, riscos, contratações e integridade.</li>
+</ul>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>A alta administração recebe relatório trimestral com riscos críticos, incidentes relevantes, vulnerabilidades fora do prazo, situação de continuidade e evolução do PPSI. Com base nesses dados, decide prioridades e recursos.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>Governança:</strong> avalia, direciona e monitora.</li>
+<li><strong>Gestão:</strong> planeja, executa e controla atividades.</li>
+<li><strong>Operação:</strong> realiza tarefas técnicas, como administrar firewall, aplicar patches e analisar alertas.</li>
+<li><strong>Auditoria:</strong> fornece avaliação independente sobre controles e processos, conforme seu mandato.</li>
+</ul></div><div class="dg"><h4>Quem faz o quê</h4><p class="cap">Governança dirige e supervisiona; gestão executa; a auditoria avalia com independência.</p><div class="svgw"><svg viewBox="0 0 640 330" role="img" aria-label="Governança direciona a gestão, que coordena a operação; a gestão devolve resultados; auditoria avalia de fora">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2"><rect x="60" y="10" width="340" height="66" rx="8"/><rect x="60" y="138" width="340" height="66" rx="8"/><rect x="60" y="256" width="340" height="66" rx="8"/></g>
+<rect x="470" y="138" width="160" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+<g fill="currentColor" text-anchor="middle"><g font-size="17" font-weight="700"><text x="230" y="38">Governança</text><text x="230" y="166">Gestão</text><text x="230" y="284">Operação</text><text x="550" y="166">Auditoria</text></g>
+<g font-size="13"><text x="230" y="60">avalia · direciona · monitora</text><text x="230" y="188">planeja · executa · controla</text><text x="230" y="306">firewall · patches · alertas</text><text x="550" y="188">visão independente</text></g>
+<g font-size="12"><text x="118" y="112">direciona</text><text x="342" y="112">presta contas</text><text x="118" y="235">coordena</text><text x="342" y="235">informa</text></g></g>
+<g stroke="currentColor" stroke-width="1.8" fill="none" marker-end="url(#ah)"><path d="M160 76V136"/><path d="M290 138V78"/><path d="M160 204V254"/><path d="M290 256V206"/><path d="M470 171H402"/><path d="M550 138Q540 45 402 43"/></g></svg></div></div></section><section class="sec" id="s29"><h3>29. Estruturas, papéis e responsabilidades</h3><p>Uma governança efetiva precisa estabelecer quem decide, quem coordena, quem executa, quem fiscaliza e quem deve ser consultado.</p>
+<p>No contexto do PPSI 2.0, são especialmente relevantes:</p>
+<ul>
+<li>estrutura de governança do PPSI;</li>
+<li>gestor de segurança da informação;</li>
+<li>encarregado pelo tratamento de dados pessoais;</li>
+<li>responsável setorial pela gestão da integridade;</li>
+<li>gestores de TI e de negócio;</li>
+<li>proprietários de ativos e responsáveis por processos;</li>
+<li>alta administração e instâncias colegiadas pertinentes.</li>
+</ul>
+<h4>29.1. Alta administração</h4>
+<p>Define direção, patrocina a iniciativa, aprova políticas e prioridades, assegura recursos e acompanha riscos relevantes.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> aprova a política institucional e decide que determinado serviço crítico terá prioridade de investimento em continuidade.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> a alta administração não precisa executar tarefas técnicas; deve garantir direção, autoridade e condições institucionais.</p></div>
+<h4>29.2. Gestor de segurança da informação</h4>
+<p>Coordena a temática de segurança da informação, apoia a avaliação de riscos, orienta controles, articula áreas e acompanha medidas sob sua responsabilidade.</p>
+<p>No ciclo de 2027, a atualização normativa esclarece que o gestor de segurança da informação <mark>conduz o diagnóstico das medidas relacionadas à temática de segurança</mark>, inclusive medidas de estruturação básica e instrumentos fundamentais que tratem dessa temática.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> coordena o diagnóstico dos controles de segurança, consolida evidências e articula com TI e áreas de negócio.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> gestor de segurança não é necessariamente o administrador de redes, o chefe da TI ou o encarregado de dados. As funções podem interagir, mas são conceitualmente distintas.</p></div>
+<h4>29.3. Encarregado pelo tratamento de dados pessoais</h4>
+<p>Atua como <mark>canal de comunicação entre controlador, titulares e ANPD</mark> e exerce as atribuições previstas na LGPD e na regulamentação aplicável.</p>
+<p>No PPSI, <mark>conduz o diagnóstico das medidas relacionadas à privacidade</mark>, conforme a atualização da governança para 2027.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> coordena avaliação de inventário de tratamentos, transparência, atendimento aos titulares e RIPD.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> o encarregado não substitui o controlador nem assume sozinho a responsabilidade institucional pelo tratamento. O controlador continua responsável pelas decisões referentes ao tratamento.</p></div>
+<h4>29.4. Responsável setorial pela gestão da integridade</h4>
+<p>No arranjo atualizado do PPSI, articula-se com unidades do órgão para obter informações sobre medidas de estruturação básica e instrumentos fundamentais de governança, que podem subsidiar ações do programa de integridade e a gestão de riscos para a integridade relacionados à privacidade e à segurança da informação.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> identifica risco de manipulação indevida de cadastros por agente com conflito de interesses e articula medidas de integridade com controles de acesso e rastreabilidade.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> integridade, nesse contexto, não significa apenas integridade de dados (ausência de alteração indevida). Gestão da integridade também se relaciona à prevenção de fraude, corrupção e desvios de conduta.</p></div>
+<h4>29.5. Gestor de TI e proprietários de ativos</h4>
+<p>Fornecem conhecimento técnico e de negócio para identificar ativos, dependências, riscos, controles e impactos.</p>
+<div class="box ex"><p><strong>Exemplo:</strong> o proprietário do sistema define criticidade e requisitos de negócio; a equipe de TI informa arquitetura, dependências e controles técnicos.</p></div>
+<div class="box nc"><p><strong>Não confundir:</strong> propriedade do ativo não significa propriedade pessoal dos dados. A responsabilidade deve ser definida institucionalmente.</p></div><div class="box chk"><b class="t">Conferido em 1º/1/2027 (acréscimo ao seu material)</b><p>A cobertura da Portaria nº 10.195/2026 informa que, quando as medidas de governança envolverem ao mesmo tempo segurança e privacidade, gestor de segurança e encarregado elaboram <b>em conjunto</b> diagnósticos e planos de trabalho. Confirme a redação no DOU. Fonte: <a href="https://capitaldigital.com.br/mgi-redefine-responsabilidades-pela-seguranca-digital-do-governo-federal/" target="_blank" rel="noopener">Capital Digital</a>.</p></div></section><section class="sec" id="s30"><h3>30. Governança das iniciativas de segurança da informação</h3><p>Governar iniciativas significa estabelecer critérios para selecionar, autorizar, priorizar, financiar, executar e monitorar projetos e ações.</p>
+<p>Uma iniciativa pode ser:</p>
+<ul>
+<li>implantação de MFA;</li>
+<li>modernização de backup;</li>
+<li>centralização de logs;</li>
+<li>gestão de vulnerabilidades;</li>
+<li>classificação da informação;</li>
+<li>resposta a incidentes;</li>
+<li>adequação à LGPD;</li>
+<li>segurança de fornecedores;</li>
+<li>capacitação de servidores.</li>
+</ul>
+<p>A governança deve avaliar:</p>
+<ol>
+<li>alinhamento estratégico;</li>
+<li>risco que a iniciativa reduz;</li>
+<li>impacto sobre serviços e cidadãos;</li>
+<li>obrigações legais;</li>
+<li>custo e benefício;</li>
+<li>dependências;</li>
+<li>recursos e capacidade de execução;</li>
+<li>prazo e critérios de sucesso;</li>
+<li>riscos residuais;</li>
+<li>necessidade de manutenção após implantação.</li>
+</ol>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>O órgão possui orçamento para apenas duas iniciativas no semestre. A governança compara risco de indisponibilidade do sistema de pagamentos e risco de exposição de dados pessoais, considerando impacto, exposição, obrigações e controles existentes. A decisão é documentada e acompanhada.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<p>A lista de projetos de TI não é necessariamente um portfólio de segurança. Uma iniciativa só deve ser tratada como prioritária após avaliação de seu objetivo, risco, dependências e benefício institucional.</p></div></section><section class="sec" id="s31"><h3>31. Acompanhamento e monitoramento das iniciativas</h3><p>Monitorar significa acompanhar execução, resultados, riscos, desvios e necessidade de correção.</p>
+<p>Instrumentos:</p>
+<ul>
+<li>indicadores e metas;</li>
+<li>relatórios periódicos;</li>
+<li>painéis de acompanhamento;</li>
+<li>reuniões de governança;</li>
+<li>registro de riscos e decisões;</li>
+<li>evidências de implementação;</li>
+<li>auditorias e avaliações;</li>
+<li>acompanhamento de planos de ação;</li>
+<li>análise de incidentes e lições aprendidas.</li>
+</ul>
+<div class="box ex"><h4>Exemplos de indicadores</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>O que permite observar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Percentual de medidas do PPSI implementadas</td>
+<td>Evolução da execução do framework.</td>
+</tr>
+<tr>
+<td>Percentual de medidas com evidência válida</td>
+<td>Rastreabilidade das declarações de implementação.</td>
+</tr>
+<tr>
+<td>Vulnerabilidades críticas vencidas</td>
+<td>Exposição residual a falhas prioritárias.</td>
+</tr>
+<tr>
+<td>Tempo médio de detecção</td>
+<td>Capacidade de identificar eventos ou incidentes.</td>
+</tr>
+<tr>
+<td>Tempo de contenção</td>
+<td>Agilidade para limitar a propagação ou impacto.</td>
+</tr>
+<tr>
+<td>Taxa de sucesso de restauração</td>
+<td>Capacidade prática de recuperar dados e serviços.</td>
+</tr>
+<tr>
+<td>Percentual de fornecedores críticos avaliados</td>
+<td>Cobertura da gestão de riscos de terceiros.</td>
+</tr>
+<tr>
+<td>Percentual de contas privilegiadas revisadas</td>
+<td>Efetividade do processo de controle de privilégios.</td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>A iniciativa de gestão de vulnerabilidades está “90% concluída”, mas o indicador de vulnerabilidades críticas fora do prazo continua elevado. A governança deve investigar se a iniciativa está entregando <mark>redução de risco, e não apenas percentual de tarefas concluídas</mark>.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>Monitoramento de projeto:</strong> acompanha prazo, custo, escopo e entregas.</li>
+<li><strong>Monitoramento de segurança:</strong> observa eventos, alertas e comportamentos técnicos.</li>
+<li><strong>Monitoramento de risco:</strong> acompanha exposição e mudanças nas condições de risco.</li>
+<li><strong>Avaliação de efetividade:</strong> verifica se o controle realmente produz o efeito pretendido.</li>
+</ul></div></section></div><div class="module" id="m7"><div class="mhead"><h2>8.7. Evolução da capacidade institucional</h2><button type="button" class="studied" data-m="m7" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s32"><h3>32. Capacidade institucional de cibersegurança</h3><p>Capacidade institucional é a aptidão organizacional, técnica e operacional para realizar atividades de segurança de forma coordenada, repetível e sustentável.</p>
+<p>Não depende exclusivamente da existência de ferramentas. Exige:</p>
+<ul>
+<li>pessoas qualificadas;</li>
+<li>papéis e autoridade;</li>
+<li>processos documentados;</li>
+<li>tecnologia adequada;</li>
+<li>informação confiável;</li>
+<li>integração entre áreas;</li>
+<li>recursos;</li>
+<li>exercícios e testes;</li>
+<li>métricas e melhoria.</li>
+</ul>
+<p>A avaliação da capacidade deve considerar quatro funções fundamentais: <strong><mark>prevenção, detecção, resposta e recuperação</mark></strong>.</p>
+<p>Essas funções se relacionam ao ciclo de gestão de incidentes e encontram correspondência conceitual no NIST CSF 2.0: Governar, Identificar, Proteger, Detectar, Responder e Recuperar. O NIST CSF também evidencia que governança e identificação atravessam e orientam as demais atividades.</p></section><section class="sec" id="s33"><h3>33. Prevenção de incidentes cibernéticos</h3><p>Prevenção é a capacidade de reduzir a probabilidade de ocorrência de incidentes e limitar a superfície de ataque antes que o evento se concretize.</p>
+<p>Abrange:</p>
+<ul>
+<li>gestão de ativos e inventário;</li>
+<li>gestão de vulnerabilidades e correções;</li>
+<li>hardening;</li>
+<li>controle de acesso e privilégio mínimo;</li>
+<li>MFA;</li>
+<li>segmentação de redes;</li>
+<li>segurança de aplicações e desenvolvimento;</li>
+<li>proteção de endpoints;</li>
+<li>gestão de fornecedores;</li>
+<li>conscientização;</li>
+<li>gestão de configuração;</li>
+<li>cópias de segurança protegidas;</li>
+<li>arquitetura segura.</li>
+</ul>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>O órgão mantém inventário de ativos expostos, aplica correções prioritárias, utiliza MFA em contas privilegiadas, restringe tráfego entre segmentos e realiza revisão de configurações.</p></div>
+<h4>Como avaliar a capacidade preventiva</h4>
+<p>Perguntas úteis:</p>
+<ul>
+<li>O órgão conhece seus ativos críticos?</li>
+<li>Identifica vulnerabilidades de forma contínua?</li>
+<li>Prioriza correções com base em risco?</li>
+<li>Há responsáveis e prazos?</li>
+<li>Contas privilegiadas são controladas?</li>
+<li>A arquitetura reduz movimentação lateral?</li>
+<li>Fornecedores críticos são avaliados?</li>
+<li>Existem testes de segurança antes da entrada em produção?</li>
+</ul>
+<div class="box nc"><h4>Não confundir</h4>
+<p>Prevenção não significa eliminar a possibilidade de incidentes. <mark>Nenhum conjunto de controles garante risco zero</mark>. A prevenção reduz probabilidade e/ou impacto, mas deve ser complementada por detecção, resposta e recuperação.</p></div></section><section class="sec" id="s34"><h3>34. Detecção de incidentes cibernéticos</h3><p>Detecção é a capacidade de identificar eventos anômalos, indicadores de comprometimento e incidentes com rapidez suficiente para permitir investigação e contenção.</p>
+<p>Abrange:</p>
+<ul>
+<li>coleta e centralização de logs;</li>
+<li>monitoramento de redes, endpoints e aplicações;</li>
+<li>SIEM e correlação de eventos;</li>
+<li>EDR/XDR;</li>
+<li>IDS/IPS;</li>
+<li>inteligência de ameaças;</li>
+<li>análise comportamental;</li>
+<li>alertas e casos de uso;</li>
+<li>sincronização de tempo;</li>
+<li>retenção e integridade dos registros;</li>
+<li>procedimentos de triagem e escalonamento.</li>
+</ul>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>Uma conta administrativa realiza autenticação incomum, acessa grande volume de arquivos e tenta desativar mecanismos de proteção. O SIEM correlaciona os eventos, gera alerta e aciona a equipe responsável.</p></div>
+<h4>Como avaliar a capacidade de detecção</h4>
+<ul>
+<li>Os ativos críticos geram logs?</li>
+<li>Os logs são centralizados e protegidos?</li>
+<li>Há cobertura de endpoints, rede, identidade e aplicações?</li>
+<li>Os alertas são priorizados?</li>
+<li>Existe equipe responsável por triagem?</li>
+<li>Há casos de uso testados?</li>
+<li>O órgão mede tempo de detecção?</li>
+<li>Há mecanismos para detectar desativação de controles?</li>
+</ul>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>Evento:</strong> ocorrência observável em sistema ou rede.</li>
+<li><strong>Alerta:</strong> sinal produzido por ferramenta ou processo que requer análise.</li>
+<li><strong>Incidente:</strong> evento ou conjunto de eventos que compromete ou ameaça comprometer a segurança.</li>
+<li><strong>Indicador de comprometimento (IoC):</strong> artefato ou sinal associado a possível atividade maliciosa.</li>
+</ul>
+<p><mark>Um alerta não é automaticamente um incidente confirmado</mark>. A triagem e a investigação são necessárias.</p></div></section><section class="sec" id="s35"><h3>35. Resposta a incidentes cibernéticos</h3><p>Resposta é a capacidade de analisar, coordenar e executar ações para conter, erradicar e administrar os efeitos de um incidente.</p>
+<p>Abrange:</p>
+<ul>
+<li>plano e procedimentos de resposta;</li>
+<li>equipe ou estrutura responsável;</li>
+<li>classificação e priorização;</li>
+<li>comunicação e escalonamento;</li>
+<li>preservação de evidências;</li>
+<li>contenção;</li>
+<li>erradicação;</li>
+<li>análise de causa;</li>
+<li>coordenação com áreas jurídica, privacidade, comunicação, negócio e fornecedores;</li>
+<li>comunicação a autoridades e titulares, quando exigida;</li>
+<li>registro e lições aprendidas.</li>
+</ul>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>Após confirmar comprometimento de uma estação, a equipe isola o equipamento, bloqueia credenciais comprometidas, preserva logs e evidências, verifica movimentação lateral, elimina persistência e avalia se houve acesso a dados pessoais.</p></div>
+<h4>Como avaliar a capacidade de resposta</h4>
+<ul>
+<li>Há plano aprovado e atualizado?</li>
+<li>Papéis e contatos estão definidos?</li>
+<li>A equipe consegue operar fora do horário comercial?</li>
+<li>Existem critérios de severidade?</li>
+<li>Há procedimento de contenção?</li>
+<li>A preservação de evidências é adequada?</li>
+<li>A comunicação interna e externa está definida?</li>
+<li>Exercícios simulados são realizados?</li>
+<li>As lições aprendidas geram mudanças?</li>
+</ul>
+<div class="box nc"><h4>Não confundir</h4>
+<p><mark>Resposta não é sinônimo de recuperação</mark>. Conter um ransomware, bloquear credenciais e erradicar persistência são ações de resposta. Restaurar sistemas e retomar serviços são atividades de recuperação, embora as duas fases possam ocorrer de maneira coordenada.</p></div></section><section class="sec" id="s36"><h3>36. Recuperação diante de incidentes cibernéticos</h3><p>Recuperação é a capacidade de restaurar dados, sistemas, serviços e operações a um estado confiável, dentro de objetivos de continuidade definidos.</p>
+<p>Abrange:</p>
+<ul>
+<li>backups protegidos e testados;</li>
+<li>planos de continuidade de negócios;</li>
+<li>planos de recuperação de desastres (DRP);</li>
+<li>ambientes alternativos;</li>
+<li>redundância;</li>
+<li>procedimentos de restauração;</li>
+<li>validação de integridade;</li>
+<li>priorização de serviços;</li>
+<li>comunicação de retomada;</li>
+<li>análise pós-incidente;</li>
+<li>revisão de arquitetura e controles.</li>
+</ul>
+<div class="box ex"><h4>Exemplo concreto</h4>
+<p>Após um ransomware, o órgão restaura sistemas a partir de cópias protegidas, verifica a integridade dos dados, troca credenciais, valida dependências e retoma os serviços de forma gradual.</p></div>
+<h4>Conceitos importantes</h4>
+<ul>
+<li><strong>RTO (Recovery Time Objective):</strong> <mark>tempo-alvo máximo para recuperar</mark> um serviço ou processo após interrupção.</li>
+<li><strong>RPO (Recovery Point Objective):</strong> <mark>perda máxima de dados medida em tempo</mark> que a organização admite, indicando até que ponto no passado os dados precisam ser recuperados.</li>
+<li><strong>Backup:</strong> cópia de dados para permitir restauração; não é, por si só, um plano de continuidade.</li>
+<li><strong>DRP:</strong> plano de recuperação de desastre, normalmente com foco em infraestrutura e sistemas de TI.</li>
+<li><strong>Plano de continuidade de negócios (PCN/BCP):</strong> orienta a continuidade de atividades prioritárias diante de interrupções.</li>
+</ul>
+<div class="box ex"><h4>Exemplo de RTO e RPO</h4>
+<p>Um serviço possui RTO de quatro horas e RPO de quinze minutos:</p>
+<ul>
+<li>a organização pretende restabelecer o serviço em até quatro horas;</li>
+<li>admite, no máximo, perder os dados correspondentes aos quinze minutos anteriores ao evento, conforme a estratégia de replicação e backup.</li>
+</ul></div>
+<div class="box nc"><h4>Não confundir</h4>
+<ul>
+<li><strong>RTO:</strong> quanto tempo pode levar para retomar.</li>
+<li><strong>RPO:</strong> quanto de informação pode ser perdido, expresso em intervalo temporal.</li>
+<li><strong>MTTR:</strong> métrica observada de tempo médio para reparar, recuperar ou resolver, conforme definição operacional adotada.</li>
+<li><strong>Backup:</strong> mecanismo de cópia.</li>
+<li><strong>Recuperação:</strong> processo de restabelecer serviço e dados confiáveis.</li>
+</ul>
+<p><mark>Ter backup não prova capacidade de recuperação</mark>. É necessário testar restauração, integridade, credenciais, dependências, capacidade do ambiente e tempo efetivo.</p></div><div class="dg"><h4>Simulador: RTO e RPO</h4><p class="cap">Serviço do exemplo: RTO de 4 horas e RPO de 15 minutos. Mova os controles.</p><div data-sim="rec"><label for="rpo">Idade da última cópia utilizável no momento do incidente: <b id="rpov">10 min</b></label><input id="rpo" type="range" min="0" max="120" step="5" value="10"><label for="rto">Tempo gasto para restabelecer o serviço: <b id="rtov">3 h</b></label><input id="rto" type="range" min="1" max="12" step="1" value="3"><div class="svgw"><svg viewBox="0 0 640 96" role="img" aria-label="Linha do tempo: o RPO olha para antes do incidente e o RTO para depois"><path d="M20 48H620" stroke="currentColor" stroke-width="2"/><circle cx="250" cy="48" r="9" fill="var(--red)"/><g fill="currentColor" font-size="13" text-anchor="middle"><text x="250" y="20" font-weight="700">incidente</text><text x="130" y="84">← RPO: quanto dado se perde</text><text x="440" y="84">RTO: quanto tempo para voltar →</text><text x="80" y="36">última cópia</text><text x="560" y="36">serviço de volta</text></g><circle cx="80" cy="48" r="7" fill="var(--accent)"/><circle cx="560" cy="48" r="7" fill="var(--green)"/></svg></div><div class="q"><span>A restauração já havia sido <b>testada</b> antes do incidente?</span><span class="yn" data-k="t"><button type="button" data-v="1" aria-pressed="false">Sim</button><button type="button" data-v="0" aria-pressed="false">Não</button></span></div><div class="out" aria-live="polite">Responda se houve teste.</div></div></div></section><section class="sec" id="s37"><h3>37. Integração das quatro capacidades</h3><p>As quatro capacidades formam um conjunto complementar:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Capacidade</th>
+<th>Pergunta central</th>
+<th>Exemplos de controles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prevenção</td>
+<td>Como reduzir a chance ou o impacto inicial do incidente?</td>
+<td>Hardening, MFA, patching, segmentação, treinamento.</td>
+</tr>
+<tr>
+<td>Detecção</td>
+<td>Como perceber que algo está acontecendo?</td>
+<td>Logs, SIEM, EDR, IDS, alertas, threat intelligence.</td>
+</tr>
+<tr>
+<td>Resposta</td>
+<td>Como conter e administrar o incidente?</td>
+<td>Playbooks, isolamento, bloqueio de contas, investigação, comunicação.</td>
+</tr>
+<tr>
+<td>Recuperação</td>
+<td>Como restabelecer operações confiáveis?</td>
+<td>Backup, DRP, BCP, restauração testada, validação de integridade.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="box ex"><h4>Cenário integrado: ransomware</h4>
+<ol>
+<li><strong>Prevenção:</strong> reduzir exposição, corrigir vulnerabilidades, restringir privilégios e manter backups protegidos.</li>
+<li><strong>Detecção:</strong> identificar comportamento de criptografia em massa e atividades anômalas.</li>
+<li><strong>Resposta:</strong> isolar ativos, bloquear credenciais, investigar o vetor e erradicar persistência.</li>
+<li><strong>Recuperação:</strong> restaurar dados, validar integridade, retomar serviços e rever controles.</li>
+</ol>
+<p><strong>Pegadinha:</strong> a existência de uma equipe de resposta a incidentes <mark>não demonstra capacidade completa</mark> de cibersegurança. A instituição pode responder razoavelmente, mas ter prevenção fraca, baixa cobertura de detecção ou recuperação não testada.</p></div><div class="dg"><h4>As quatro capacidades ao redor do incidente</h4><p class="cap">Governança orienta todas. Resposta e recuperação podem acontecer de forma coordenada.</p><div class="flow"><div class="node"><b>Prevenção</b><i>antes</i><br>reduzir chance e impacto<br>hardening, MFA, patching</div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Detecção</b><i>está acontecendo?</i><br>perceber<br>logs, SIEM, EDR</div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Resposta</b><i>conter e erradicar</i><br>isolar, bloquear, investigar</div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Recuperação</b><i>voltar com confiança</i><br>restaurar, validar, retomar</div></div></div></section><section class="sec" id="s38"><h3>38. Como avaliar a capacidade institucional de forma objetiva</h3><p>Uma avaliação consultiva pode utilizar uma matriz de capacidade com critérios como:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Dimensão</th>
+<th>Capacidade incipiente</th>
+<th>Capacidade estruturada</th>
+<th>Capacidade avançada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pessoas</td>
+<td>Dependência de indivíduos; ausência de papéis claros</td>
+<td>Equipe e responsabilidades definidas; capacitação</td>
+<td>Competências planejadas, exercícios e cobertura sustentável</td>
+</tr>
+<tr>
+<td>Processos</td>
+<td>Reação ad hoc</td>
+<td>Processos documentados e repetíveis</td>
+<td>Processos medidos, testados e melhorados</td>
+</tr>
+<tr>
+<td>Tecnologia</td>
+<td>Ferramentas dispersas e baixa cobertura</td>
+<td>Ferramentas integradas aos processos</td>
+<td>Automação, correlação e integração contextual</td>
+</tr>
+<tr>
+<td>Informação</td>
+<td>Inventário e registros incompletos</td>
+<td>Dados e evidências disponíveis</td>
+<td>Dados confiáveis, métricas e análise de tendências</td>
+</tr>
+<tr>
+<td>Governança</td>
+<td>Decisões reativas</td>
+<td>Responsáveis, prioridades e reporte</td>
+<td>Decisões orientadas por risco e desempenho</td>
+</tr>
+<tr>
+<td>Exercícios</td>
+<td>Inexistentes</td>
+<td>Exercícios periódicos</td>
+<td>Exercícios realistas, lições aprendidas e correções verificadas</td>
+</tr>
+</tbody>
+</table></div>
+<p>A matriz acima é uma <strong><mark>síntese didática para avaliação consultiva</mark></strong>, não uma escala oficial substitutiva do framework do PPSI.</p>
+<div class="box ex"><h4>Exemplo</h4>
+<p>Um órgão pode possuir EDR em todos os endpoints, mas não ter equipe para analisar alertas. A ferramenta melhora a cobertura tecnológica, porém não resolve a deficiência de processo, pessoas e governança. A capacidade real de detecção permanece limitada.</p></div>
+<div class="box nc"><h4>Não confundir</h4>
+<p>Capacidade tecnológica é apenas uma dimensão da capacidade institucional. A avaliação deve examinar a integração entre pessoas, processos, tecnologia, informação e governança.</p></div></section></div><div class="module" id="m8"><div class="mhead"><h2>Pegadinhas</h2><button type="button" class="studied" data-m="m8" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s39"><h3>39. Pegadinhas e distinções de alta incidência</h3><p>21 afirmações ou confusões comuns. Responda mentalmente antes de abrir.</p><div class="chips"><button type="button" class="chip" id="shuffle">Embaralhar</button><button type="button" class="chip" id="closeall">Fechar todos</button></div><div class="cards" id="deck"><button type="button" class="fc" aria-expanded="false"><span class="c">“PPSI é uma política de segurança.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. É um programa estruturado com governança, metodologia, maturidade, pessoas e tecnologia.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“O MGI é a autoridade nacional de proteção de dados.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. A ANPD exerce as competências legais de autoridade de proteção de dados.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“O PPSI aplica-se indistintamente a todos os Poderes e entes federativos.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">O escopo normativo da Portaria nº 9.511/2025 é delimitado aos órgãos e entidades nela indicados, vinculados ao SISP.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“O framework é apenas uma lista de recomendações técnicas.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. É estrutura de controles e medidas que orienta diagnóstico, planejamento e implementação.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Diagnóstico e análise de lacunas são sinônimos.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. Diagnóstico avalia a situação; análise de lacunas compara o estado atual com o esperado.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Maturidade é igual a conformidade legal.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. Conformidade verifica requisitos; maturidade avalia desenvolvimento e institucionalização.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Ter política aprovada significa ter controle implementado.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. A política é evidência documental, mas a execução deve ser verificada.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“iSeg e iPriv são o mesmo indicador.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. Avaliam dimensões distintas e devem ser interpretados separadamente.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“iPriv é uma certificação LGPD.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. É indicador de maturidade do framework, não certificado de conformidade integral.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Segurança da informação é sinônimo de segurança cibernética.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. Segurança da informação também alcança ambientes físicos, pessoas e processos.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Privacidade é apenas confidencialidade.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. Privacidade envolve direitos, princípios, finalidades e governança do tratamento de dados pessoais.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Encarregado é o controlador dos dados.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. O encarregado atua como canal e exerce atribuições legais; o controlador toma decisões sobre o tratamento.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Todo incidente de segurança deve ser comunicado à ANPD.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. A comunicação segue os critérios e prazos legais e regulamentares para incidentes com dados pessoais.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Resposta e recuperação são sinônimos.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. Resposta administra e contém o incidente; recuperação restabelece operações confiáveis.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Backup garante recuperação.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. É preciso testar restauração, integridade, dependências e tempos.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Alta maturidade significa risco zero.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. Risco residual permanece e precisa ser tratado.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Ferramenta avançada significa capacidade institucional avançada.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. Pessoas, processos, governança e operação são indispensáveis.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Priorização anual elimina controles não priorizados.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. Prioridades organizam o ciclo; não dispensam obrigações e gestão de riscos.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“O Decreto nº 9.637/2018 continua sendo a norma instituidora vigente da PNSI.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. Foi revogado pelo Decreto nº 12.572/2025.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“E-Ciber e PNCiber são o mesmo ato.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. PNCiber é política; E-Ciber é estratégia para sua implementação.</span></button><button type="button" class="fc" aria-expanded="false"><span class="c">“Transparência da LAI autoriza divulgação irrestrita de dados pessoais.”</span><small>Por que está errado? Toque para conferir.</small><span class="a">Não. Deve haver compatibilização com a Constituição, a LGPD e as hipóteses legais de restrição.</span></button></div></section></div><div class="module" id="m9"><div class="mhead"><h2>Roteiro para questões</h2><button type="button" class="studied" data-m="m9" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s40"><h3>40. Roteiro mental para questões situacionais</h3><p>Ao receber uma situação-problema sobre governança, PPSI ou maturidade, siga esta sequência:</p>
+<ol>
+<li><strong>Identifique o objeto:</strong> trata-se de privacidade, segurança da informação, segurança cibernética, governança ou continuidade?</li>
+<li><strong>Identifique o referencial:</strong> LGPD, LAI, PNSI, PNCiber, E-Ciber, PPSI ou norma técnica?</li>
+<li><strong>Identifique a etapa:</strong> diagnóstico, análise de lacunas, planejamento, implementação, monitoramento ou melhoria?</li>
+<li><strong>Identifique o responsável:</strong> alta administração, gestor de segurança, encarregado, gestor de TI, proprietário do ativo ou equipe operacional?</li>
+<li><strong>Identifique a evidência:</strong> política, procedimento, configuração, registro, relatório, teste ou indicador?</li>
+<li><strong>Avalie o risco:</strong> impacto, probabilidade, exposição, criticidade, exploração e controles existentes.</li>
+<li><strong>Defina a capacidade:</strong> prevenção, detecção, resposta ou recuperação?</li>
+<li><strong>Verifique o resultado:</strong> o controle existe, é executado, é mensurado e é aprimorado?</li>
+</ol>
+<div class="box ex"><h4>Exemplo de questão situacional</h4>
+<p>Um órgão possui política de backup aprovada e ferramenta de cópia diária, mas nunca realizou teste de restauração. Após ransomware, descobre que os arquivos estão corrompidos.</p>
+<p><strong>Análise:</strong></p>
+<ul>
+<li>existe instrumento documental;</li>
+<li>existe mecanismo técnico de cópia;</li>
+<li>não há evidência de capacidade de restauração;</li>
+<li>a capacidade de recuperação é insuficiente;</li>
+<li>a lacuna está na validação periódica, integridade, procedimento e teste;</li>
+<li>a melhoria deve incluir testes, proteção contra alteração das cópias, definição de RTO/RPO e integração com o plano de continuidade.</li>
+</ul>
+<p>A resposta correta não é afirmar que o órgão possuía capacidade de recuperação apenas porque realizava backups.</p></div><div class="dg"><h4>Fluxo para resolver a questão</h4><p class="cap">Percorra de cima para baixo.</p><ol class="steps"><li><b>Objeto:</b> privacidade, segurança da informação, cibernética, governança ou continuidade?</li><li><b>Referencial:</b> LGPD, LAI, PNSI, PNCiber, E-Ciber, PPSI ou norma técnica?</li><li><b>Etapa:</b> diagnóstico, lacunas, planejamento, implementação, monitoramento ou melhoria?</li><li><b>Responsável:</b> alta administração, gestor de segurança, encarregado, gestor de TI, proprietário do ativo ou equipe?</li><li><b>Evidência:</b> política, procedimento, configuração, registro, relatório, teste ou indicador?</li><li><b>Risco:</b> impacto, probabilidade, exposição, criticidade, exploração e controles existentes.</li><li><b>Capacidade:</b> prevenção, detecção, resposta ou recuperação?</li><li><b>Resultado:</b> o controle existe, é executado, é mensurado e é aprimorado?</li></ol></div></section></div><div class="module" id="m10"><div class="mhead"><h2>Síntese e teste</h2><button type="button" class="studied" data-m="m10" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s42"><h3>42. Síntese final para revisão</h3><ul>
+<li>O <strong>PPSI</strong> é programa federal de elevação da maturidade e resiliência em privacidade e segurança da informação no escopo do SISP.</li>
+<li>O <strong>MGI</strong>, por meio da <strong>SGD</strong>, coordena o programa e mantém o framework.</li>
+<li>O PPSI atua em cinco frentes: <strong>Governança, Maturidade, Metodologia, Pessoas e Tecnologia</strong>.</li>
+<li>O framework é composto por <strong>controles e medidas</strong>.</li>
+<li>A execução envolve <strong><mark>diagnóstico → análise de lacunas → planejamento → implementação e acompanhamento</mark></strong>.</li>
+<li><strong>iSeg</strong>, <strong>iPriv</strong> e <strong>iBase</strong> são indicadores distintos; não equivalem a certificação ou declaração integral de conformidade legal.</li>
+<li>A <strong>análise de lacunas</strong> compara a situação atual com o estado esperado e subsidia o plano de trabalho.</li>
+<li>Governança <strong>avalia, direciona e monitora</strong>; gestão <strong>planeja, executa e controla</strong>.</li>
+<li>A <strong>PNSI</strong> foi instituída pelo Decreto nº 12.572/2025; a <strong>PNCiber</strong>, pelo Decreto nº 11.856/2023; e a <strong>E-Ciber</strong>, pelo Decreto nº 12.573/2025.</li>
+<li>A <strong>LGPD</strong> disciplina o tratamento de dados pessoais; a <strong>LAI</strong> disciplina o acesso à informação. Devem ser aplicadas de forma coordenada.</li>
+<li>A capacidade institucional de cibersegurança envolve <strong>prevenção, detecção, resposta e recuperação</strong>.</li>
+<li><strong>Backup não é recuperação</strong>; <strong>alerta não é necessariamente incidente</strong>; <strong>política aprovada não comprova implementação</strong>; <strong>maturidade não significa risco zero</strong>.</li>
+<li>Para o ciclo de <strong>2027</strong>, os atos centrais são a <strong>Portaria SGD/MGI nº 10.195/2026</strong> e a <strong>IN SGD/MGI nº 541/2026</strong>, vigentes a partir de 1º/1/2027.</li>
+</ul></section><section class="sec quiz" id="s43"><h3>Teste rápido</h3><p>Dez situações baseadas no material (elaboradas por mim, não são de banca).</p><fieldset><p class="qq">1. Um órgão aprovou a política de revisão trimestral de acessos, mas não há relatórios de revisão. O que se pode afirmar?</p><button type="button" class="opt" data-ok="1">Há regra documental, sem evidência de execução</button><button type="button" class="opt" data-ok="0">Há controle implementado e eficaz</button><button type="button" class="opt" data-ok="0">Há maturidade aprimorada</button><p class="why" hidden>A política é uma regra. A execução precisa ser demonstrada, por exemplo, pelo relatório de revisão.</p></fieldset><fieldset><p class="qq">2. No PPSI 2.0, quem conduz o diagnóstico das medidas de privacidade, na governança atualizada para 2027?</p><button type="button" class="opt" data-ok="0">O gestor de TI</button><button type="button" class="opt" data-ok="0">A ANPD</button><button type="button" class="opt" data-ok="1">O encarregado pelo tratamento de dados pessoais</button><p class="why" hidden>O encarregado conduz as medidas de privacidade; o gestor de segurança da informação, as de segurança.</p></fieldset><fieldset><p class="qq">3. Quais controles tiveram medidas priorizadas para 2027?</p><button type="button" class="opt" data-ok="0">1, 2, 3, 5, 6, 8, 11 e 14</button><button type="button" class="opt" data-ok="1">4, 7, 9, 10, 12, 13, 16 e 17</button><button type="button" class="opt" data-ok="0">Todos os controles de privacidade</button><p class="why" hidden>São 16 medidas de oito controles do segmento Segurança da Informação. As de 2026 passam à gestão contínua.</p></fieldset><fieldset><p class="qq">4. “Revisar 100% das contas privilegiadas até dezembro” é:</p><button type="button" class="opt" data-ok="0">um objetivo</button><button type="button" class="opt" data-ok="0">um controle</button><button type="button" class="opt" data-ok="1">uma meta</button><p class="why" hidden>Meta é resultado mensurável com valor e prazo.</p></fieldset><fieldset><p class="qq">5. A E-Ciber é:</p><button type="button" class="opt" data-ok="1">a estratégia que orienta a implementação da PNCiber</button><button type="button" class="opt" data-ok="0">o mesmo ato que a PNCiber</button><button type="button" class="opt" data-ok="0">o decreto que instituiu a PNSI</button><p class="why" hidden>PNCiber é a política (Decreto 11.856/2023); E-Ciber é a estratégia (Decreto 12.573/2025).</p></fieldset><fieldset><p class="qq">6. Após um ransomware, a equipe isola máquinas, bloqueia credenciais e elimina a persistência. Essas ações são de:</p><button type="button" class="opt" data-ok="0">recuperação</button><button type="button" class="opt" data-ok="1">resposta</button><button type="button" class="opt" data-ok="0">prevenção</button><p class="why" hidden>Conter e erradicar é resposta. Restaurar e retomar serviços é recuperação.</p></fieldset><fieldset><p class="qq">7. RPO de 15 minutos significa que:</p><button type="button" class="opt" data-ok="0">o serviço deve voltar em 15 minutos</button><button type="button" class="opt" data-ok="0">o backup é testado a cada 15 minutos</button><button type="button" class="opt" data-ok="1">a perda de dados admitida é de até 15 minutos antes do evento</button><p class="why" hidden>RPO trata da perda de dados em intervalo de tempo; RTO, do tempo para retomar.</p></fieldset><fieldset><p class="qq">8. A análise de lacunas se diferencia do diagnóstico porque:</p><button type="button" class="opt" data-ok="1">compara o estado atual com o esperado e explicita as diferenças</button><button type="button" class="opt" data-ok="0">substitui a avaliação de riscos</button><button type="button" class="opt" data-ok="0">é sempre feita por auditor externo</button><p class="why" hidden>O diagnóstico avalia a situação; a análise de lacunas a confronta com o requisito.</p></fieldset><fieldset><p class="qq">9. Sobre o iPriv, é correto afirmar:</p><button type="button" class="opt" data-ok="0">certifica a conformidade integral com a LGPD</button><button type="button" class="opt" data-ok="1">é um indicador de maturidade em privacidade</button><button type="button" class="opt" data-ok="0">é sinônimo de iBase</button><p class="why" hidden>Indicador não é certificação nem declaração de conformidade.</p></fieldset><fieldset><p class="qq">10. Uma vulnerabilidade crítica em servidor isolado e outra, menos severa, explorada ativamente em serviço público com dados sensíveis. Qual a leitura correta?</p><button type="button" class="opt" data-ok="0">A crítica sempre vem primeiro</button><button type="button" class="opt" data-ok="0">Nenhuma precisa de tratamento</button><button type="button" class="opt" data-ok="1">A prioridade depende do risco contextual, e a segunda pode vir antes</button><p class="why" hidden>Severidade é um insumo; prioridade considera impacto, exposição, exploração e controles.</p></fieldset><p class="score" id="score" aria-live="polite"></p><button type="button" class="chip" id="redo">Refazer o teste</button></section></div><div class="module" id="m11"><div class="mhead"><h2>Referências</h2><button type="button" class="studied" data-m="m11" aria-pressed="false">Marcar como estudado</button></div><section class="sec" id="s41"><h3>41. Referências teóricas e normativas</h3><h4>41.1. Referências oficiais brasileiras</h4>
+<ol>
+<li><strong>BRASIL. Constituição da República Federativa do Brasil de 1988.</strong> Especialmente art. 5º e direitos relacionados à privacidade, proteção de dados e acesso à informação.</li>
+<li><strong>BRASIL. Lei nº 13.709, de 14 de agosto de 2018.</strong> Lei Geral de Proteção de Dados Pessoais (LGPD).</li>
+<li><strong>BRASIL. Lei nº 12.527, de 18 de novembro de 2011.</strong> Lei de Acesso à Informação (LAI).</li>
+<li><strong>BRASIL. Lei nº 14.129, de 29 de março de 2021.</strong> Lei do Governo Digital.</li>
+<li><strong>BRASIL. Lei nº 12.965, de 23 de abril de 2014.</strong> Marco Civil da Internet.</li>
+<li><strong>BRASIL. Decreto nº 9.203, de 22 de novembro de 2017.</strong> Política de governança da Administração Pública federal direta, autárquica e fundacional.</li>
+<li><strong>BRASIL. Decreto nº 11.856, de 26 de dezembro de 2023.</strong> Política Nacional de Cibersegurança (PNCiber).</li>
+<li><strong>BRASIL. Decreto nº 12.572, de 4 de agosto de 2025.</strong> Política Nacional de Segurança da Informação (PNSI) e governança da segurança da informação na Administração Pública Federal.</li>
+<li><strong>BRASIL. Decreto nº 12.573, de 4 de agosto de 2025.</strong> Estratégia Nacional de Cibersegurança (E-Ciber).</li>
+<li><strong>MGI/SGD. Portaria SGD/MGI nº 9.511, de 28 de outubro de 2025.</strong> Institui o PPSI 2.0.</li>
+<li><strong>MGI/SGD. Instrução Normativa SGD/MGI nº 4, de 14 de janeiro de 2026.</strong> Ciclo de implementação de 2026 do framework do PPSI.</li>
+<li><strong>MGI/SGD. Portaria SGD/MGI nº 10.195, de 22 de dezembro de 2026.</strong> Altera a estrutura de governança do PPSI.</li>
+<li><strong>MGI/SGD. Instrução Normativa SGD/MGI nº 541, de 22 de dezembro de 2026.</strong> Ciclo de implementação de 2027 do framework do PPSI.</li>
+<li><strong>ANPD. Resolução CD/ANPD nº 15, de 24 de abril de 2024.</strong> Regulamento de Comunicação de Incidente de Segurança.</li>
+<li><strong>GSI/PR. Instrução Normativa GSI/PR nº 1, de 27 de maio de 2020.</strong> Referência sobre a estrutura de gestão da segurança da informação, observada a legislação superveniente.</li>
+</ol>
+<h4>41.2. Referências técnicas internacionais</h4>
+<ul>
+<li><strong>ISO/IEC 27001:2022</strong> — Information security management systems — Requirements.</li>
+<li><strong>ISO/IEC 27002:2022</strong> — Information security controls.</li>
+<li><strong>ISO/IEC 27701</strong> — Privacy Information Management System; edição vigente de 2025, publicada como norma autônoma. <span class="fix">atualizado</span></li>
+<li><strong>NIST Cybersecurity Framework 2.0 (2024)</strong> — funções Govern, Identify, Protect, Detect, Respond e Recover.</li>
+<li><strong>NIST SP 800-53 Rev. 5</strong> — Security and Privacy Controls for Information Systems and Organizations.</li>
+<li><strong>NIST SP 800-61 Rev. 2</strong> — Computer Security Incident Handling Guide; substituída pela Rev. 3, de abril de 2025. <span class="fix">atualizado</span></li>
+<li><strong>CIS Critical Security Controls v8</strong> — salvaguardas priorizadas de segurança cibernética.</li>
+<li><strong>ISACA COBIT 2019</strong> — framework de governança e gestão de informação e tecnologia.</li>
+<li><strong>ISO 22301</strong> — Business Continuity Management Systems.</li>
+<li><strong>ISO 31000:2018</strong> — Risk Management — Guidelines.</li>
+</ul>
+<h4>41.3. Materiais oficiais do PPSI</h4>
+<ul>
+<li>Portal PPSI 2.0: <a href="https://www.gov.br/governodigital/pt-br/privacidade-e-seguranca/ppsi-2.0/ppsi-2.0">https://www.gov.br/governodigital/pt-br/privacidade-e-seguranca/ppsi-2.0/ppsi-2.0</a></li>
+<li>Guia do Framework de Privacidade e Segurança da Informação (versão 1.1.4, dezembro de 2024): <a href="https://www.gov.br/governodigital/pt-br/privacidade-e-seguranca/ppsi/guia_framework_psi.pdf">https://www.gov.br/governodigital/pt-br/privacidade-e-seguranca/ppsi/guia_framework_psi.pdf</a></li>
+<li>Notícia oficial do MGI sobre as atualizações para o ciclo de 2027 (31/12/2026): <a href="https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/mgi-atualiza-regras-de-privacidade-e-seguranca-para-mais-de-250-orgaos-federais">https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/mgi-atualiza-regras-de-privacidade-e-seguranca-para-mais-de-250-orgaos-federais</a></li>
+<li>PNSI — GSI/PR: <a href="https://www.gov.br/gsi/pt-br/assuntos/seguranca-da-informacao-e-cibernetica/politica-nacional-de-seguranca-da-informacao/PNSI">https://www.gov.br/gsi/pt-br/assuntos/seguranca-da-informacao-e-cibernetica/politica-nacional-de-seguranca-da-informacao/PNSI</a></li>
+<li>E-Ciber — GSI/PR: <a href="https://www.gov.br/gsi/pt-br/assuntos/seguranca-da-informacao-e-cibernetica/estrategia-nacional-de-ciberseguranca-eciber">https://www.gov.br/gsi/pt-br/assuntos/seguranca-da-informacao-e-cibernetica/estrategia-nacional-de-ciberseguranca-eciber</a></li>
+</ul>
+<blockquote>
+<p><strong>Nota de atualização:</strong> para uso consultivo ou aplicação prática, consulte sempre o texto integral vigente dos atos no Diário Oficial da União e o portal oficial do PPSI. O guia de 2024 ajuda a compreender conceitos e a metodologia histórica, mas não deve prevalecer sobre a Portaria nº 9.511/2025, suas alterações e a instrução normativa do ciclo em vigor. Em especial, para 2027, considere a Portaria nº 10.195/2026 e a IN nº 541/2026.</p>
+</blockquote></section></div>
+</main>
+</div>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('ppsi-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem('ppsi-'+k,JSON.stringify(v))}catch(e){}}};
+const press=(b,on)=>b.setAttribute('aria-pressed',on?'true':'false');
+
+/* tema, grifos, lacunas, índice */
+const root=document.documentElement, theme=$('#theme');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const saved=store.get('theme',null); if(saved) root.dataset.theme=saved;
+theme.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';store.set('theme',root.dataset.theme)};
+$('#marks').onclick=e=>{const off=document.body.classList.toggle('nomarks');press(e.currentTarget,!off)};
+$('#recall').onclick=e=>{const on=document.body.classList.toggle('recall');press(e.currentTarget,on);
+  $$('mark').forEach(m=>{m.classList.remove('shown'); if(on){m.tabIndex=0}else{m.removeAttribute('tabindex')}});
+  $('#hint').hidden=!on};
+const reveal=m=>{if(document.body.classList.contains('recall'))m.classList.toggle('shown')};
+document.addEventListener('click',e=>{const m=e.target.closest('mark');if(m)reveal(m)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='MARK'){e.preventDefault();reveal(e.target)}});
+const toc=$('#toc'), menu=$('#menu'), bar=$('header.bar');
+const barh=()=>root.style.setProperty('--barh',bar.offsetHeight+'px'); barh(); addEventListener('resize',barh);
+menu.onclick=()=>press(menu,toc.classList.toggle('open'));
+toc.addEventListener('click',e=>{if(e.target.closest('a')){toc.classList.remove('open');press(menu,false);clearSearch()}});
+
+/* progresso */
+let done=store.get('done',[]);
+const btns=$$('.studied');
+function paint(){btns.forEach(b=>{const on=done.includes(b.dataset.m);press(b,on);b.textContent=on?'✓ Estudado':'Marcar como estudado';
+    const s=$('summary[data-m="'+b.dataset.m+'"]');if(s)s.classList.toggle('done',on)});
+  const n=btns.filter(b=>done.includes(b.dataset.m)).length;
+  $('#pbar').style.width=(100*n/btns.length)+'%';$('#ptxt').textContent=n+' de '+btns.length+' módulos estudados'}
+btns.forEach(b=>b.onclick=()=>{const m=b.dataset.m;done=done.includes(m)?done.filter(x=>x!==m):done.concat(m);store.set('done',done);paint()});
+paint();
+
+/* posição no índice */
+const secs=$$('section.sec');
+let tick=false;
+function spy(){tick=false;let cur=null;for(const s of secs){if(!s.offsetParent)continue;if(s.getBoundingClientRect().top<180)cur=s;else break}
+  $$('#toc a').forEach(a=>{const on=cur&&a.getAttribute('href')==='#'+cur.id;
+    if(on&&!a.classList.contains('on')){a.closest('details').open=true;
+      const r=a.getBoundingClientRect(),t=toc.getBoundingClientRect();if(r.top<t.top||r.bottom>t.bottom)toc.scrollTop+=r.top-t.top-t.height/2}
+    a.classList.toggle('on',!!on)})}
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(spy)}},{passive:true});
+
+/* busca */
+const q=$('#q'), norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const texts=secs.map(s=>norm(s.textContent));
+function search(){const t=norm(q.value.trim());let n=0;
+  secs.forEach((s,i)=>{const ok=!t||texts[i].includes(t);s.hidden=!ok;if(ok)n++});
+  $$('.module').forEach(m=>m.hidden=!!t&&!$$('section.sec',m).some(s=>!s.hidden));
+  $('#hero').hidden=!!t;
+  const r=$('#res');r.hidden=!t;
+  r.textContent=n?n+(n>1?' seções contêm':' seção contém')+' “'+q.value.trim()+'”. Apague a busca para ver tudo.':'Nenhuma seção contém “'+q.value.trim()+'”. Tente um termo mais curto.'}
+function clearSearch(){if(q.value){q.value='';search()}}
+q.addEventListener('input',()=>{search();scrollTo(0,0)});
+
+/* seis olhares */
+$$('#lenses button').forEach(b=>b.onclick=()=>{$$('#lenses button').forEach(x=>press(x,x===b));
+  $('#lensout').innerHTML='<b>'+b.dataset.t+'</b><br>'+b.dataset.d});
+
+/* simuladores */
+const say=(box,cls,html)=>{const o=$('.out',box);o.className='out '+cls;o.innerHTML=html};
+const rules={
+ mat(a){const {p,i,e,m}=a;
+  if(i===undefined||p===undefined)return['','Responda ao menos sobre política e implementação.'];
+  if(!i)return p?['bad','<b>Só existência documental.</b> A política é evidência documental, mas não há controle implementado. Perguntas sobre eficácia e maturidade ficam prejudicadas.']
+               :['bad','<b>Lacuna completa.</b> Não há regra nem prática.'];
+  if(e===undefined)return['','Há implementação. Falta dizer se é eficaz.'];
+  if(!e)return['mid','<b>Implementado, mas não eficaz.</b> O controle existe na prática e ainda não reduz o risco como pretendido.'+(p?'':' Também falta formalização.')];
+  if(m===undefined)return['','É eficaz. Falta dizer se é repetido, medido e aprimorado.'];
+  if(!m)return['mid','<b>Eficaz neste momento.</b> Isso, isoladamente, não demonstra maturidade institucional.'+(p?'':' A prática sem regra tende a depender de pessoas específicas.')];
+  if(!p)return['mid','<b>Boa prática, ainda sem formalização.</b> Falta o instrumento que atribui responsabilidade e fixa critérios.'];
+  return['good','<b>Fortes indícios de maturidade.</b> Há regra, execução, resultado e melhoria. Ainda assim existe risco residual: maturidade não significa risco zero.']},
+ evi(a){const v=[a.b,a.n,a.s];
+  if(v.includes(0))return['mid','<b>Essa regra específica não se aplica.</b> Pelo menos uma condição falhou. Manter evidências continua sendo boa prática e não dispensa outras obrigações.'];
+  if(v.includes(undefined))return['','Marque as três condições (ligadas por E).'];
+  return['good','<b>Sim, registre a evidência.</b> Segmento base + nível declarado + entrega a partir de setembro de 2027.']},
+ inc(a,box){const c=$$('[data-crit] button[aria-pressed="true"]',box).length;
+  if(a.ev===undefined)return['','Comece pela primeira pergunta.'];
+  if(!a.ev)return['good','<b>Evento, não incidente.</b> Monitore e registre conforme o processo. Não há comunicação pela Resolução 15.'];
+  if(a.dp===undefined)return['','É um incidente. Envolve dados pessoais?'];
+  if(!a.dp)return['mid','<b>Incidente de segurança sem dados pessoais.</b> Trate pelo plano de resposta; a comunicação da Resolução 15 não se aplica.'];
+  if(a.af===undefined)return['','Avalie o potencial de afetar direitos fundamentais.'];
+  if(!a.af)return['mid','<b>Documente a avaliação.</b> Sem potencial de afetar significativamente os titulares, não se configura risco ou dano relevante. Registre o incidente e a justificativa.'];
+  if(!c)return['mid','<b>Falta o segundo requisito.</b> Selecione os critérios presentes. Se nenhum se aplicar, documente a avaliação e registre o incidente.'];
+  return['bad','<b>Comunique a ANPD e os titulares</b>, no prazo (regra geral: 3 dias úteis) e na forma do regulamento. Comunicar só a equipe interna não basta.']},
+ rec(a){const rpo=+$('#rpo').value,rto=+$('#rto').value;
+  $('#rpov').textContent=rpo+' min';$('#rtov').textContent=rto+' h';
+  const r=(rpo<=15?'✓ RPO atendido':'✗ RPO descumprido')+' · '+(rto<=4?'✓ RTO atendido':'✗ RTO descumprido');
+  if(a.t===undefined)return['',r+'<br>Responda se houve teste.'];
+  const ok=rpo<=15&&rto<=4;
+  if(!a.t)return['mid','<b>'+r+'</b><br>'+(ok?'Os alvos foram atingidos desta vez, mas sem teste anterior não havia evidência de capacidade de recuperação.':'Sem teste anterior, ter backup não provava capacidade de recuperação.')];
+  return ok?['good','<b>'+r+'</b><br>Recuperação dentro dos objetivos, com capacidade previamente testada.']:['bad','<b>'+r+'</b><br>Houve teste, mas o resultado real ficou fora do objetivo. Revise arquitetura, frequência das cópias e procedimento.']}
+};
+$$('[data-sim]').forEach(box=>{const a={},fn=rules[box.dataset.sim];
+  const run=()=>{const [c,h]=fn(a,box);say(box,c,h)};
+  $$('.yn button',box).forEach(b=>b.onclick=()=>{a[b.parentNode.dataset.k]=+b.dataset.v;$$('button',b.parentNode).forEach(x=>press(x,x===b));run()});
+  $$('[data-crit] button',box).forEach(b=>b.onclick=()=>{press(b,b.getAttribute('aria-pressed')!=='true');run()});
+  $$('input[type=range]',box).forEach(i=>i.oninput=run)});
+
+/* cartões de pegadinhas */
+const deck=$('#deck');
+$$('.fc').forEach(c=>c.onclick=()=>c.setAttribute('aria-expanded',c.getAttribute('aria-expanded')!=='true'));
+$('#shuffle').onclick=()=>{const a=$$('.fc',deck);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  a.forEach(c=>{c.setAttribute('aria-expanded','false');deck.appendChild(c)})};
+$('#closeall').onclick=()=>$$('.fc').forEach(c=>c.setAttribute('aria-expanded','false'));
+
+/* quiz */
+const fs=$$('.quiz fieldset');let right=0,answered=0;
+const score=()=>$('#score').textContent=right+' acertos em '+answered+' respondidas (de '+fs.length+')';
+fs.forEach(f=>$$('.opt',f).forEach(o=>o.onclick=()=>{if(f.dataset.done)return;f.dataset.done=1;answered++;
+  const ok=o.dataset.ok==='1';if(ok)right++;else{o.classList.add('no');o.textContent='✗ '+o.textContent}
+  const c=$('.opt[data-ok="1"]',f);c.classList.add('ok');c.textContent='✓ '+c.textContent;$('.why',f).hidden=false;score()}));
+$('#redo').onclick=()=>{right=answered=0;fs.forEach(f=>{delete f.dataset.done;$('.why',f).hidden=true;
+  $$('.opt',f).forEach(o=>{o.classList.remove('ok','no');o.textContent=o.textContent.replace(/^[✓✗] /,'')})});score()};
+score(); spy();
+})();
+</script>
+</body>
+</html>

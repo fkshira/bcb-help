@@ -1,0 +1,338 @@
+[
+  {
+    "id": "FGV-001",
+    "tipo": "FGV",
+    "enunciado": "Uma organização possui dois domínios Windows, corp.exemplo.com e filial.exemplo.com, que compartilham esquema, configuração e catálogo global. Um administrador sustenta que, por isso, os dois domínios constituem necessariamente um único domínio, e não podem ser tratados como unidades administrativas distintas. À luz da estrutura do AD DS, assinale a alternativa correta.",
+    "alternativas": {
+      "A": "Os domínios são unidades administrativas e de segurança próprias e podem integrar uma mesma floresta, que constitui o limite lógico mais amplo do AD DS.",
+      "B": "A floresta é apenas um agrupamento de OUs, enquanto cada domínio mantém esquema e catálogo global independentes.",
+      "C": "O catálogo global substitui a necessidade de domínios adicionais, pois armazena integralmente todos os atributos de todos os objetos da floresta.",
+      "D": "A existência de mais de um domínio implica necessariamente a existência de mais de uma floresta, pois relações de confiança não atravessam domínios.",
+      "E": "Um domínio é definido exclusivamente pelo conjunto de controladores de domínio, sem banco de dados, políticas ou relações de confiança próprias."
+    },
+    "gabarito": "A",
+    "justificativa": "A alternativa A está correta: o domínio é uma unidade administrativa e de segurança com banco de dados, políticas e relações de confiança próprias; a floresta é o limite estrutural mais amplo e pode conter vários domínios que compartilham esquema, configuração e catálogo global. A pegadinha está em confundir compartilhamento de estrutura na floresta com identidade entre domínios. O fato de dois domínios pertencerem à mesma floresta não os transforma em um único domínio."
+  },
+  {
+    "id": "FGV-002",
+    "tipo": "FGV",
+    "enunciado": "Uma equipe de segurança classifica como Tier 1 um servidor de backup porque sua função declarada é armazenar cópias de segurança de aplicações corporativas. Posteriormente, verifica-se que a plataforma de backup possui credenciais e capacidade para restaurar imagens de controladores de domínio e acessar seus dados. Considerando o modelo de camadas, a avaliação mais adequada é:",
+    "alternativas": {
+      "A": "Manter a classificação Tier 1, pois a camada decorre exclusivamente da finalidade nominal do servidor.",
+      "B": "Classificar o servidor como Tier 2, uma vez que não executa diretamente o serviço AD DS.",
+      "C": "Considerá-lo potencialmente equivalente a Tier 0, pois sua capacidade de controlar ou afetar DCs e segredos de identidade é determinante para a classificação.",
+      "D": "Classificá-lo como Tier 0 somente se estiver fisicamente instalado no mesmo datacenter dos DCs.",
+      "E": "Desconsiderar o risco, pois backups não participam do plano de controle de identidade."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. O Tier 0 abrange DCs, identidades e ferramentas capazes de administrar ou controlar esses ativos. Um servidor de backup pode, portanto, adquirir criticidade equivalente à de Tier 0 quando consegue restaurar, acessar ou afetar controladores de domínio. A pegadinha é classificar o ativo apenas pelo nome ou pela função aparente; a capacidade efetiva de controle e o impacto do comprometimento são os critérios relevantes."
+  },
+  {
+    "id": "FGV-003",
+    "tipo": "FGV",
+    "enunciado": "Durante a revisão de um controlador de domínio, a equipe identifica navegador, pacote de escritório e serviço web instalados. O sistema operacional está atualizado e há EDR ativo. A direção considera desnecessário remover os componentes, alegando que os controles existentes já tratam o risco. Assinale a alternativa tecnicamente mais adequada.",
+    "alternativas": {
+      "A": "A atualização do sistema operacional elimina a superfície de ataque introduzida por aplicações adicionais, desde que o EDR esteja ativo.",
+      "B": "A remoção de componentes desnecessários é medida de hardening distinta de patch management e de EDR, pois reduz serviços e caminhos potenciais de comprometimento do DC.",
+      "C": "A instalação de Server Core equivale a isolar o DC da rede e, por isso, dispensa segmentação e restrição de tráfego.",
+      "D": "O hardening deve priorizar a instalação de ferramentas de uso geral no DC, para centralizar a administração e reduzir acessos remotos.",
+      "E": "A existência de uma vulnerabilidade em serviço adicional só representa risco se o serviço estiver exposto diretamente à Internet."
+    },
+    "gabarito": "B",
+    "justificativa": "A alternativa B está correta. Hardening reduz componentes, serviços, permissões e exposições; patch management corrige vulnerabilidades conhecidas; EDR contribui para prevenção e detecção. São controles complementares, não substitutos. A pegadinha é tomar atualização e monitoramento como justificativa para manter software desnecessário no servidor que armazena e processa informações críticas de identidade."
+  },
+  {
+    "id": "FGV-004",
+    "tipo": "FGV",
+    "enunciado": "Uma empresa virtualiza seus controladores de domínio em uma VLAN restrita, mas mantém a administração do hipervisor e a exportação de discos acessíveis por uma conta de suporte de estações de trabalho. Em uma avaliação de risco, a equipe deve concluir que:",
+    "alternativas": {
+      "A": "A VLAN protegida torna irrelevante o controle de acesso ao hipervisor, pois a rede da VM é o único caminho para atingir o DC.",
+      "B": "O risco limita-se à disponibilidade, uma vez que o hipervisor não pode afetar dados de uma máquina virtual em execução.",
+      "C": "O controle do host ou da ferramenta de gerenciamento pode afetar a confidencialidade e a integridade do DC; o plano de virtualização deve ser protegido como ativo de alta criticidade, com administração restrita.",
+      "D": "A administração do hipervisor deve ser delegada a contas Tier 2, desde que a autenticação multifator esteja habilitada.",
+      "E": "A exportação de discos é equivalente a uma consulta LDAP e não expõe dados de autenticação."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. Quem controla o hipervisor, o console ou a ferramenta de gerenciamento pode, em muitos cenários, afetar a confidencialidade e a integridade da VM que hospeda o DC. O material recomenda restringir a administração do cluster a identidades de Tier 0, usar MFA e registrar operações sensíveis. A pegadinha é supor que a segmentação da rede da VM protege contra o comprometimento do plano de gerenciamento."
+  },
+  {
+    "id": "FGV-005",
+    "tipo": "FGV",
+    "enunciado": "Em um projeto de recuperação, a equipe mantém snapshots de máquinas virtuais de controladores de domínio, mas não possui cópias protegidas, política de retenção nem testes de restauração. O gestor afirma que os snapshots já constituem uma estratégia completa de backup. Assinale a alternativa correta.",
+    "alternativas": {
+      "A": "O snapshot é suficiente sempre que a VM estiver em uma VLAN segregada.",
+      "B": "O snapshot substitui o System State Backup, pois ambos possuem finalidade e conteúdo necessariamente idênticos.",
+      "C": "A estratégia está incompleta: snapshot representa um estado pontual da VM, enquanto backups recuperáveis devem ser protegidos contra alteração e exclusão e submetidos a testes regulares de restauração.",
+      "D": "O backup de DC não exige proteção especial, pois o NTDS.dit não contém material sensível de autenticação.",
+      "E": "A restauração autoritativa é o procedimento padrão para restaurar integralmente qualquer backup de DC."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. O material distingue snapshot, que registra um estado pontual da VM, de backup, que deve integrar uma estratégia de recuperação com proteção, retenção e testes. O System State Backup inclui componentes necessários à recuperação do AD e também deve ser protegido como ativo crítico. A pegadinha é tratar uma fotografia pontual como plano de recuperação completo e ignorar que backups de DC podem conter NTDS.dit e segredos."
+  },
+  {
+    "id": "FGV-006",
+    "tipo": "FGV",
+    "enunciado": "Uma GPO vinculada à raiz do domínio define bloqueio de tela após 15 minutos. Outra GPO, vinculada a uma OU filha, define 10 minutos. Não há indicação de filtros, bloqueio de herança ou imposição. Considerando o processamento clássico de GPOs, assinale a alternativa correta.",
+    "alternativas": {
+      "A": "A política local sempre prevalece sobre qualquer GPO vinculada ao domínio ou à OU.",
+      "B": "A ordem de processamento é OU, domínio, site e local, de modo que a política de domínio prevalece.",
+      "C": "A ordem clássica é LSDOU; em regra, a configuração aplicada posteriormente, na OU mais específica, pode prevalecer, ressalvados controles como Enforced e Block Inheritance.",
+      "D": "A GPO de domínio prevalece necessariamente porque possui escopo mais amplo.",
+      "E": "O filtro WMI determina a precedência entre GPOs, independentemente do vínculo."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. A ordem clássica é Local, Site, Domain e OU (LSDOU), com processamento das OUs da mais alta para a mais específica. Em regra, configurações posteriores podem prevalecer, mas Enforced e Block Inheritance alteram o resultado. A pegadinha é confundir amplitude do vínculo com precedência ou ignorar que filtros determinam elegibilidade de aplicação, não substituem a ordem de processamento."
+  },
+  {
+    "id": "FGV-007",
+    "tipo": "FGV",
+    "enunciado": "Uma organização pretende aplicar requisitos de senha mais rigorosos a administradores, sem impor os mesmos parâmetros a todos os usuários do domínio. A equipe propõe criar uma GPO vinculada à OU de administradores e denomina a solução Fine-Grained Password Policy (FGPP). Assinale a alternativa correta.",
+    "alternativas": {
+      "A": "A proposta descreve corretamente uma FGPP, pois qualquer GPO vinculada a uma OU pode ser considerada um PSO.",
+      "B": "FGPP utiliza Password Settings Objects (PSOs), aplicáveis a usuários ou grupos de segurança, e não corresponde simplesmente a uma GPO comum vinculada a uma OU.",
+      "C": "FGPP substitui a política de bloqueio e senha de todo o domínio e não permite parâmetros diferenciados.",
+      "D": "PSOs são aplicados exclusivamente a computadores e controladores de domínio.",
+      "E": "A política tradicional de senha do domínio é aplicada por ACL, enquanto FGPP é aplicada pelo catálogo global."
+    },
+    "gabarito": "B",
+    "justificativa": "A alternativa B está correta. FGPP permite configurações distintas para usuários ou grupos específicos por meio de PSOs, com regras próprias de precedência. Não é uma GPO convencional vinculada a uma OU. A pegadinha está na semelhança do objetivo — configurar requisitos de senha — que pode levar o candidato a confundir o mecanismo de aplicação."
+  },
+  {
+    "id": "FGV-008",
+    "tipo": "FGV",
+    "enunciado": "Um analista observa que um cliente obteve um TGT e, em seguida, solicitou um ticket para acessar um serviço de arquivos. Ao elaborar um relatório, ele afirma que o TGT é o ticket destinado diretamente ao servidor de arquivos e que o SPN é o ticket emitido pelo KDC. Assinale a alternativa correta.",
+    "alternativas": {
+      "A": "O TGT permite ao cliente solicitar tickets de serviço; o TGS/service ticket é destinado a um serviço específico, e o SPN identifica logicamente a instância do serviço associada a uma conta.",
+      "B": "O TGT é emitido pelo servidor de arquivos, enquanto o TGS é emitido pelo cliente após autenticação local.",
+      "C": "O SPN é uma credencial secreta equivalente à senha da conta de serviço.",
+      "D": "O KDC apenas valida senhas NTLM e não participa da emissão de tickets Kerberos.",
+      "E": "O TGS permite solicitar um TGT, enquanto o SPN identifica o domínio de origem do usuário."
+    },
+    "gabarito": "A",
+    "justificativa": "A alternativa A está correta. No fluxo simplificado, o cliente obtém um TGT do KDC e o apresenta para solicitar um ticket de serviço (TGS) para determinado serviço. O SPN é um identificador da instância de serviço associado à conta que o executa, não um ticket nem uma senha. A pegadinha explora a proximidade terminológica entre TGT, TGS e SPN."
+  },
+  {
+    "id": "FGV-009",
+    "tipo": "FGV",
+    "enunciado": "Uma aplicação legada realiza consultas LDAP por um canal protegido por TLS. A equipe considera que, por utilizar LDAPS, não há necessidade de avaliar assinatura LDAP ou channel binding. À luz das propriedades descritas no material, assinale a alternativa correta.",
+    "alternativas": {
+      "A": "LDAPS corrige automaticamente permissões excessivas nos objetos do diretório, tornando desnecessária a revisão de ACLs.",
+      "B": "TLS, assinatura LDAP e channel binding são mecanismos idênticos, todos destinados exclusivamente à confidencialidade.",
+      "C": "TLS protege a confidencialidade do canal; assinatura LDAP oferece proteção de integridade/autenticidade, e channel binding vincula a autenticação da aplicação ao canal TLS, ajudando a dificultar retransmissões.",
+      "D": "Channel binding substitui o protocolo LDAP e impede qualquer consulta não autorizada ao diretório.",
+      "E": "A assinatura LDAP é necessária apenas quando o tráfego utiliza SMBv1."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. O material separa as propriedades: TLS protege a confidencialidade do canal; LDAP signing trata integridade/autenticidade da comunicação; channel binding associa a autenticação da camada de aplicação ao canal TLS e dificulta determinados ataques de retransmissão. A pegadinha é considerar LDAPS uma solução total, ignorando controles adicionais e permissões sobre objetos."
+  },
+  {
+    "id": "FGV-010",
+    "tipo": "FGV",
+    "enunciado": "Um servidor de aplicação precisa acessar um serviço backend em nome de usuários autenticados. A equipe rejeita qualquer delegação Kerberos por considerá-la necessariamente insegura. Outra equipe propõe delegação irrestrita para simplificar a arquitetura. A alternativa que melhor reflete o material é:",
+    "alternativas": {
+      "A": "A delegação Kerberos é sempre uma vulnerabilidade e não possui uso legítimo em arquiteturas de SSO.",
+      "B": "A delegação irrestrita é preferível, pois impede que tickets de usuários sejam expostos em servidores comprometidos.",
+      "C": "A delegação restrita limita os serviços de destino; a RBCD define no objeto do recurso de destino quais identidades podem delegar em seu nome, mas ACLs que permitam alterar essa configuração também precisam ser protegidas.",
+      "D": "A RBCD é uma modalidade de delegação administrativa de OU e não se relaciona à autenticação Kerberos.",
+      "E": "A expressão delegação restrita significa que o serviço não pode atuar em nome de usuários, ainda que autorizado."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. A delegação Kerberos é um recurso legítimo de SSO. A delegação restrita limita os serviços de destino, enquanto a RBCD coloca a autorização no objeto do recurso de destino. Isso reduz o escopo em comparação à delegação irrestrita, mas não elimina riscos: permissões que permitam alterar a configuração RBCD podem ser abusadas. A pegadinha é interpretar 'restrita' como sinônimo de inofensiva."
+  },
+  {
+    "id": "FGV-011",
+    "tipo": "FGV",
+    "enunciado": "Uma equipe de suporte recebe permissão para redefinir senhas de usuários em determinada OU. Em uma auditoria, verifica-se que a equipe não possui associação a Domain Admins, mas uma conta de serviço do grupo recebeu WriteDACL na raiz do domínio e direitos de replicação. A conclusão mais adequada é:",
+    "alternativas": {
+      "A": "Não há risco relevante, pois somente membros explícitos de Domain Admins podem exercer capacidades administrativas críticas.",
+      "B": "A permissão Reset Password é equivalente a WriteDACL e concede controle irrestrito sobre a raiz do domínio.",
+      "C": "A ausência de associação a grupos privilegiados conhecidos não exclui privilégios equivalentes; ACLs perigosas e direitos de replicação podem criar caminhos de escalada ou acesso sensível.",
+      "D": "WriteDACL permite apenas ler atributos e não altera permissões de objetos.",
+      "E": "Direitos de replicação são inerentes a qualquer usuário autenticado e não precisam ser revisados."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. O material destaca que ACLs, delegações e direitos de replicação podem conferir capacidades críticas mesmo sem associação aos grupos privilegiados conhecidos. Reset Password é uma permissão específica; WriteDACL permite alterar a ACL; direitos de replicação podem viabilizar acesso a dados sensíveis. A pegadinha é reduzir a análise de privilégio à membresia em Domain Admins."
+  },
+  {
+    "id": "FGV-012",
+    "tipo": "FGV",
+    "enunciado": "Uma aplicação executa sob uma conta de serviço com senha estática conhecida por vários operadores. A organização pretende reduzir a exposição decorrente da gestão manual da senha e restringir os servidores nos quais a identidade poderá executar. Qual medida corresponde melhor ao objetivo, sem dispensar outros controles?",
+    "alternativas": {
+      "A": "Substituir o SPN por um TGT permanente, pois tickets eliminam a necessidade de identidade de serviço.",
+      "B": "Adotar uma gMSA compatível, cuja senha é gerenciada pelo domínio e rotacionada automaticamente, mantendo a revisão de privilégios, SPNs, permissões e hosts autorizados.",
+      "C": "Adicionar a conta de serviço a Domain Admins para que a rotação de senha seja executada automaticamente.",
+      "D": "Habilitar NTLM para a conta, pois esse protocolo gerencia automaticamente senhas de serviço.",
+      "E": "Converter a conta em uma OU, já que OUs gerenciam credenciais e rotação de senhas."
+    },
+    "gabarito": "B",
+    "justificativa": "A alternativa B está correta. A gMSA tem senha gerenciada pelo domínio e rotacionada automaticamente, reduzindo a necessidade de senhas estáticas conhecidas por operadores. Contudo, ela não elimina a necessidade de limitar privilégios, hosts autorizados, SPNs e permissões. A pegadinha é supor que a automação da senha resolve toda a segurança da conta de serviço."
+  },
+  {
+    "id": "FGV-013",
+    "tipo": "FGV",
+    "enunciado": "Um SIEM recebe eventos de segurança dos DCs, alertas EDR, registros DNS e fluxos de firewall. Um analista propõe classificar qualquer evento 4769 como evidência conclusiva de Kerberoasting. Considerando as limitações das fontes de telemetria, assinale a alternativa correta.",
+    "alternativas": {
+      "A": "O evento 4769 registra solicitação de ticket de serviço Kerberos e pode integrar uma investigação de Kerberoasting, mas solicitações TGS também são normais; volume, diversidade de SPNs, identidade, origem e linha de base precisam ser correlacionados.",
+      "B": "O evento 4769 registra exclusivamente falha de pré-autenticação e, portanto, comprova AS-REP Roasting.",
+      "C": "O evento 4769 é gerado apenas quando um atacante obtém a senha de uma conta de serviço.",
+      "D": "A telemetria DNS, isoladamente, confirma a extração de hashes do NTDS.dit.",
+      "E": "O SIEM substitui a necessidade de política de auditoria nos DCs, pois consegue reconstruir eventos que não foram coletados."
+    },
+    "gabarito": "A",
+    "justificativa": "A alternativa A está correta. O evento 4769 corresponde à solicitação de ticket de serviço Kerberos. Um pico ou padrão incomum de solicitações para muitos SPNs pode sugerir Kerberoasting, mas usuários e aplicações legítimos também solicitam TGS. A análise deve correlacionar contexto e linha de base. A pegadinha é converter um indicador potencial em prova isolada de ataque; além disso, o SIEM depende da qualidade e disponibilidade das fontes coletadas."
+  },
+  {
+    "id": "FGV-014",
+    "tipo": "FGV",
+    "enunciado": "Durante uma investigação, a equipe identifica o evento 4724 associado à conta de um administrador e o evento 1102 em um controlador de domínio. O relatório preliminar afirma que o primeiro comprova redefinição bem-sucedida da senha e que o segundo comprova necessariamente ação maliciosa. Assinale a alternativa correta.",
+    "alternativas": {
+      "A": "Ambas as conclusões são corretas, pois os dois eventos são registros inequívocos de comprometimento.",
+      "B": "O evento 4724 indica tentativa de redefinir senha e exige verificação do resultado e de eventos correlatos; o 1102 indica limpeza do log de segurança e é altamente relevante, mas pode haver manutenção autorizada.",
+      "C": "O evento 4724 registra inclusão em grupo privilegiado, enquanto o 1102 registra logon bem-sucedido.",
+      "D": "O evento 1102 só pode ocorrer em estações de trabalho, não em controladores de domínio.",
+      "E": "Nenhum dos eventos exige investigação, pois são registros exclusivamente informativos."
+    },
+    "gabarito": "B",
+    "justificativa": "A alternativa B está correta. O evento 4724 indica tentativa de redefinição de senha, não necessariamente sucesso; é preciso verificar resultado e eventos correlatos. O evento 1102 indica que o log de auditoria de segurança foi apagado e deve receber alta relevância, embora o material ressalve que pode existir manutenção autorizada. A pegadinha está nas palavras 'comprova' e 'necessariamente', que transformam sinais relevantes em conclusões absolutas."
+  },
+  {
+    "id": "FGV-015",
+    "tipo": "FGV",
+    "enunciado": "Uma estação comum, que não é controlador de domínio, inicia operações de replicação do diretório usando uma conta de serviço. Os registros incluem operações compatíveis com direitos de replicação, e uma alteração recente concedeu esses direitos à conta. Qual abordagem de investigação é mais consistente com a detecção de DCSync?",
+    "alternativas": {
+      "A": "Tratar qualquer replicação como maliciosa e bloquear imediatamente toda comunicação entre controladores de domínio.",
+      "B": "Investigar a origem de rede, a identidade utilizada, os direitos de replicação na raiz do domínio, eventos 4662 quando disponíveis e alterações recentes de ACL, distinguindo a atividade da replicação legítima entre DCs.",
+      "C": "Procurar exclusivamente uma cópia local de NTDS.dit, pois DCSync depende da leitura direta do arquivo.",
+      "D": "Considerar o evento 4768 como prova suficiente de DCSync, sem avaliar permissões ou origem.",
+      "E": "Ignorar a conta de serviço, pois direitos de replicação não podem ser concedidos a identidades que não sejam DCs."
+    },
+    "gabarito": "B",
+    "justificativa": "A alternativa B está correta. DCSync abusa de direitos de replicação para solicitar dados replicáveis, sem exigir cópia direta de NTDS.dit. A detecção deve verificar se a identidade e a origem são autorizadas, examinar direitos como Replicating Directory Changes e correlacionar eventos 4662, SACL e mudanças de ACL. A pegadinha é confundir DCSync com roubo direto do banco ou alertar indiscriminadamente para a replicação legítima entre DCs."
+  },
+  {
+    "id": "FGV-016",
+    "tipo": "FGV",
+    "enunciado": "Em um intervalo curto, uma origem gera poucas tentativas de autenticação contra dezenas de contas diferentes, utilizando a mesma senha comum. Em outro incidente, uma origem realiza numerosas tentativas contra uma única conta. A classificação que melhor distingue os padrões é:",
+    "alternativas": {
+      "A": "O primeiro padrão é brute force e o segundo é password spraying.",
+      "B": "Ambos são necessariamente credential stuffing, pois envolvem mais de uma tentativa de autenticação.",
+      "C": "O primeiro padrão é password spraying e o segundo é brute force; credential stuffing, por sua vez, utiliza pares usuário/senha previamente comprometidos.",
+      "D": "O primeiro padrão é AS-REP Roasting e o segundo é Kerberoasting.",
+      "E": "O primeiro padrão é Pass-the-Hash e o segundo é Pass-the-Ticket."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. Password spraying testa poucas senhas comuns contra muitas contas, buscando evitar bloqueios por conta; brute force concentra muitas tentativas em uma conta ou em um conjunto pequeno. Credential stuffing utiliza pares de credenciais previamente comprometidos, frequentemente reutilizados. A pegadinha está em confundir a distribuição das tentativas com a origem das credenciais utilizadas."
+  },
+  {
+    "id": "FGV-017",
+    "tipo": "FGV",
+    "enunciado": "Uma conta de usuário comum solicita tickets TGS para grande número de SPNs que normalmente não acessa. Em investigação separada, identifica-se uma conta antiga configurada para não exigir pré-autenticação Kerberos. Considerando as técnicas de roasting, assinale a alternativa correta.",
+    "alternativas": {
+      "A": "O primeiro cenário é AS-REP Roasting, pois envolve TGS; o segundo é Kerberoasting, pois envolve pré-autenticação.",
+      "B": "Ambos são Golden Ticket, pois dependem de comprometimento prévio da conta KRBTGT.",
+      "C": "O primeiro cenário é compatível com Kerberoasting, que mira tickets TGS associados a SPNs; o segundo cria condição para AS-REP Roasting pela ausência de pré-autenticação.",
+      "D": "Kerberoasting exige necessariamente privilégio de Domain Admin, enquanto AS-REP Roasting exige acesso físico ao DC.",
+      "E": "Os dois cenários são formas de Pass-the-Ticket, pois reutilizam tickets roubados."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. Kerberoasting solicita tickets TGS de serviços associados a SPNs e tenta quebrar offline o material relacionado à senha da conta de serviço. AS-REP Roasting explora contas configuradas para não exigir pré-autenticação, permitindo obter material AS-REP para tentativa offline. A pegadinha é trocar o fluxo AS pelo TGS e presumir que Kerberoasting exige privilégio administrativo; o material ressalta que uma conta comum pode solicitar TGS em muitos cenários."
+  },
+  {
+    "id": "FGV-018",
+    "tipo": "FGV",
+    "enunciado": "Após comprometer uma estação, um invasor obtém material de autenticação e tenta movimentar-se lateralmente. Em um caso, utiliza um hash NTLM derivado da senha; em outro, reutiliza um ticket Kerberos roubado de uma sessão administrativa. A classificação correta é:",
+    "alternativas": {
+      "A": "Pass-the-Hash no primeiro caso e Pass-the-Ticket no segundo.",
+      "B": "Pass-the-Ticket no primeiro caso e Pass-the-Hash no segundo.",
+      "C": "Golden Ticket no primeiro caso e Silver Ticket no segundo.",
+      "D": "Credential stuffing no primeiro caso e DCSync no segundo.",
+      "E": "Kerberoasting no primeiro caso e AS-REP Roasting no segundo."
+    },
+    "gabarito": "A",
+    "justificativa": "A alternativa A está correta. Pass-the-Hash utiliza material NTLM derivado da senha para autenticar sem conhecer a senha em texto claro; Pass-the-Ticket reutiliza um ticket Kerberos roubado. Nenhuma das duas técnicas, por si, implica forjar um ticket. A pegadinha é confundir o tipo de material reutilizado: hash NTLM não é ticket Kerberos."
+  },
+  {
+    "id": "FGV-019",
+    "tipo": "FGV",
+    "enunciado": "Uma investigação indica que o segredo da conta KRBTGT foi exposto. Em outro ambiente, foi comprometido o segredo de uma conta de serviço específica. O atacante utiliza os segredos para criar tickets que não foram emitidos normalmente pelo KDC. Assinale a alternativa correta.",
+    "alternativas": {
+      "A": "No primeiro ambiente, a técnica é Silver Ticket, que forja TGS com KRBTGT; no segundo, Golden Ticket, que forja TGT de serviço.",
+      "B": "No primeiro ambiente, a técnica é Golden Ticket, que forja TGT com o segredo KRBTGT; no segundo, Silver Ticket, que forja TGS com o segredo da conta de serviço e tende a ter escopo mais restrito.",
+      "C": "Ambos são Pass-the-Ticket, pois todo ticket usado por um atacante é necessariamente roubado.",
+      "D": "Golden Ticket e Silver Ticket utilizam exclusivamente hashes NTLM e não têm relação com Kerberos.",
+      "E": "Golden Ticket depende da senha de qualquer usuário comum, enquanto Silver Ticket depende de direitos de replicação."
+    },
+    "gabarito": "B",
+    "justificativa": "A alternativa B está correta. Golden Ticket é um TGT forjado com o segredo da KRBTGT e pode representar identidades do domínio. Silver Ticket é um TGS forjado com o segredo da conta associada ao serviço, tendendo a ter escopo mais restrito. A pegadinha é inverter os tipos de ticket e os segredos envolvidos. O material também distingue forjar tickets de reutilizar tickets roubados (Pass-the-Ticket)."
+  },
+  {
+    "id": "FGV-020",
+    "tipo": "FGV",
+    "enunciado": "Uma ferramenta de avaliação identifica uma ACL que permite a um operador alterar uma GPO vinculada a uma OU sensível. A equipe conclui que a mera existência da permissão comprova que houve execução de código malicioso em todos os computadores da OU. A conclusão deve ser avaliada da seguinte forma:",
+    "alternativas": {
+      "A": "Correta, pois qualquer permissão de alteração de GPO implica execução automática e universal de código.",
+      "B": "Correta, desde que o operador não seja membro de Domain Admins.",
+      "C": "Incorreta: a exposição revela um caminho potencial de abuso, mas sua identificação não comprova exploração; é necessário avaliar a configuração, o vínculo, o escopo efetivo, filtros e evidências de alteração/aplicação.",
+      "D": "Incorreta apenas porque GPOs não podem ser modificadas por ACLs.",
+      "E": "Correta, pois toda GPO vinculada a uma OU é aplicada necessariamente a todos os objetos nela contidos."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. ACLs e permissões sobre GPOs podem criar caminhos de ataque, mas encontrar uma exposição não significa que ela tenha sido explorada. A aplicação efetiva de uma GPO depende de vínculo, escopo, filtros e processamento. A pegadinha é converter capacidade potencial em comprometimento comprovado e presumir aplicação universal a todos os objetos da OU."
+  },
+  {
+    "id": "FGV-021",
+    "tipo": "FGV",
+    "enunciado": "Uma organização confirma comprometimento de uma conta privilegiada e identifica alterações suspeitas em grupos e ACLs. A equipe propõe iniciar imediatamente a rotação da senha KRBTGT, sem conter sessões, investigar o caminho de comprometimento ou verificar a replicação entre DCs. À luz do plano de resposta descrito no material, assinale a alternativa correta.",
+    "alternativas": {
+      "A": "A rotação da KRBTGT, isoladamente, deve ser a primeira e única medida, pois remove qualquer persistência no AD.",
+      "B": "A resposta deve combinar contenção, erradicação e recuperação/validação; a rotação da KRBTGT é relevante quando o segredo está exposto, mas não substitui remover a origem do comprometimento nem corrigir persistência em contas, ACLs ou GPOs.",
+      "C": "A equipe deve apagar todos os logs locais antes de conter o incidente, para impedir que o atacante os consulte.",
+      "D": "A recuperação deve começar pela reativação de todas as contas desabilitadas, sem verificar legitimidade ou escopo.",
+      "E": "A existência de alterações em ACLs torna desnecessária a análise de contas, sessões e credenciais."
+    },
+    "gabarito": "B",
+    "justificativa": "A alternativa B está correta. O material organiza a resposta em contenção, erradicação e recuperação/validação. A rotação de KRBTGT é uma medida importante quando há exposição do segredo, mas não elimina persistência em contas, ACLs, GPOs, trusts ou outros mecanismos. A pegadinha é tratar uma ação específica como solução completa e ignorar a necessidade de remover a causa e validar o ambiente."
+  },
+  {
+    "id": "FGV-022",
+    "tipo": "FGV",
+    "enunciado": "Após evidência de Golden Ticket, a equipe planeja redefinir a senha da KRBTGT duas vezes consecutivas, sem aguardar replicação, para acelerar a invalidação de tickets. Qual orientação está de acordo com o material?",
+    "alternativas": {
+      "A": "Executar as duas redefinições em sequência é recomendado, pois o AD não mantém histórico de senha da KRBTGT.",
+      "B": "Realizar uma única redefinição é sempre suficiente, independentemente da replicação e da expiração dos tickets.",
+      "C": "Planejar duas redefinições em etapas, permitindo que a primeira seja replicada e respeitando o intervalo operacional recomendado; verificar DCs, inclusive desconectados, e coordenar a ação com a investigação e remoção da origem do comprometimento.",
+      "D": "Redefinir a senha da KRBTGT elimina automaticamente hashes de usuários, segredos de contas de serviço e ACLs maliciosas.",
+      "E": "A rotação deve ocorrer apenas no controlador de domínio que apresentou o primeiro alerta."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. O AD mantém histórico de senha da KRBTGT para permitir validação de tickets emitidos com a senha anterior durante a transição. Por isso, a rotação é planejada em duas etapas, com tempo para replicação e observância do intervalo recomendado, verificando todos os DCs. A pegadinha está em acelerar o procedimento sem considerar replicação e chaves anteriores, além de supor que a rotação corrige outros segredos e persistências."
+  },
+  {
+    "id": "FGV-023",
+    "tipo": "FGV",
+    "enunciado": "Uma investigação encontra indícios de cópia não autorizada de NTDS.dit, exposição do segredo KRBTGT e comprometimento de relações de confiança. A direção propõe apenas alterar a senha de uma conta Domain Admin e declarar restabelecida a confiança do domínio. Considerando os critérios de recuperação do material, assinale a alternativa correta.",
+    "alternativas": {
+      "A": "A alteração da senha de Domain Admin é suficiente, pois todos os demais segredos do domínio derivam dessa conta.",
+      "B": "A organização deve avaliar a extensão da violação e a possibilidade de restabelecer confiança; em situações graves, pode ser necessário reconstruir domínio/floresta, pois o comprometimento pode abranger hashes, contas de serviço, KRBTGT, trusts e outros segredos.",
+      "C": "A reconstrução só pode ser considerada quando todos os controladores de domínio forem fisicamente destruídos.",
+      "D": "A cópia de NTDS.dit não afeta a confiança do domínio se o arquivo original permanecer intacto.",
+      "E": "A rotação de KRBTGT corrige automaticamente qualquer comprometimento de trusts, chaves DPAPI, contas e GPOs."
+    },
+    "gabarito": "B",
+    "justificativa": "A alternativa B está correta. A exposição ampla de segredos pode comprometer a confiança do domínio para além de uma única conta administrativa. O material aponta que, em situações graves, pode ser necessário reconstruir domínio ou floresta, migrar identidades e recursos e invalidar segredos e relações de confiança comprometidos. A pegadinha é reduzir o incidente à senha de Domain Admin e ignorar a amplitude dos segredos potencialmente expostos."
+  },
+  {
+    "id": "FGV-024",
+    "tipo": "FGV",
+    "enunciado": "Uma organização pretende estruturar um programa contínuo de segurança do AD. O plano proposto prevê inventário inicial e aplicação de patches, mas não inclui avaliação de ACLs e delegações, instrumentação de auditoria, testes de restauração nem reavaliação de mudanças. Qual alternativa apresenta a abordagem mais consistente com o ciclo consultivo descrito no material?",
+    "alternativas": {
+      "A": "Concentrar o programa em patching, pois a correção do sistema operacional reduz todos os riscos de identidade.",
+      "B": "Priorizar a aquisição de SIEM e EDR, dispensando inventário, revisão de privilégios e testes de recuperação.",
+      "C": "Organizar ciclos de inventário, avaliação de exposição, priorização, correção, instrumentação, testes e reavaliação, considerando ativos, identidades, políticas, detecção e recuperação.",
+      "D": "Executar uma auditoria única de GPOs e considerar o ambiente seguro até a próxima atualização do Windows Server.",
+      "E": "Tratar baseline, GPO e compliance como sinônimos e limitar o programa à aplicação de uma configuração padrão."
+    },
+    "gabarito": "C",
+    "justificativa": "A alternativa C está correta. O plano de mitigação contínua do material contempla inventariar ativos e relações, avaliar exposição, priorizar riscos, corrigir, instrumentar telemetria, testar e reavaliar. Isso cobre configuração, privilégios, políticas, detecção e recuperação. A pegadinha é reduzir segurança do AD a patches ou ferramentas de monitoramento. Baseline é referência documentada de configuração; GPO é mecanismo de aplicação; compliance é avaliação de aderência."
+  }
+]

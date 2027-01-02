@@ -1,0 +1,509 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bacen (FGV): Legislação e Ética</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light;--bg:#f3f6f7;--card:#fff;--ink:#14232f;--mut:#53656f;--line:#cfdbdf;--a:#0d5c63;--a2:#1f4e8c;--hl:#ffe47a;--g:#e3f3e8;--r:#fde8e1;--rl:#b9472a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1a20;--card:#15252d;--ink:#e4edef;--mut:#9db0b8;--line:#2c434d;--a:#6fc7c4;--a2:#8db7f0;--hl:#665400;--g:#173526;--r:#40231c;--rl:#f08a6c}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 'Source Serif 4',Georgia,serif}
+h2,h3,h4,figcaption,nav,header,button,input,.n,.limpe{font-family:Archivo,system-ui,sans-serif}
+header{background:#0b3c49;color:#fff;padding:48px 6vw 32px;background-image:repeating-radial-gradient(circle at 92% 20%,transparent 0 11px,#ffffff14 11px 12px)}
+h1{font:800 clamp(1.9rem,5vw,3.4rem)/1.05 Archivo,system-ui,sans-serif;margin:0 0 12px;max-width:18ch}
+.tools{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;padding:10px 6vw;background:var(--card);border-bottom:1px solid var(--line)}
+.tools input{flex:1;min-width:160px}input[type=search],.tools button{font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.tools button{cursor:pointer}.tools [aria-pressed=true]{background:var(--a);color:var(--bg)}
+.wrap{display:grid;grid-template-columns:270px minmax(0,780px);gap:40px;padding:24px 4vw;justify-content:center}
+nav{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:.85rem;line-height:1.35}
+nav a{display:block;color:var(--mut);text-decoration:none;padding:5px 10px;border-left:3px solid var(--line)}
+nav a.s{font-weight:700;color:var(--ink);margin-top:8px}nav a.on{border-color:var(--a);color:var(--a)}
+h2{font-size:1.65rem;line-height:1.2;margin:48px 0 16px;padding-bottom:8px;border-bottom:3px solid var(--a);scroll-margin-top:80px}
+h3{color:var(--a);margin:36px 0 10px;font-size:1.25rem}h4{margin:0 0 8px;font-size:1.15rem;color:var(--a2)}
+article,section,figure{scroll-margin-top:80px}
+article.h4{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:18px 0}
+mark{background:var(--hl);color:inherit;padding:0 2px}a{color:var(--a2)}
+.def{border-left:4px solid var(--a);padding-left:14px}.ex,.trap,.add,blockquote{padding:12px 16px;border-radius:8px;margin:14px 0}
+.ex{background:var(--g)}.trap,.add{background:var(--r);border:1px solid var(--rl)}blockquote{background:var(--card);border:1px solid var(--line);font-size:.92rem}
+.nch{margin-bottom:6px;color:var(--rl)}.nc{list-style:none;padding:0}.nc li{border-top:1px solid var(--line);padding:8px 0}
+.nc button{all:unset;font:700 .95rem Archivo,system-ui,sans-serif;cursor:pointer;color:var(--a2)}.nc button:focus-visible{outline:2px solid var(--a)}
+.review .nc .b{display:none}.review .nc li.open .b{display:block}.review .nc button::after{content:' (ver resposta)';font-weight:400;color:var(--mut)}.review .nc .open button::after{content:''}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:480px;background:var(--card);font-size:.92rem}th,td{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{background:var(--a);color:var(--bg)}td:first-child{font-weight:700}
+.ck{list-style:none;padding:0}label{display:flex;gap:10px;margin:8px 0;cursor:pointer}label input{margin-top:7px;accent-color:var(--a)}.ck input:checked+span{color:var(--mut);text-decoration:line-through}
+figure{margin:20px 0;padding:18px;border:2px dashed var(--a);border-radius:10px}figcaption{font-weight:700;margin-bottom:12px}
+.flow,.br,.limpe{display:flex;gap:22px}.flow>*,.br>*,.limpe>*{flex:1}.keys{margin-top:10px;gap:8px}
+.n{position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.85rem;line-height:1.35;text-align:center}
+.flow:not(.keys) .n+.n::before{content:'›';position:absolute;left:-16px;top:30%;font-size:1.5rem;color:var(--a)}.g{background:var(--g)}.r{background:var(--r)}
+.br{margin-top:14px;text-align:center}.br em{display:block;font-size:.85rem;margin-bottom:6px}.root{font-weight:700}
+.limpe{gap:8px}.limpe a{display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;background:var(--card);border-top:6px solid var(--a);padding:10px 4px;font-size:.78rem;font-weight:700;overflow-wrap:anywhere}.limpe b{font-size:2.2rem;color:var(--a)}.limpe small{font-weight:400;color:var(--mut)}
+output{display:block;margin-top:10px;padding:12px;border-radius:8px;background:var(--hl);font-weight:600}.note,.loop{font-size:.85rem;color:var(--mut);margin:10px 0 0;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:860px){.wrap{display:block}nav{position:static;max-height:240px;border:1px solid var(--line);background:var(--card)}.flow,.br,.limpe{flex-direction:column}.flow:not(.keys) .n+.n::before{content:'⌄';left:50%;top:-22px}}
+@media print{.tools,nav{display:none}.review .nc .b{display:block}}
+</style></head><body>
+<header><h1>Legislação e Ética para o Banco Central</h1><div>Guia de estudo para a prova da FGV: princípios éticos, probidade, integridade e conflito de interesses.</div></header>
+<div class="tools"><input type="search" id="q" placeholder="Buscar: dolo, quarentena, eficácia…" aria-label="Buscar no material"><button id="rv" type="button" aria-pressed="false">Modo revisão</button></div>
+<div class="wrap"><nav aria-label="Sumário"></nav><main>
+<section><h2>1. Princípios Éticos da Administração Pública</h2>
+<blockquote>
+<p><strong>Objetivo do material:</strong> servir como roteiro de estudo e consulta sobre os tópicos do edital, com conceitos agrupados semanticamente, exemplos concretos, distinções relevantes para provas e referências normativas e teóricas.</p>
+<p><strong>Nota de atualização:</strong> material elaborado em 1º de janeiro de 2027. Em uso consultivo, confira sempre a redação vigente das normas nos repositórios oficiais, especialmente em caso de alteração legislativa ou regulamentar. As explicações não substituem análise jurídica do caso concreto.</p>
+</blockquote>
+
+</section><section><h2>1.1. Princípios constitucionais da Administração Pública</h2>
+<article class="h3"><h3>1.1.1. Princípios expressos no caput do art. 37 da Constituição</h3>
+<p>A Constituição Federal de 1988 estabelece que a Administração Pública direta e indireta de qualquer dos Poderes da União, dos estados, do Distrito Federal e dos municípios deve obedecer aos princípios da <strong><mark>legalidade, impessoalidade, moralidade, publicidade e eficiência</mark></strong>. O conjunto é frequentemente memorizado pela sigla <strong>LIMPE</strong>.</p>
+<p>Esses princípios orientam tanto a atuação administrativa quanto a interpretação e o controle dos atos públicos. Não são meras recomendações: possuem força normativa e podem fundamentar a invalidação de atos e a responsabilização de agentes, conforme o caso.</p>
+<figure><figcaption>LIMPE: os cinco pilares do art. 37, caput</figcaption><div class="limpe"><a data-go="L"><b>L</b>Legalidade<small>agir com fundamento jurídico</small></a><a data-go="I"><b>I</b>Impessoalidade<small>sem favorecer nem perseguir</small></a><a data-go="M"><b>M</b>Moralidade<small>boa-fé e honestidade</small></a><a data-go="P"><b>P</b>Publicidade<small>transparência é a regra</small></a><a data-go="E"><b>E</b>Eficiência<small>resultado com bom uso de recursos</small></a></div></figure></article><article class="h4" id="pL"><h4>a) Legalidade administrativa</h4>
+<p class="def"><strong>Definição.</strong> A Administração Pública está vinculada ao ordenamento jurídico e <mark>somente pode agir quando houver fundamento jurídico</mark> e dentro dos limites por ele estabelecidos. A competência, a finalidade, a forma e o conteúdo da atuação administrativa devem respeitar a Constituição e as leis.</p>
+<p class="ex"><strong>Exemplo.</strong> Um órgão não pode criar, por simples portaria, uma taxa sem autorização legal, nem conceder benefício funcional fora das hipóteses previstas no regime jurídico aplicável.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Legalidade administrativa × legalidade para o particular</button><div class="b"> em formulação didática, o particular pode fazer o que a lei não proíbe; a Administração precisa de autorização ou fundamento jurídico para agir. A distinção não significa que o particular esteja livre de normas constitucionais, regulatórias ou de direitos de terceiros.</div></li>
+<li><button type="button">Legalidade × legitimidade</button><div class="b"> legalidade examina a conformidade com o direito; legitimidade pode envolver também a <mark>adequação</mark> da atuação à finalidade pública, aos princípios e aos valores constitucionais.</div></li>
+<li><button type="button">Legalidade × reserva legal</button><div class="b"> reserva legal é exigência de que determinada matéria seja disciplinada por lei em sentido formal; é uma dimensão específica, não sinônimo de todo o princípio da legalidade.</div></li>
+</ul>
+</article><article class="h4" id="pI"><h4>b) Impessoalidade</h4>
+<p class="def"><strong>Definição.</strong> A atuação administrativa deve buscar a finalidade pública, <mark>sem favorecer ou prejudicar</mark> pessoas por preferências, perseguições, vínculos pessoais ou interesses particulares. Também exige tratamento isonômico em situações equivalentes e atribuição institucional dos atos administrativos ao órgão ou entidade, e não à promoção pessoal do agente.</p>
+<p class="ex"><strong>Exemplo.</strong> Em concurso público, a Administração deve aplicar os mesmos critérios objetivos a todos os candidatos, sem beneficiar parente ou aliado de autoridade.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Impessoalidade × imparcialidade</button><div class="b"> são ideias próximas. A imparcialidade enfatiza a ausência de interesse pessoal ou predisposição no julgamento; a impessoalidade é princípio constitucional mais amplo, que inclui finalidade pública, isonomia e vedação à promoção pessoal.</div></li>
+<li><button type="button">Impessoalidade × igualdade</button><div class="b"> a igualdade é um parâmetro de tratamento; a impessoalidade orienta a atuação administrativa e impede favoritismos. Tratar igualmente situações diferentes pode, em certas circunstâncias, contrariar a igualdade material.</div></li>
+<li><button type="button">Impessoalidade × neutralidade</button><div class="b"> a Administração não deve favorecer pessoas ou grupos indevidamente, mas isso não significa ausência de escolhas administrativas legítimas ou de implementação de políticas públicas legalmente definidas.</div></li>
+</ul>
+</article><article class="h4" id="pM"><h4>c) Moralidade administrativa</h4>
+<p class="def"><strong>Definição.</strong> A Administração e seus agentes devem atuar segundo padrões éticos de boa-fé, lealdade institucional, honestidade, decoro, probidade e coerência com a finalidade pública. A moralidade administrativa é um parâmetro jurídico de validade da atuação estatal, e não mera avaliação subjetiva do que alguém considera moral.</p>
+<p class="ex"><strong>Exemplo.</strong> Um agente que manipula a ordem de análise de processos para beneficiar um conhecido pode violar a moralidade, ainda que tente conferir aparência formal de regularidade ao procedimento.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Moralidade administrativa × moral comum</button><div class="b"> a moralidade administrativa é juridicamente relevante e deve ser aferida à luz da Constituição, das leis, da finalidade pública e dos padrões éticos aplicáveis; não depende apenas da convicção pessoal do julgador.</div></li>
+<li><button type="button">Moralidade × legalidade</button><div class="b"> um ato pode observar formalmente uma regra isolada e, ainda assim, contrariar a moralidade ou outros princípios. Em sentido inverso, a boa intenção do agente não torna lícito um ato ilegal.</div></li>
+<li><button type="button">Moralidade × probidade</button><div class="b"> probidade é ideia mais específica de honestidade e integridade no exercício da função; a moralidade é princípio constitucional mais abrangente. A improbidade administrativa, por sua vez, é categoria jurídico-sancionatória disciplinada em lei e não se confunde com qualquer falha ética.</div></li>
+</ul>
+</article><article class="h4" id="pP"><h4>d) Publicidade</h4>
+<p class="def"><strong>Definição.</strong> A Administração deve dar transparência aos atos e às informações de interesse público, permitindo conhecimento, controle social e produção de efeitos jurídicos quando a publicação for legalmente exigida. A publicidade é regra, mas admite restrições justificadas, como proteção de informações pessoais e hipóteses legais de sigilo.</p>
+<p class="ex"><strong>Exemplo.</strong> Um órgão publica edital de concurso e disponibiliza informações sobre contratos públicos, permitindo que interessados conheçam as regras e fiscalizem a atuação estatal.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Publicidade × transparência</button><div class="b"> publicidade é princípio constitucional e pode ser requisito de divulgação formal; transparência é noção mais ampla, que envolve acesso, clareza, qualidade, organização e inteligibilidade das informações.</div></li>
+<li><button type="button">Publicidade × propaganda institucional</button><div class="b"> publicidade administrativa não autoriza promoção pessoal de autoridades. O art. 37, § 1º, exige caráter educativo, informativo ou de orientação social e veda nomes, símbolos ou imagens que caracterizem promoção pessoal.</div></li>
+<li><button type="button">Publicidade × acesso irrestrito</button><div class="b"> <mark>não existe publicidade absoluta</mark>. A Constituição e a legislação admitem sigilo em situações específicas, mediante fundamento legítimo e observância dos requisitos legais.</div></li>
+</ul>
+</article><article class="h4" id="pE"><h4>e) Eficiência</h4>
+<p class="def"><strong>Definição.</strong> A Administração deve buscar resultados adequados e de qualidade, com <mark>uso racional dos recursos públicos</mark>, produtividade, celeridade e redução de desperdícios, sem sacrificar a legalidade, os direitos dos administrados ou a qualidade do serviço.</p>
+<p class="ex"><strong>Exemplo.</strong> Um órgão redesenha o fluxo de concessão de um serviço para reduzir etapas redundantes e o tempo de espera, mantendo controles necessários e critérios legais.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Eficiência × eficácia</button><div class="b"> eficiência relaciona resultados aos recursos empregados; eficácia diz respeito ao alcance dos objetivos ou metas.</div></li>
+<li><button type="button">Eficiência × efetividade</button><div class="b"> efetividade considera os efeitos concretos e duradouros da ação pública na realidade social. Uma política pode ser eficiente na execução e não produzir o impacto social esperado.</div></li>
+<li><button type="button">Eficiência × rapidez</button><div class="b"> agir rapidamente não é necessariamente eficiente se houver erros, retrabalho, desperdício ou violação de garantias.</div></li>
+</ul>
+<figure><figcaption>Os três “E”: o que cada um compara</figcaption><div class="flow"><div class="n">Recursos</div><div class="n">Resultados</div><div class="n">Objetivos e metas</div><div class="n">Impacto social</div></div><div class="flow keys"><div class="n g"><b>Eficiência</b>: resultados × recursos</div><div class="n g"><b>Eficácia</b>: objetivos alcançados?</div><div class="n g"><b>Efetividade</b>: mudou a realidade?</div></div></figure></article><article class="h3"><h3>1.1.2. Outros princípios constitucionais relevantes</h3>
+<p>Além dos cinco princípios expressos no caput do art. 37, a Constituição e a construção doutrinária reconhecem outros princípios que orientam a Administração.</p>
+</article><article class="h4"><h4>a) Supremacia do interesse público</h4>
+<p class="def"><strong>Definição.</strong> Na formulação tradicional do Direito Administrativo, expressa a prevalência do interesse público juridicamente qualificado sobre interesses privados incompatíveis, quando a Constituição e a lei autorizarem a medida e forem respeitados os direitos fundamentais, a proporcionalidade e o devido processo.</p>
+<p class="ex"><strong>Exemplo.</strong> A desapropriação de imóvel para uma finalidade pública legalmente prevista pode ocorrer mediante procedimento regular e justa indenização, observados os requisitos constitucionais.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Supremacia × vontade do governante</button><div class="b"> interesse público não é aquilo que a autoridade declara conveniente. Deve ser identificado de forma juridicamente fundamentada.</div></li>
+<li><button type="button">Supremacia × poder ilimitado</button><div class="b"> não autoriza arbitrariedade, violação de direitos fundamentais ou afastamento da lei.</div></li>
+<li><button type="button">Supremacia × indisponibilidade</button><div class="b"> supremacia trata da prevalência do interesse público em determinadas relações; indisponibilidade significa que o administrador <mark>não é proprietário desse interesse</mark> e não pode dele dispor livremente.</div></li>
+</ul>
+</article><article class="h4"><h4>b) Indisponibilidade do interesse público</h4>
+<p class="def"><strong>Definição.</strong> O agente público administra interesses, bens e competências que pertencem à coletividade. Por isso, não pode renunciar, negociar ou dispor deles como se fossem próprios, salvo quando o ordenamento jurídico autorizar e estabelecer condições.</p>
+<p class="ex"><strong>Exemplo.</strong> Um gestor não pode perdoar informalmente dívida devida ao Estado por amizade com o devedor; eventual remissão depende de fundamento legal e dos requisitos aplicáveis.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Indisponibilidade × impossibilidade de acordos</button><div class="b"> a Administração pode celebrar acordos, transigir ou utilizar meios consensuais quando houver autorização jurídica e observância do interesse público. Indisponibilidade não significa proibição absoluta de consensualidade.</div></li>
+<li><button type="button">Indisponibilidade × supremacia</button><div class="b"> são princípios relacionados, mas distintos: um limita a liberdade do administrador sobre o interesse público; o outro fundamenta certas prerrogativas estatais.</div></li>
+</ul>
+</article><article class="h4"><h4>c) Razoabilidade e proporcionalidade</h4>
+<p class="def"><strong>Definição.</strong> Exigem que decisões administrativas sejam coerentes, justificáveis e adequadas à finalidade legal. A proporcionalidade costuma ser examinada por três subcritérios: <mark>adequação</mark> (a medida contribui para o fim), <mark>necessidade (</mark>não há alternativa igualmente eficaz e menos restritiva) e <mark>proporcionalidade em sentido estrito</mark> (os benefícios justificam os ônus impostos).</p>
+<p class="ex"><strong>Exemplo.</strong> Diante de infração funcional de pequena gravidade, aplicar sanção muito mais severa do que a prevista ou necessária pode revelar desproporcionalidade, conforme o regime jurídico aplicável.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Razoabilidade × proporcionalidade</button><div class="b"> frequentemente aparecem juntas e se sobrepõem na prática, mas a proporcionalidade possui estrutura analítica especialmente associada aos testes de <mark>adequação</mark>, necessidade e ponderação.</div></li>
+<li><button type="button">Proporcionalidade × conveniência</button><div class="b"> a primeira é limite jurídico; conveniência e oportunidade integram o mérito administrativo dentro dos limites legais.</div></li>
+</ul>
+</article><article class="h4"><h4>d) Segurança jurídica, proteção da confiança e boa-fé</h4>
+<p class="def"><strong>Definição.</strong> A Administração deve promover estabilidade, previsibilidade, coerência e respeito às expectativas legítimas criadas por sua própria conduta, observadas a legalidade e as regras de transição aplicáveis. A boa-fé exige comportamento leal e honesto nas relações administrativas.</p>
+<p class="ex"><strong>Exemplo.</strong> Ao alterar interpretação administrativa de norma, a autoridade deve considerar os efeitos da mudança e, quando cabível, estabelecer regime de transição em vez de impor retroativamente novas exigências a situações consolidadas.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Segurança jurídica × direito adquirido</button><div class="b"> segurança jurídica é princípio mais amplo; direito adquirido é uma posição jurídica protegida constitucionalmente quando preenchidos seus requisitos.</div></li>
+<li><button type="button">Proteção da confiança × manutenção eterna de entendimento</button><div class="b"> a confiança legítima não impede toda mudança administrativa, mas pode exigir motivação, transição ou proteção de situações constituídas.</div></li>
+<li><button type="button">Boa-fé × desconhecimento da lei</button><div class="b"> boa-fé <mark>não elimina automaticamente</mark> consequências jurídicas nem substitui os requisitos legais.</div></li>
+</ul>
+</article><article class="h4"><h4>e) Motivação</h4>
+<p class="def"><strong>Definição.</strong> A Administração deve explicitar os pressupostos de fato e de direito que sustentam decisões, especialmente nas hipóteses previstas em lei. A motivação permite controle, transparência e defesa dos interessados.</p>
+<p class="ex"><strong>Exemplo.</strong> Ao indeferir pedido de servidor, a autoridade indica os fatos apurados, a norma aplicável e a razão pela qual os requisitos não foram atendidos.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Motivo × motivação</button><div class="b"> motivo é o pressuposto de fato e de direito que justifica o ato; motivação é a exposição desses fundamentos.</div></li>
+<li><button type="button">Motivação × justificativa posterior</button><div class="b"> em regra, a motivação deve ser contemporânea e adequada ao ato; uma explicação posterior não corrige automaticamente a ausência ou falsidade dos motivos.</div></li>
+<li><button type="button">Motivação × formalismo vazio</button><div class="b"> não basta citar artigos de lei; a fundamentação deve relacionar os fatos concretos à norma e à conclusão.</div></li>
+</ul>
+</article><article class="h3"><h3>1.1.3. Aplicação dos princípios e controle</h3>
+<p>Os princípios constitucionais:</p>
+<ul>
+<li>vinculam todos os Poderes quando exercem função administrativa;</li>
+<li>alcançam a Administração direta e indireta, em todos os níveis federativos;</li>
+<li>orientam a interpretação das normas e o exercício da discricionariedade;</li>
+<li>servem de parâmetro para controle administrativo, legislativo e judicial;</li>
+<li>não autorizam o administrador a ignorar regras legais sob alegação genérica de interesse público.</li>
+</ul>
+<p class="ex"><strong>Exemplo integrado.</strong> Uma autoridade contrata empresa pertencente a familiar, sem observar impedimentos e procedimento legal. O caso pode envolver violação à impessoalidade, moralidade, legalidade e, conforme os fatos e a legislação, regras específicas de conflito de interesses e responsabilização.</p>
+<p class="trap"><strong>Pegadinha recorrente:</strong> discricionariedade <mark>não é liberdade para decidir sem limites</mark>. Mesmo quando a lei permite escolha entre alternativas, a decisão continua vinculada à competência, à finalidade, à motivação exigível, à razoabilidade, à proporcionalidade e aos demais princípios.</p>
+
+</article></section><section><h2>1.2. Moralidade e interesse público</h2>
+<article class="h3"><h3>1.2.1. Moralidade administrativa: dimensão ética e jurídica</h3>
+<p class="def"><strong>Definição.</strong> Moralidade administrativa é o dever de conformar a atuação estatal a padrões jurídicos de honestidade, boa-fé, lealdade, decoro, justiça e finalidade pública. Seu conteúdo não se limita à intenção subjetiva do agente: considera a conduta, o contexto, a finalidade, os meios utilizados e os efeitos juridicamente relevantes.</p>
+<p class="ex"><strong>Exemplo.</strong> Um servidor utiliza informação obtida em razão do cargo para favorecer uma empresa de amigo em uma contratação. Ainda que não receba pagamento, a conduta pode contrariar a moralidade, a impessoalidade e deveres funcionais, além de eventualmente configurar outras infrações.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Moralidade administrativa × moral pessoal</button><div class="b"> convicções privadas não são, por si só, parâmetro suficiente para julgar a atuação pública. O parâmetro é jurídico-institucional.</div></li>
+<li><button type="button">Moralidade × legalidade</button><div class="b"> são princípios autônomos e complementares. A conformidade formal com uma regra não afasta necessariamente a análise de moralidade.</div></li>
+<li><button type="button">Moralidade × ética pública</button><div class="b"> ética pública é campo mais amplo de valores, deveres e padrões de conduta; moralidade administrativa é princípio jurídico-constitucional que integra esse campo.</div></li>
+</ul>
+</article><article class="h3"><h3>1.2.2. Interesse público: identificação e limites</h3>
+<p class="def"><strong>Definição.</strong> Interesse público é o interesse juridicamente reconhecido da coletividade, relacionado à realização dos fins constitucionais e legais do Estado, à proteção de direitos e à prestação adequada de serviços. Não se confunde com a soma automática de preferências individuais nem com o interesse da própria máquina estatal.</p>
+<p class="ex"><strong>Exemplo.</strong> A manutenção da continuidade de um serviço público essencial pode justificar medidas administrativas previstas em lei para evitar interrupções, desde que respeitados os direitos dos usuários e dos trabalhadores envolvidos.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Interesse público × interesse estatal</button><div class="b"> o interesse do Estado enquanto organização (por exemplo, conveniência financeira de um órgão) não coincide necessariamente com o interesse público. A arrecadação ou economia administrativa não legitima qualquer medida.</div></li>
+<li><button type="button">Interesse público × interesse da maioria</button><div class="b"> direitos fundamentais de minorias também integram o interesse público; uma decisão majoritária não pode, por si só, legitimar sua violação.</div></li>
+<li><button type="button">Interesse público × interesse privado do agente</button><div class="b"> a autoridade não pode apresentar vantagem pessoal, familiar, partidária ou corporativa como se fosse interesse coletivo.</div></li>
+</ul>
+</article><article class="h3"><h3>1.2.3. Interesse público primário e secundário</h3>
+<p class="def"><strong>Definição.</strong></p>
+<ul>
+<li><strong>Interesse público primário:</strong> interesse da coletividade, ligado à realização dos direitos, necessidades e finalidades públicas.</li>
+<li><strong>Interesse público secundário:</strong> interesse da pessoa jurídica estatal enquanto sujeito de direitos e obrigações, como a proteção de seu patrimônio ou a gestão de suas receitas e despesas.</li>
+</ul>
+<p>O interesse secundário só é legítimo quando compatível com o ordenamento e <mark>não pode prevalecer automaticamente</mark> sobre o primário.</p>
+<p class="ex"><strong>Exemplo.</strong> O Estado tem interesse financeiro em reduzir despesas (secundário), mas não pode deixar de fornecer prestação legalmente devida a pessoas que dela necessitam apenas para economizar recursos.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Primário × secundário não significa público × privado</button><div class="b"> ambos podem ser interesses de uma pessoa jurídica de direito público; a diferença está no conteúdo e no beneficiário.</div></li>
+<li><button type="button">Secundário × ilegítimo</button><div class="b"> o interesse secundário não é necessariamente ilícito. A Administração deve proteger seu patrimônio e cumprir obrigações, desde que respeite a finalidade pública e a lei.</div></li>
+</ul>
+</article><article class="h3"><h3>1.2.4. Ética, finalidade e desvio de finalidade</h3>
+<p class="def"><strong>Definição.</strong> O agente deve utilizar suas competências para os fins previstos no ordenamento. Há desvio de finalidade quando a competência é exercida visando <mark>fim diverso</mark> daquele estabelecido explícita ou implicitamente pela norma, ainda que o ato aparente observar sua forma.</p>
+<p class="ex"><strong>Exemplo.</strong> A remoção de servidor é formalmente apresentada como necessidade de serviço, mas é determinada para puni-lo informalmente por crítica legítima à chefia. Se comprovado o propósito estranho à finalidade legal, pode haver desvio de finalidade.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Desvio de finalidade × excesso de poder</button><div class="b"> ambos são espécies tradicionalmente associadas ao abuso de poder. No excesso de poder, o agente ultrapassa os limites de sua competência; no desvio de finalidade, atua dentro de sua competência formal, mas busca finalidade imprópria.</div></li>
+<li><button type="button">Finalidade pública × resultado conveniente à autoridade</button><div class="b"> o fato de a decisão produzir algum benefício administrativo não sana o uso da competência para finalidade ilegal.</div></li>
+</ul>
+
+<figure><figcaption>Abuso de poder: onde está o vício?</figcaption><div class="n root">O agente tem competência para aquele ato?</div><div class="br"><div><em>Não: ultrapassou o limite</em><div class="n r"><b>Excesso de poder</b></div></div><div><em>Sim, mas o fim é impróprio</em><div class="n r"><b>Desvio de finalidade</b></div></div></div></figure></article></section><section><h2>1.3. Probidade e integridade</h2>
+<article class="h3"><h3>1.3.1. Probidade administrativa</h3>
+<p class="def"><strong>Definição.</strong> Probidade é o dever de honestidade, retidão, lealdade às instituições e respeito aos deveres do cargo. No plano jurídico, a improbidade administrativa é categoria específica de ilícito civil-sancionatório, disciplinada principalmente pela Lei nº 8.429/1992, com as alterações da Lei nº 14.230/2021.</p>
+<p>A Lei de Improbidade Administrativa prevê atos que importam enriquecimento ilícito, causam prejuízo ao erário ou atentam contra princípios da Administração Pública, nos termos e requisitos legais. Após a reforma de 2021, a configuração dos atos de improbidade exige <strong><mark>conduta dolosa</mark></strong>, observadas as definições e os elementos previstos na lei. <mark>Não basta, por si só</mark>, mera voluntariedade, erro ou ilegalidade.</p>
+<p class="ex"><strong>Exemplo.</strong> Um agente que, intencionalmente e valendo-se do cargo, recebe vantagem indevida para direcionar contratação pode, conforme a prova e o enquadramento legal, praticar ato de improbidade por enriquecimento ilícito, sem prejuízo de outras responsabilidades.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Probidade × improbidade</button><div class="b"> probidade é qualidade/dever de conduta íntegra; improbidade é ilícito legalmente tipificado e sujeito às sanções previstas em lei.</div></li>
+<li><button type="button">Improbidade × ilegalidade</button><div class="b"> <mark>nem toda ilegalidade é improbidade</mark>. É necessário preencher os elementos do tipo legal, inclusive o dolo exigido pela legislação vigente.</div></li>
+<li><button type="button">Improbidade × crime</button><div class="b"> improbidade administrativa <mark>não é, por si só, crime</mark>. Pode coexistir com responsabilidade penal, civil e administrativa, cada qual com pressupostos e procedimentos próprios.</div></li>
+<li><button type="button">Dolo × culpa</button><div class="b"> dolo envolve vontade livre e consciente de alcançar o resultado ilícito tipificado, nos termos da Lei nº 8.429/1992; culpa, como negligência, imprudência ou imperícia, não basta para caracterizar improbidade sob o regime atual. Isso não exclui eventual responsabilidade disciplinar, civil ou outra prevista em lei.</div></li>
+</ul>
+<figure><figcaption>Teste: é improbidade administrativa?</figcaption><div class="sim" data-s="imp"><label><input type="checkbox"/><span>A conduta se enquadra na lei: enriquecimento ilícito (art. 9º), prejuízo ao erário (art. 10) ou violação a princípios (art. 11)</span></label><label><input type="checkbox"/><span>Há dolo comprovado</span></label><output aria-live="polite"></output></div><p class="note">As duas condições são cumulativas (E). Simplificação didática: cada artigo tem requisitos próprios.</p></figure></article><article class="h3"><h3>1.3.2. Integridade pública</h3>
+<p class="def"><strong>Definição.</strong> Integridade pública é o alinhamento consistente da atuação de agentes e instituições a valores, princípios e normas éticas, priorizando o interesse público sobre interesses privados. Envolve prevenção, detecção e resposta a desvios, bem como a criação de condições institucionais para uma atuação ética.</p>
+<p>A integridade não se reduz à ausência de corrupção: inclui gestão de riscos, liderança ética, transparência, responsabilização, controles internos, canais de denúncia, tratamento de conflitos de interesses e promoção de cultura organizacional íntegra.</p>
+<p class="ex"><strong>Exemplo.</strong> Um órgão identifica riscos de favorecimento em contratações, estabelece segregação de funções, exige declaração e tratamento de conflitos, capacita equipes, monitora procedimentos e apura irregularidades.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Integridade × compliance</button><div class="b"> compliance enfatiza conformidade com leis, regulamentos e políticas; integridade pública abrange também valores, cultura, liderança e priorização do interesse público. Os conceitos se sobrepõem, mas não são idênticos.</div></li>
+<li><button type="button">Integridade × reputação</button><div class="b"> reputação é a percepção externa sobre a instituição; integridade é atributo da conduta e dos sistemas institucionais. Uma organização pode ter boa imagem e controles frágeis.</div></li>
+<li><button type="button">Integridade × controle interno</button><div class="b"> controles são instrumentos importantes, mas integridade também depende de comportamento, incentivos, liderança e cultura.</div></li>
+<li><button type="button">Integridade × combate à corrupção</button><div class="b"> o combate à corrupção é parte da agenda de integridade, mas esta também abrange riscos como assédio, favorecimento, fraude, uso indevido de informação e conflitos de interesses.</div></li>
+</ul>
+</article><article class="h3"><h3>1.3.3. Programa de integridade</h3>
+<p class="def"><strong>Definição.</strong> Programa de integridade é conjunto estruturado de medidas institucionais destinadas a prevenir, detectar e remediar desvios, fraudes, irregularidades e atos ilícitos, além de fomentar cultura ética. Deve ser <mark>proporcional aos riscos</mark>, ao porte, à natureza e às características da organização.</p>
+<p>Elementos frequentemente associados:</p>
+<ol>
+<li>comprometimento e apoio da alta administração;</li>
+<li>instância responsável pelo programa, com autonomia e recursos adequados;</li>
+<li>análise e gestão de riscos;</li>
+<li>padrões de conduta, código de ética e políticas;</li>
+<li>comunicação e treinamento;</li>
+<li>canais de denúncia e proteção contra retaliação;</li>
+<li>procedimentos de apuração e medidas disciplinares;</li>
+<li>monitoramento contínuo e melhoria do programa.</li>
+</ol>
+<p class="ex"><strong>Exemplo.</strong> Uma instituição financeira pública mapeia riscos de conflito de interesses em áreas de supervisão e contratação, estabelece regras de impedimento e revisão independente, oferece canal protegido para relatos e acompanha indicadores de efetividade.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Programa de integridade × código de ética</button><div class="b"> o código enuncia valores e regras de conduta; o programa é mais amplo e inclui governança, riscos, controles, treinamento, canais, apuração e monitoramento.</div></li>
+<li><button type="button">Programa de integridade × documento formal</button><div class="b"> publicar um código ou criar uma comissão não demonstra, isoladamente, que o programa é efetivo. É necessário implementação e avaliação.</div></li>
+<li><button type="button">Prevenção × resposta</button><div class="b"> programa íntegro atua antes, durante e depois do desvio: previne, detecta, apura, corrige e aprende com ocorrências.</div></li>
+</ul>
+<figure><figcaption>Programa de integridade: um ciclo, não um documento</figcaption><div class="flow"><div class="n"><b>Prevenir</b><br/>riscos, padrões, treinamento</div><div class="n"><b>Detectar</b><br/>canais, controles, monitoramento</div><div class="n"><b>Remediar</b><br/>apuração, medidas, correção</div></div><div class="loop">↺ o aprendizado realimenta a prevenção</div><p class="note">Base de tudo: apoio da alta administração e instância responsável com autonomia.</p></figure></article><article class="h3"><h3>1.3.4. Deveres éticos do agente público federal</h3>
+<p>O Decreto nº 1.171/1994 aprovou o Código de Ética Profissional do Servidor Público Civil do Poder Executivo Federal. Entre os deveres éticos tradicionalmente destacados estão:</p>
+<ul>
+<li>desempenhar as atribuições com rapidez, perfeição e rendimento;</li>
+<li>tratar cuidadosamente usuários dos serviços;</li>
+<li>ser probo, reto, leal e justo;</li>
+<li>não retardar prestação de contas;</li>
+<li>tratar os usuários com cortesia, respeito e atenção;</li>
+<li>resistir a pressões para obter vantagens indevidas;</li>
+<li>comunicar fatos contrários ao interesse público, nos canais competentes;</li>
+<li>zelar pela adequada utilização dos recursos públicos.</li>
+</ul>
+<p>O Decreto também distingue deveres e vedações e prevê atuação de comissões de ética no âmbito de sua aplicação.</p>
+<p class="ex"><strong>Exemplo.</strong> Um servidor que recebe pressão para acelerar processo de conhecido deve seguir a ordem e os critérios oficiais, registrar a tentativa de interferência quando cabível e utilizar os canais institucionais adequados.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Código de Ética × estatuto funcional</button><div class="b"> o código trata de padrões éticos; o estatuto disciplina direitos, deveres e responsabilidades funcionais. Podem incidir simultaneamente.</div></li>
+<li><button type="button">Comissão de Ética × corregedoria</button><div class="b"> comissão de ética atua no campo ético e nos termos de sua competência normativa; corregedoria conduz atividades correcionais e disciplinares conforme o regime aplicável. Não são órgãos intercambiáveis.</div></li>
+<li><button type="button">Infração ética × improbidade</button><div class="b"> uma conduta pode ser eticamente reprovável sem preencher os requisitos de improbidade administrativa.</div></li>
+</ul>
+
+</article></section><section><h2>1.4. Conflito de interesses</h2>
+<article class="h3"><h3>1.4.1. Conceito geral</h3>
+<p class="def"><strong>Definição.</strong> Conflito de interesses é a situação gerada pelo confronto entre interesses públicos e privados que possa comprometer o interesse coletivo ou influenciar, de maneira imprópria, o desempenho da função pública. No Poder Executivo federal, a Lei nº 12.813/2013 estabelece regras específicas para ocupantes de determinados cargos e empregos e disciplina situações que configuram conflito durante e após o exercício do cargo ou emprego.</p><p class="add"><strong>Complemento ao material.</strong> No art. 3º, II, da Lei nº 12.813/2013, a definição de informação privilegiada termina com uma condição a mais: <mark>que não seja de amplo conhecimento público</mark>.</p>
+<p>O ponto central é o <strong><mark>risco de influência indevida</mark></strong>, e não necessariamente a prova de que a decisão foi efetivamente alterada ou de que houve vantagem financeira.</p>
+<p class="ex"><strong>Exemplo.</strong> Um servidor responsável por analisar processo regulatório participa da decisão sobre empresa na qual possui investimento relevante ou vínculo pessoal capaz de afetar sua independência. A situação deve ser avaliada e tratada conforme as regras aplicáveis.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Conflito de interesses × corrupção</button><div class="b"> conflito pode existir sem pagamento, fraude ou vantagem indevida. Corrupção envolve condutas ilícitas específicas; conflito é uma situação de risco que pode exigir prevenção mesmo antes de qualquer ilícito.</div></li>
+<li><button type="button">Conflito × dano efetivo</button><div class="b"> pode haver conflito potencial ou aparente mesmo sem dano comprovado.</div></li>
+<li><button type="button">Interesse privado × interesse financeiro</button><div class="b"> interesses privados podem ser econômicos, profissionais, familiares, afetivos, associativos ou de outra natureza.</div></li>
+<li><button type="button">Conflito × suspeição/impedimento processual</button><div class="b"> impedimento e suspeição são institutos jurídicos com hipóteses e consequências próprias; podem ser mecanismos de tratamento de conflito, mas não esgotam o conceito.</div></li>
+</ul>
+</article><article class="h3"><h3>1.4.2. Conflito real, potencial e aparente</h3>
+<p>A classificação abaixo é útil para análise e gestão de riscos. A Lei nº 12.813/2013 contém hipóteses legais específicas; as categorias “real, potencial e aparente” também são usadas em guias e abordagens de integridade e não devem ser tratadas como se fossem, em todos os contextos, três tipos legais autônomos.</p>
+<ul>
+<li><strong>Real ou atual:</strong> o interesse privado já interfere ou está em confronto concreto com o exercício imparcial da função.<ul>
+<li><em>Exemplo:</em> autoridade participa de decisão que afeta diretamente empresa da qual é sócia.</li>
+</ul>
+</li>
+<li><strong>Potencial:</strong> ainda não há interferência concreta, mas a situação pode evoluir para conflito.<ul>
+<li><em>Exemplo:</em> servidor recebe proposta de emprego de empresa cuja fiscalização integra suas atribuições.</li>
+</ul>
+</li>
+<li><strong>Aparente:</strong> um observador razoável, conhecendo os fatos relevantes, poderia questionar a imparcialidade, ainda que não exista influência real demonstrada.<ul>
+<li><em>Exemplo:</em> agente decide contratação em favor de organização dirigida por parente próximo, mesmo alegando não ter sido influenciado.</li>
+</ul>
+</li>
+</ul>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Aparência de conflito × acusação de desonestidade</button><div class="b"> reconhecer conflito aparente não significa afirmar que o agente agiu de má-fé; significa proteger a confiança e a credibilidade do processo.</div></li>
+<li><button type="button">Potencial × hipotético remoto</button><div class="b"> não basta imaginar qualquer possibilidade abstrata. Deve existir situação concreta com aptidão razoável para gerar tensão entre interesses.</div></li>
+<li><button type="button">Real × vantagem recebida</button><div class="b"> a existência de conflito real não depende necessariamente de pagamento ou benefício consumado.</div></li>
+</ul>
+<figure><figcaption>Classificador: real, potencial ou aparente?</figcaption><div class="sim" data-s="con"><label><input type="checkbox"/><span>O interesse privado já está em confronto concreto com o exercício da função</span></label><label><input type="checkbox"/><span>Há situação concreta, ainda sem interferência, que pode evoluir para conflito</span></label><label><input type="checkbox"/><span>Um observador razoável, conhecendo os fatos, questionaria a imparcialidade</span></label><output aria-live="polite"></output></div><p class="note">As categorias são ferramentas de análise e podem se combinar; não são três tipos legais autônomos.</p></figure></article><article class="h3"><h3>1.4.3. Situações previstas na Lei nº 12.813/2013</h3>
+<p>A Lei nº 12.813/2013 apresenta situações que podem configurar conflito de interesses no exercício de cargo ou emprego no âmbito do Poder Executivo federal. Entre elas, observados os requisitos legais:</p>
+<ul>
+<li>divulgar ou fazer uso de informação privilegiada obtida em razão das atividades públicas, em proveito próprio ou de terceiro;</li>
+<li>exercer atividade que implique prestação de serviços ou manutenção de relação de negócio com pessoa física ou jurídica que tenha interesse em decisão do agente ou de colegiado do qual participe;</li>
+<li>exercer atividade incompatível com as atribuições do cargo ou emprego, inclusive em áreas correlatas;</li>
+<li>atuar, ainda que informalmente, como intermediário de interesses privados perante órgãos ou entidades da Administração Pública;</li>
+<li>praticar ato em benefício de pessoa jurídica da qual participe o agente, seu cônjuge, companheiro ou parente, em hipóteses abrangidas pela lei;</li>
+<li>receber presente de quem tenha interesse em decisão do agente ou de colegiado do qual participe, fora das condições legalmente admitidas;</li>
+<li>prestar serviços, ainda que eventuais, a empresa cuja atividade seja controlada, fiscalizada ou regulada pelo ente ao qual o agente está vinculado, nas hipóteses legais.</li>
+</ul>
+<p class="ex"><strong>Exemplo.</strong> Um agente público que participa de decisões sobre autorização ou fiscalização de instituição regulada não deve prestar consultoria privada a essa instituição quando a relação se enquadrar nas vedações legais.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Informação pública × informação privilegiada</button><div class="b"> informação privilegiada, para os fins legais, é a que diz respeito a assunto sigiloso ou relevante ao processo decisório e que tenha repercussão econômica ou financeira, conforme a definição legal. Nem toda informação conhecida no trabalho é automaticamente privilegiada.</div></li>
+<li><button type="button">Presente × brinde de cortesia</button><div class="b"> a lei e as normas éticas aplicáveis podem estabelecer limites e condições. Não se deve presumir que todo item de baixo valor é permitido, nem que todo presente configura automaticamente ilícito: é preciso verificar a regra aplicável, o ofertante e o contexto.</div></li>
+<li><button type="button">Atividade privada × incompatibilidade</button><div class="b"> o exercício de atividade privada não é sempre proibido; a questão é se a atividade se enquadra em vedação legal, é incompatível com as atribuições ou compromete a imparcialidade.</div></li>
+<li><button type="button">Parentesco × nepotismo</button><div class="b"> nepotismo possui disciplina própria, especialmente a Súmula Vinculante nº 13 e normas correlatas. Parentesco pode ser relevante para conflito de interesses, mas os conceitos não são equivalentes.</div></li>
+</ul>
+</article><article class="h3"><h3>1.4.4. Conflito de interesses após o exercício do cargo</h3>
+<p class="def"><strong>Definição.</strong> O encerramento do vínculo público <mark>não elimina automaticamente</mark> todos os riscos de conflito. A Lei nº 12.813/2013 prevê restrições posteriores ao exercício do cargo ou emprego para os agentes abrangidos, incluindo situações relacionadas ao uso de informação privilegiada e à prestação de serviços ou manutenção de relações com pessoas ou empresas em condições legalmente especificadas. A lei também prevê período de impedimento, <mark>em regra de seis meses</mark> para determinadas situações, ressalvadas as hipóteses e condições legais, e disciplina a possibilidade de autorização e remuneração compensatória quando cabível.</p>
+<p class="ex"><strong>Exemplo.</strong> Ex-dirigente que teve acesso a informação estratégica não pública sobre processo regulatório não pode utilizá-la para beneficiar empresa privada após deixar o cargo.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Quarentena × proibição perpétua de trabalhar</button><div class="b"> a quarentena é restrição temporária e delimitada pela lei; não representa impedimento geral e permanente ao exercício de atividade privada.</div></li>
+<li><button type="button">Quarentena × sigilo</button><div class="b"> o dever de proteger informação sigilosa pode subsistir conforme a legislação, independentemente do prazo de impedimento para determinadas atividades.</div></li>
+<li><button type="button">Saída do cargo × desaparecimento do conflito</button><div class="b"> vínculos, informações e decisões tomadas durante o exercício podem continuar relevantes após a saída.</div></li>
+</ul>
+<figure><figcaption>Linha do tempo: depois de deixar o cargo</figcaption><div class="flow"><div class="n"><b>No exercício</b><br/>situações do art. 5º</div><div class="n"><b>Saída do cargo</b><br/>o risco continua</div><div class="n r"><b>6 meses</b> (em regra)<br/>impedimentos do art. 6º, II, salvo autorização</div><div class="n g"><b>A qualquer tempo</b><br/>vedado usar ou divulgar informação privilegiada</div></div></figure></article><article class="h3"><h3>1.4.5. Prevenção, declaração e tratamento do conflito</h3>
+<p class="def"><strong>Definição.</strong> A gestão de conflitos de interesses busca identificar, declarar, avaliar e tratar situações capazes de comprometer a imparcialidade ou a confiança pública. As medidas podem incluir consulta prévia, declaração de interesses, impedimento de atuar em determinado processo, redistribuição de atribuições, barreiras de informação, alienação de ativos quando exigível ou afastamento de atividade incompatível.</p>
+<p class="ex"><strong>Exemplo.</strong> Ao perceber que um processo envolve empresa com a qual mantém relação profissional anterior, o agente comunica formalmente a situação à unidade competente e se abstém de atuar até receber orientação, conforme as regras aplicáveis.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">Declaração × autorização</button><div class="b"> declarar uma situação <mark>não significa que ela esteja automaticamente autorizada</mark>. A autoridade competente deve avaliar o caso.</div></li>
+<li><button type="button">Abstenção × solução definitiva</button><div class="b"> afastar-se de uma decisão específica pode resolver um conflito pontual, mas não necessariamente uma incompatibilidade estrutural ou atividade privada vedada.</div></li>
+<li><button type="button">Consulta × salvo-conduto</button><div class="b"> consulta aos órgãos competentes é instrumento preventivo; não deve ser tratada como autorização genérica para qualquer conduta futura ou para omitir fatos relevantes.</div></li>
+</ul>
+</article><article class="h3"><h3>1.4.6. Órgãos e canais de orientação no Poder Executivo federal</h3>
+<p>A Lei nº 12.813/2013 atribui competências de análise e orientação a instâncias como a Comissão de Ética Pública (CEP) e a Controladoria-Geral da União (CGU), conforme o cargo ou emprego e o âmbito de aplicação. O Sistema Eletrônico de Prevenção de Conflito de Interesses (SeCI) é utilizado no âmbito federal para consultas e pedidos relacionados à prevenção de conflitos, conforme as regras administrativas vigentes.</p>
+<p class="ex"><strong>Exemplo.</strong> Agente abrangido pela lei que pretende exercer atividade privada paralela pode submeter consulta à instância competente antes de iniciar a atividade, descrevendo integralmente suas atribuições públicas e a atividade pretendida.</p>
+<p class="nch"><strong>Não confundir.</strong></p>
+<ul class="nc">
+<li><button type="button">CEP × comissão de ética local</button><div class="b"> a CEP possui competências próprias, especialmente em relação a autoridades abrangidas pelo sistema de ética; comissões de ética setoriais atuam em seus respectivos âmbitos.</div></li>
+<li><button type="button">CGU × CEP</button><div class="b"> ambas podem ter atribuições relacionadas à prevenção de conflitos, mas a competência depende da categoria do agente e da disciplina legal.</div></li>
+<li><button type="button">Consulta no SeCI × decisão judicial</button><div class="b"> o procedimento administrativo de consulta não substitui eventual controle judicial nem afasta outras responsabilidades.</div></li>
+</ul>
+
+</article></section><section><h2>2. Quadro de distinções com alta probabilidade de confusão</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Conceitos</th>
+<th>Distinção essencial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Legalidade × moralidade</td>
+<td>Legalidade exige conformidade com o ordenamento; moralidade exige padrão ético-jurídico de boa-fé, honestidade e finalidade pública.</td>
+</tr>
+<tr>
+<td>Impessoalidade × imparcialidade</td>
+<td>Impessoalidade abrange finalidade pública, isonomia e vedação à promoção pessoal; imparcialidade enfatiza ausência de predisposição ou interesse no julgamento.</td>
+</tr>
+<tr>
+<td>Publicidade × transparência</td>
+<td>Publicidade é princípio constitucional e pode exigir divulgação formal; transparência também envolve clareza, acessibilidade e inteligibilidade.</td>
+</tr>
+<tr>
+<td>Eficiência × eficácia × efetividade</td>
+<td>Eficiência relaciona resultados e recursos; eficácia mede alcance de objetivos; efetividade observa impacto concreto.</td>
+</tr>
+<tr>
+<td>Supremacia × indisponibilidade do interesse público</td>
+<td>Supremacia fundamenta prevalência juridicamente autorizada do interesse coletivo; indisponibilidade impede o administrador de tratar o interesse público como próprio.</td>
+</tr>
+<tr>
+<td>Interesse primário × secundário</td>
+<td>Primário é o interesse da coletividade; secundário é o interesse da pessoa jurídica estatal enquanto sujeito de direitos e obrigações.</td>
+</tr>
+<tr>
+<td>Moralidade × probidade</td>
+<td>Moralidade é princípio constitucional amplo; probidade é dever de honestidade e retidão, e improbidade é ilícito tipificado em lei.</td>
+</tr>
+<tr>
+<td>Ilegalidade × improbidade</td>
+<td><mark>Nem toda ilegalidade é improbidade</mark>; a Lei nº 8.429/1992 exige enquadramento legal e dolo nos termos vigentes.</td>
+</tr>
+<tr>
+<td>Integridade × compliance</td>
+<td>Compliance enfatiza conformidade; integridade também abrange valores, cultura, liderança e prioridade do interesse público.</td>
+</tr>
+<tr>
+<td>Conflito × corrupção</td>
+<td>Conflito é situação de risco entre interesses; corrupção é conduta ilícita específica. Pode haver conflito sem corrupção.</td>
+</tr>
+<tr>
+<td>Conflito real × potencial × aparente</td>
+<td>Real: interferência concreta; potencial: risco concreto de evolução; aparente: percepção razoável de comprometimento da imparcialidade.</td>
+</tr>
+<tr>
+<td>Motivo × motivação</td>
+<td>Motivo é pressuposto de fato e de direito; motivação é a exposição desses fundamentos.</td>
+</tr>
+<tr>
+<td>Excesso de poder × desvio de finalidade</td>
+<td>Excesso ultrapassa a competência; desvio usa a competência para fim diferente do previsto.</td>
+</tr>
+<tr>
+<td>Comissão de ética × corregedoria</td>
+<td>A primeira atua no campo ético segundo sua competência; a segunda exerce funções correcionais e disciplinares.</td>
+</tr>
+</tbody>
+</table></div>
+
+</section><section><h2>3. Referências normativas e teóricas</h2>
+<article class="h3"><h3>3.1. Normas constitucionais e legais</h3>
+<ol>
+<li>
+<p><strong>BRASIL. Constituição da República Federativa do Brasil de 1988.</strong></p>
+<ul>
+<li>Art. 5º: direitos e garantias fundamentais, devido processo e proteção de direitos.</li>
+<li>Art. 37, caput: <mark>legalidade, impessoalidade, moralidade, publicidade e eficiência</mark>.</li>
+<li>Art. 37, § 1º: caráter educativo, informativo ou de orientação social da publicidade institucional e vedação à promoção pessoal.</li>
+<li>Art. 37, § 4º: consequências constitucionais dos atos de improbidade, na forma e gradação previstas em lei.</li>
+<li>Art. 70 e seguintes: fiscalização contábil, financeira, orçamentária, operacional e patrimonial.</li>
+</ul>
+</li>
+<li>
+<p><strong>BRASIL. Lei nº 8.429, de 2 de junho de 1992.</strong> Lei de Improbidade Administrativa, com destaque para as alterações promovidas pela <strong>Lei nº 14.230, de 25 de outubro de 2021</strong>.</p>
+<ul>
+<li>Consultar especialmente os arts. 1º, 9º, 10, 11, 12 e 17, observada a redação vigente e a interpretação jurisprudencial.</li>
+</ul>
+</li>
+<li>
+<p><strong>BRASIL. Lei nº 12.813, de 16 de maio de 2013.</strong> Dispõe sobre o conflito de interesses no exercício de cargo ou emprego do Poder Executivo federal e impedimentos posteriores ao exercício.</p>
+<ul>
+<li>Consultar especialmente os arts. 2º a 6º e as regras de competência e consulta.</li>
+</ul>
+</li>
+<li>
+<p><strong>BRASIL. Decreto nº 1.171, de 22 de junho de 1994.</strong> Aprova o Código de Ética Profissional do Servidor Público Civil do Poder Executivo Federal.</p>
+</li>
+<li>
+<p><strong>BRASIL. Lei nº 12.527, de 18 de novembro de 2011.</strong> Lei de Acesso à Informação (LAI), relevante para publicidade, transparência, acesso à informação e hipóteses de restrição.</p>
+</li>
+<li>
+<p><strong>BRASIL. Lei nº 9.784, de 29 de janeiro de 1999.</strong> Regula o processo administrativo no âmbito da Administração Pública Federal. Destacam-se os princípios do art. 2º e os deveres de motivação do art. 50.</p>
+</li>
+<li>
+<p><strong>BRASIL. Decreto nº 9.203, de 22 de novembro de 2017.</strong> Dispõe sobre a política de governança da Administração Pública federal direta, autárquica e fundacional. É referência para governança pública, integridade, liderança, estratégia e controle.</p>
+</li>
+<li>
+<p><strong>BRASIL. Decreto nº 7.203, de 4 de junho de 2010.</strong> Dispõe sobre a vedação do nepotismo no âmbito da Administração Pública federal.</p>
+</li>
+<li>
+<p><strong>BRASIL. Supremo Tribunal Federal. Súmula Vinculante nº 13.</strong> Trata da vedação ao nepotismo nos termos de seu enunciado e da jurisprudência correlata.</p>
+</li>
+</ol>
+</article><article class="h3"><h3>3.2. Referências teóricas e institucionais</h3>
+<ul>
+<li><strong>DI PIETRO, Maria Sylvia Zanella. <em>Direito Administrativo</em>.</strong> Referência doutrinária geral para princípios da Administração, poderes administrativos, atos e controle.</li>
+<li><strong>CARVALHO FILHO, José dos Santos. <em>Manual de Direito Administrativo</em>.</strong> Referência para princípios administrativos, interesse público, probidade e regime jurídico-administrativo.</li>
+<li><strong>MELLO, Celso Antônio Bandeira de. <em>Curso de Direito Administrativo</em>.</strong> Referência clássica para regime jurídico-administrativo, princípios, supremacia e indisponibilidade do interesse público.</li>
+<li><strong>CGU — Controladoria-Geral da União. <em>Guia de Integridade Pública</em> e materiais de promoção da integridade.</strong> Referências institucionais para programas de integridade, gestão de riscos e prevenção de desvios.</li>
+<li><strong>OCDE. <em>Recommendation of the Council on Public Integrity</em> (2017).</strong> Referência internacional para sistema de integridade pública, cultura ética, liderança, gestão de riscos e prestação de contas.</li>
+<li><strong>OCDE. <em>Managing Conflict of Interest in the Public Service: OECD Guidelines and Country Experiences</em> (2003).</strong> Referência comparada para identificação, prevenção e gestão de conflitos de interesses.</li>
+</ul>
+<blockquote>
+<p><strong>Como usar as referências:</strong> para questões objetivas, priorize a literalidade da Constituição, das leis e dos decretos indicados. A doutrina ajuda a compreender categorias e distinções; guias institucionais e documentos da OCDE ajudam a entender integridade e gestão de conflitos. Em caso de divergência, verifique a norma vigente e a jurisprudência aplicável.</p>
+</blockquote>
+
+</article></section><section><h2>4. Roteiro de revisão para a prova</h2>
+<ul class="ck">
+<li><label><input id="c0" type="checkbox"/><span>Memorizar os cinco princípios expressos no art. 37, caput (LIMPE).</span></label></li>
+<li><label><input id="c1" type="checkbox"/><span>Saber explicar cada princípio com exemplo e identificar sua violação em situações concretas.</span></label></li>
+<li><label><input id="c2" type="checkbox"/><span>Distinguir eficiência, eficácia e efetividade.</span></label></li>
+<li><label><input id="c3" type="checkbox"/><span>Distinguir supremacia e indisponibilidade do interesse público.</span></label></li>
+<li><label><input id="c4" type="checkbox"/><span>Compreender interesse público primário e secundário.</span></label></li>
+<li><label><input id="c5" type="checkbox"/><span>Diferenciar moralidade, probidade e improbidade administrativa.</span></label></li>
+<li><label><input id="c6" type="checkbox"/><span>Lembrar que, no regime atual da Lei nº 8.429/1992, a improbidade exige dolo e tipicidade legal; mera ilegalidade ou culpa não bastam.</span></label></li>
+<li><label><input id="c7" type="checkbox"/><span>Distinguir integridade pública de compliance e de um simples código de ética.</span></label></li>
+<li><label><input id="c8" type="checkbox"/><span>Conhecer o Decreto nº 1.171/1994 e os deveres éticos do servidor público federal.</span></label></li>
+<li><label><input id="c9" type="checkbox"/><span>Dominar o conceito de conflito de interesses da Lei nº 12.813/2013.</span></label></li>
+<li><label><input id="c10" type="checkbox"/><span>Reconhecer situações de conflito durante e após o exercício do cargo.</span></label></li>
+<li><label><input id="c11" type="checkbox"/><span>Não confundir conflito de interesses com corrupção, nepotismo, impedimento ou suspeição.</span></label></li>
+<li><label><input id="c12" type="checkbox"/><span>Saber que declarar conflito não equivale a obter autorização.</span></label></li>
+<li><label><input id="c13" type="checkbox"/><span>Identificar as competências de orientação e análise da CEP e da CGU conforme o agente abrangido.</span></label></li>
+</ul>
+
+</section><section><h2>5. Observações finais para questões da FGV</h2>
+<ol>
+<li><strong>Atenção à literalidade normativa.</strong> A banca pode trocar termos próximos, como “publicidade” e “transparência”, ou “moralidade” e “probidade”.</li>
+<li><strong>Desconfie de absolutos.</strong> Expressões como “sempre”, “nunca”, “em qualquer hipótese” e “independentemente de lei” podem tornar uma alternativa incorreta.</li>
+<li><strong>Não transforme princípio em autorização ilimitada.</strong> Supremacia do interesse público não afasta direitos fundamentais, legalidade, proporcionalidade ou devido processo.</li>
+<li><strong>Não equipare toda irregularidade a improbidade.</strong> Exija o enquadramento legal e os elementos subjetivos previstos na legislação atual.</li>
+<li><strong>Conflito de interesses é preventivo.</strong> Não é necessário esperar que o agente obtenha vantagem ou cause dano para que uma situação de risco seja declarada e tratada.</li>
+<li><strong>Analise o contexto.</strong> Um vínculo privado pode ser lícito em abstrato e incompatível em uma situação concreta, dependendo das atribuições públicas, do interesse envolvido e da norma aplicável.</li>
+</ol></section></main></div><script>
+const $=(q,r=document)=>[...r.querySelectorAll(q)],nav=document.querySelector('nav'),links=new Map;
+$('main h2,main h3').forEach((h,i)=>{const t=h.parentElement;t.id=t.id||'s'+i;const a=document.createElement('a');a.href='#'+t.id;a.textContent=h.textContent;if(h.tagName=='H2')a.className='s';nav.append(a);links.set(h,a)});
+addEventListener('scroll',()=>{let c;links.forEach((a,h)=>{if(h.getBoundingClientRect().top<140)c=a});links.forEach(a=>a.classList.toggle('on',a===c))},{passive:true});
+$('.limpe a').forEach(a=>{a.href='#p'+a.dataset.go});
+const rv=document.getElementById('rv');rv.onclick=()=>{const on=document.body.classList.toggle('review');rv.setAttribute('aria-pressed',on);$('.nc li').forEach(l=>l.classList.remove('open'))};
+$('.nc button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+document.getElementById('q').oninput=e=>{const q=norm(e.target.value);$('main section').forEach(s=>{const own=norm(s.querySelector('h2').textContent).includes(q);const arts=$('article',s);let any=false;
+ arts.forEach(a=>{let t=a.textContent;const h3=a.matches('.h4')?'':t;const m=own||norm(t).includes(q);a.hidden=!m;any=any||m});
+ s.hidden=!(own||any||norm(s.textContent).includes(q))})};
+const rules={imp:([t,d])=>!t?'Não é improbidade: falta o enquadramento legal. Pode haver ilegalidade, infração ética ou disciplinar.':!d?'Não é improbidade: culpa, erro ou mera voluntariedade não bastam. Pode haver outra responsabilidade.':'Pode configurar improbidade. Também pode haver responsabilidade penal, civil e administrativa, cada uma com seus pressupostos.',
+con:([r,p,a])=>{const x=[r&&'real',!r&&p&&'potencial',a&&'aparente'].filter(Boolean);return x.length?'Conflito '+x.join(' e ')+'. Declare e trate a situação.':'Nenhum indício marcado. Mera possibilidade abstrata não basta.'}};
+$('.sim').forEach(s=>{const run=()=>s.querySelector('output').textContent=rules[s.dataset.s]($('input',s).map(i=>i.checked));s.onchange=run;run()});
+const cks=$('.ck input'),pr=document.createElement('p'),K='bacen-etica';let saved=[];try{saved=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+document.querySelector('.ck').before(pr);const up=()=>{const d=cks.filter(c=>c.checked).map(c=>c.id);pr.innerHTML='<b>'+d.length+' de '+cks.length+' itens revisados</b>';try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
+cks.forEach(c=>{c.checked=saved.includes(c.id);c.onchange=up});up();
+</script></body></html>

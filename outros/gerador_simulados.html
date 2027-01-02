@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de simulados</title>
+<style>
+:root{color-scheme:light;--bg:#eef1f6;--folha:#fff;--tinta:#17203a;--suave:#5b6582;--linha:#cfd5e4;--caneta:#2b4acb;--falta:#b3261e;--ok:#17784a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121624;--folha:#1b2133;--tinta:#e8ebf5;--suave:#a0a9c4;--linha:#343c56;--caneta:#8ea2ff;--falta:#ff8a80;--ok:#6fd3a0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tinta);font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:32px 16px 64px}
+h1{font-size:2rem;margin:0 0 4px;letter-spacing:-.02em}
+p{margin:0 0 16px;color:var(--suave)}
+section{background:var(--folha);border:1px solid var(--linha);border-radius:6px;padding:20px;margin-top:16px}
+#cartao{display:grid;grid-template-columns:repeat(auto-fill,minmax(20px,1fr));gap:5px;margin-bottom:12px}
+#cartao i{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--linha);font:normal 600 9px/1 system-ui;display:grid;place-items:center;color:var(--suave)}
+#cartao i.cheia{background:var(--caneta);border-color:var(--caneta);color:var(--folha)}
+#cartao i.vazia{border-color:var(--caneta)}
+.cat{display:grid;grid-template-columns:36px 1fr 84px;gap:12px;padding:16px 0;border-bottom:1px solid var(--linha)}
+.cat.sobre{outline:2px dashed var(--caneta);outline-offset:2px}
+.num{font-size:1.4rem;font-weight:700;color:var(--caneta)}
+.cat strong{display:block;line-height:1.35}
+.status{font-size:.875rem;color:var(--suave);white-space:pre-line;overflow-wrap:anywhere}
+.status.erro,.erro{color:var(--falta)}
+.status.ok{color:var(--ok)}
+button,.arquivo{font:inherit;font-size:.9rem;border:1px solid var(--caneta);background:transparent;color:var(--caneta);border-radius:4px;padding:6px 12px;cursor:pointer;display:inline-block}
+button.principal{background:var(--caneta);color:var(--folha);font-weight:700;padding:10px 20px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.arquivo input{position:absolute;opacity:0;width:1px;height:1px}
+.arquivo:focus-within,button:focus-visible,input:focus-visible{outline:3px solid var(--caneta);outline-offset:2px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+input[type=number],input[type=text]{font:inherit;width:100%;background:var(--folha);color:var(--tinta);border:1px solid var(--linha);border-radius:4px;padding:6px 8px}
+label.qtd{font-size:.8rem;color:var(--suave)}
+label.op{display:block;margin-bottom:6px}
+#total{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Gerador de simulados</h1>
+<p>Anexe os pacotes JSON de cada categoria (clique ou arraste), sorteie e baixe o simulado no mesmo formato.</p>
+
+<section>
+  <div id="cartao" aria-hidden="true"></div>
+  <div id="total" aria-live="polite"></div>
+  <label class="qtd">Meta de questões <input type="number" id="meta" value="90" min="1" style="width:90px"></label>
+</section>
+
+<section>
+  <div id="lista"></div>
+  <div class="acoes"><button id="nova">Adicionar categoria</button></div>
+</section>
+
+<section>
+  <label class="op"><input type="checkbox" id="renumerar" checked> Renumerar os IDs (evita repetidos entre pacotes)</label>
+  <label class="op"><input type="checkbox" id="misturar"> Embaralhar a ordem entre categorias</label>
+  <div class="acoes">
+    <button class="principal" id="gerar">Sortear simulado</button>
+    <button id="baixar" disabled>Baixar JSON</button>
+  </div>
+  <div class="status" id="resultado" aria-live="polite"></div>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const categorias = [
+  [1,'Língua Portuguesa',10],
+  [2,'Língua Inglesa',8],
+  [3,'Raciocínio Lógico Matemático',6],
+  [4,'Legislação e Ética',6],
+  [5,'Gestão de ameaças, vulnerabilidades e riscos cibernéticos',8],
+  [6,'Defesa cibernética, inteligência de ameaças e resposta a incidentes',8],
+  [7,'Segurança de aplicações, desenvolvimento seguro e inteligência artificial',8],
+  [8,'Segurança de nuvem, contêineres e ambientes de orquestração',8],
+  [9,'Segurança de redes, identidades e sistemas operacionais',8],
+  [10,'Criptografia, proteção de chaves e gestão de acessos privilegiados',8],
+  [11,'Arquitetura, planejamento e avaliação de controles de segurança',6],
+  [12,'Governança, normas e maturidade em privacidade e segurança da informação',6]
+].map(([num,nome,qtd]) => ({num,nome,qtd,arquivos:[]}));
+let simulado = null;
+
+const chave = q => q.enunciado.trim().replace(/\s+/g,' ').toLowerCase();
+
+function valida(q){
+  return q && typeof q.enunciado === 'string' && q.enunciado.trim()
+    && q.alternativas && typeof q.alternativas === 'object'
+    && Object.keys(q.alternativas).length > 1
+    && Object.hasOwn(q.alternativas, q.gabarito);
+}
+
+// Questões válidas e sem enunciado repetido dentro da categoria
+function banco(c){
+  const unicas = new Map();
+  c.arquivos.forEach(a => a.questoes.forEach(q => unicas.set(chave(q), q)));
+  return [...unicas.values()];
+}
+
+function embaralhar(lista){
+  const v = [...lista];
+  for(let i = v.length-1; i > 0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [v[i],v[j]] = [v[j],v[i]];
+  }
+  return v;
+}
+
+async function anexar(c, files){
+  for(const f of files){
+    const item = {nome:f.name, questoes:[], aviso:''};
+    try{
+      const dados = JSON.parse((await f.text()).replace(/^\uFEFF/,''));
+      if(!Array.isArray(dados)) throw new Error('o arquivo precisa conter uma lista de questões');
+      item.questoes = dados.filter(valida);
+      const ruins = dados.length - item.questoes.length;
+      if(ruins) item.aviso = `${ruins} ignorada(s) por falta de enunciado, alternativas ou gabarito válido`;
+    }catch(e){
+      item.aviso = 'não foi lido: ' + e.message;
+    }
+    c.arquivos = c.arquivos.filter(a => a.nome !== item.nome).concat(item);
+  }
+  atualizar();
+}
+
+function criarLinha(c){
+  const el = document.createElement('div');
+  el.className = 'cat';
+  el.innerHTML = `<div class="num">${c.num}</div>
+    <div>
+      ${c.extra ? '<input type="text" class="nome" aria-label="Nome da categoria">' : '<strong></strong>'}
+      <div class="status"></div>
+      <div class="acoes">
+        <label class="arquivo">Anexar JSON<input type="file" accept=".json,application/json" multiple></label>
+        <button class="limpar">Remover arquivos</button>
+      </div>
+    </div>
+    <label class="qtd">Questões<input type="number" min="0" value="${c.qtd}"></label>`;
+  if(c.extra){
+    const n = el.querySelector('.nome');
+    n.value = c.nome;
+    n.oninput = () => { c.nome = n.value; };
+  } else el.querySelector('strong').textContent = c.nome;
+  const arq = el.querySelector('[type=file]');
+  arq.onchange = async () => { await anexar(c, [...arq.files]); arq.value = ''; };
+  el.querySelector('[type=number]').oninput = e => { c.qtd = Math.max(0, parseInt(e.target.value) || 0); atualizar(); };
+  el.querySelector('.limpar').onclick = () => { c.arquivos = []; atualizar(); };
+  el.ondragover = e => { e.preventDefault(); el.classList.add('sobre'); };
+  el.ondragleave = () => el.classList.remove('sobre');
+  el.ondrop = e => { e.preventDefault(); el.classList.remove('sobre'); anexar(c, [...e.dataTransfer.files]); };
+  c.el = el;
+  const depois = categorias.find(o => o.el && o.num > c.num);
+  $('#lista').insertBefore(el, depois ? depois.el : null);
+}
+
+function atualizar(){
+  simulado = null;
+  $('#baixar').disabled = true;
+  $('#resultado').textContent = '';
+  const meta = parseInt($('#meta').value) || 0;
+  let total = 0, prontas = 0, bolhas = '';
+  categorias.forEach(c => {
+    const n = banco(c).length;
+    const st = c.el.querySelector('.status');
+    const linhas = c.arquivos.map(a => `${a.nome}: ${a.questoes.length} questões${a.aviso ? ' (' + a.aviso + ')' : ''}`);
+    if(c.qtd > n) linhas.push(`Faltam ${c.qtd-n} para sortear ${c.qtd}.`);
+    else if(n) linhas.push(`${n} disponíveis, sem repetições.`);
+    st.textContent = linhas.join('\n');
+    st.className = 'status' + (c.arquivos.length ? (c.qtd > n ? ' erro' : ' ok') : '');
+    for(let i = 0; i < c.qtd && total + i < 1000; i++)
+      bolhas += `<i class="${i < n ? 'cheia' : 'vazia'}" title="Categoria ${c.num}">${c.num}</i>`;
+    total += c.qtd;
+    prontas += Math.min(c.qtd, n);
+  });
+  bolhas += '<i></i>'.repeat(Math.max(0, Math.min(meta,1000) - total));
+  $('#cartao').innerHTML = bolhas;
+  const dif = meta - total;
+  $('#total').textContent = `${total} de ${meta} questões distribuídas, ${prontas} já cobertas pelos arquivos.`
+    + (dif > 0 ? ` Faltam ${dif} na distribuição: adicione categorias ou ajuste as quantidades.` : '')
+    + (dif < 0 ? ` A distribuição excede a meta em ${-dif}.` : '');
+}
+
+$('#gerar').onclick = () => {
+  const usadas = new Set(), erros = [];
+  let saida = [];
+  [...categorias].sort((a,b) => a.num - b.num).forEach(c => {
+    const escolhidas = embaralhar(banco(c).filter(q => !usadas.has(chave(q)))).slice(0, c.qtd);
+    if(escolhidas.length < c.qtd) erros.push(`Categoria ${c.num}: há ${escolhidas.length} de ${c.qtd} questões inéditas.`);
+    escolhidas.forEach(q => usadas.add(chave(q)));
+    saida.push(...escolhidas);
+  });
+  const res = $('#resultado');
+  if(erros.length || !saida.length){
+    simulado = null;
+    $('#baixar').disabled = true;
+    res.className = 'status erro';
+    res.textContent = erros.length ? 'Anexe mais questões ou reduza as quantidades.\n' + erros.join('\n') : 'Defina ao menos uma questão.';
+    return;
+  }
+  if($('#misturar').checked) saida = embaralhar(saida);
+  if($('#renumerar').checked)
+    saida = saida.map((q,i) => ({...q, id:`${q.tipo || 'Q'}-${String(i+1).padStart(3,'0')}`}));
+  simulado = saida;
+  $('#baixar').disabled = false;
+  res.className = 'status ok';
+  const meta = parseInt($('#meta').value) || 0;
+  res.textContent = `Simulado sorteado com ${saida.length} questões.`
+    + (saida.length !== meta ? ` Atenção: a meta é ${meta}.` : '');
+};
+
+$('#baixar').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(simulado,null,2)], {type:'application/json'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `simulado_${simulado.length}q_${new Date().toLocaleDateString('sv')}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+$('#nova').onclick = () => {
+  const usados = categorias.map(c => c.num);
+  let num = 1;
+  while(usados.includes(num)) num++;
+  const c = {num, nome:`Categoria ${num}`, qtd:0, arquivos:[], extra:true};
+  categorias.push(c);
+  criarLinha(c);
+  atualizar();
+};
+
+$('#meta').oninput = atualizar;
+$('#renumerar').onchange = $('#misturar').onchange = atualizar;
+// Impede o navegador de abrir um arquivo solto fora de uma categoria
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => e.preventDefault());
+
+categorias.forEach(criarLinha);
+atualizar();
+</script>
+</body>
+</html>

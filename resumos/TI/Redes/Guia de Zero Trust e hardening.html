@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de Zero Trust e hardening</title>
+<meta name="claude:search" content="Guia de estudo em português sobre Zero Trust, servidores Windows e RHEL, hardening, patches, auditoria de acessos e proteção de endpoints. Tem índice, marca-texto, diagramas, simuladores de condições, cartões de pegadinhas e checklist. Parece uma apostila interativa.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* layout: índice fixo à esquerda (gaveta no celular) + coluna de leitura */
+:root{--bg:#f3f5f7;--surf:#fff;--ink:#17222d;--mut:#586776;--line:#d5dde4;--acc:#0a6a70;--accbg:#e2f1f1;--mark:#ffe56b;
+--def:#2457a6;--defbg:#eaf1fb;--ex:#2d6e45;--exbg:#eaf5ee;--nc:#91560a;--ncbg:#fdf3e1;--peg:#a8285a;--pegbg:#fcebf1;
+--good:#dcefe2;--warn:#fcedca;--bad:#f9dcdc;--disp:Archivo,system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11171d;--surf:#19222b;--ink:#e4ebf1;--mut:#9dadbc;--line:#2e3b47;--acc:#5cc5c7;--accbg:#163436;--mark:#6b5a00;--def:#8db6f5;--defbg:#18283f;--ex:#87cf9f;--exbg:#172e21;--nc:#efb860;--ncbg:#33270f;--peg:#f291b5;--pegbg:#371a27;--good:#1c3b29;--warn:#433511;--bad:#4a2226;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11171d;--surf:#19222b;--ink:#e4ebf1;--mut:#9dadbc;--line:#2e3b47;--acc:#5cc5c7;--accbg:#163436;--mark:#6b5a00;--def:#8db6f5;--defbg:#18283f;--ex:#87cf9f;--exbg:#172e21;--nc:#efb860;--ncbg:#33270f;--peg:#f291b5;--pegbg:#371a27;--good:#1c3b29;--warn:#433511;--bad:#4a2226;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);overflow-wrap:break-word}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+h1,h2,h3,h4{font-family:var(--disp);line-height:1.2;text-wrap:balance}
+a{color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;background:var(--surf);border-bottom:1px solid var(--line)}
+.btn{font:600 13px/1.2 var(--body);color:var(--ink);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:8px 11px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--surf)}
+.search{position:relative;flex:1 1 100px;min-width:0}
+.search input{width:100%;font:15px var(--body);padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#hits{position:absolute;top:42px;left:0;right:0;max-height:60vh;overflow:auto;background:var(--surf);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px #0003;padding:6px}
+#hits a{display:block;padding:8px;text-decoration:none;color:var(--ink);border-radius:5px}#hits a:hover{background:var(--accbg)}#hits small{display:block;color:var(--mut)}
+#prog{position:absolute;left:0;bottom:-1px;height:3px;background:var(--acc);width:0}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1180px;margin:0 auto}
+nav{position:sticky;top:53px;height:calc(100vh - 53px);overflow:auto;padding:16px 10px 40px 16px;border-right:1px solid var(--line)}
+.toc,.toc ul{list-style:none;margin:0;padding:0}.toc a{text-decoration:none;color:var(--ink);display:flex;gap:8px;padding:5px 8px;border-radius:5px;font-size:14px;line-height:1.35}
+.toc a.top{font-weight:600}.toc b{font:500 12px var(--mono);color:var(--acc);min-width:32px;padding-top:2px}
+.toc ul{display:none;margin:0 0 6px 40px}.toc li.open>ul{display:block}.toc ul a{font-size:13px;color:var(--mut)}
+.toc a.on{background:var(--accbg)}
+#menu{display:none}
+main{padding:24px clamp(16px,4vw,44px) 80px;min-width:0}
+@media (max-width:900px){.wrap{display:block}#menu{display:block}nav{position:fixed;z-index:15;left:0;bottom:0;width:min(320px,88vw);background:var(--surf);transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s;top:var(--barh,100px);height:auto}nav.open{transform:none;visibility:visible;box-shadow:0 0 40px #0006}}
+</style>
+<div class="bar"><button class="btn" id="menu" aria-expanded="false">Índice</button>
+<div class="search"><input type="search" id="q" placeholder="Buscar no guia" aria-label="Buscar no guia" autocomplete="off"><div id="hits" hidden></div></div>
+<button class="btn" id="tmark" aria-pressed="true">Grifos</button><button class="btn" id="trev" aria-pressed="false">Revisão</button><div id="prog"></div></div>
+<div class="wrap">
+<nav id="nav" aria-label="Índice"><ol class="toc"><li><a class="top" href="#s1"><b>1</b><span>Visão integrada: do ativo à evidência</span></a></li><li><a class="top" href="#s2"><b>5.7</b><span>Princípios de Zero Trust</span></a><ul><li><a href="#s2-1">2.1. O que é Zero Trust</a></li><li><a href="#s2-2">2.2. Princípios fundamentais</a></li><li><a href="#s2-3">2.3. Verificação contínua de identidades</a></li><li><a href="#s2-4">2.4. Controle de acesso contextual</a></li><li><a href="#s2-5">2.5. Componentes de uma arquitetura Zero Trust</a></li><li><a href="#s2-6">2.6. SASE, SSE, ZTNA, PoPs e SD-WAN</a></li><li><a href="#s2-7">2.7. Implementação prática de Zero Trust</a></li></ul></li><li><a class="top" href="#s3"><b>5.8</b><span>Segurança de servidores Windows e RHEL</span></a><ul><li><a href="#s3-1">3.1. Princípios comuns de segurança de servidores</a></li><li><a href="#s3-2">3.2. Segurança de servidores Windows</a></li><li><a href="#s3-3">3.3. Segurança de servidores Red Hat Enterprise Linux (RHEL)</a></li><li><a href="#s3-4">3.4. Satellite, Insights, Ansible e Puppet no ciclo de servidores</a></li></ul></li><li><a class="top" href="#s4"><b>5.9</b><span>Segurança de estações de trabalho Windows 11</span></a><ul><li><a href="#s4-1">4.1. Estação de trabalho como ativo de alto risco</a></li><li><a href="#s4-2">4.2. Controles recomendados para Windows 11</a></li><li><a href="#s4-3">4.3. MDE na estação Windows</a></li></ul></li><li><a class="top" href="#s5"><b>5.10</b><span>Hardening de sistemas operacionais e serviços</span></a><ul><li><a href="#s5-1">5.1. Hardening</a></li><li><a href="#s5-2">5.2. Baselines e benchmarks</a></li><li><a href="#s5-3">5.3. Configuração segura de serviços</a></li><li><a href="#s5-4">5.4. Gestão de configuração e drift</a></li><li><a href="#s5-5">5.5. Automação segura do hardening</a></li></ul></li><li><a class="top" href="#s6"><b>5.11</b><span>Gestão de atualizações e correções de segurança</span></a><ul><li><a href="#s6-1">6.1. Atualização, patch, hotfix e upgrade</a></li><li><a href="#s6-2">6.2. Gestão de patches como processo de risco</a></li><li><a href="#s6-3">6.3. Priorização baseada em risco</a></li><li><a href="#s6-4">6.4. Satellite e atualização RHEL</a></li><li><a href="#s6-5">6.5. Windows: distribuição e validação</a></li><li><a href="#s6-6">6.6. SCOM no ciclo de atualização</a></li><li><a href="#s6-7">6.7. SLAs, exceções e indicadores</a></li></ul></li><li><a class="top" href="#s7"><b>5.12</b><span>Auditoria, monitoramento e controle de acessos e privilégios</span></a><ul><li><a href="#s7-1">7.1. Autenticação, autorização, auditoria e accounting</a></li><li><a href="#s7-2">7.2. Modelos de controle de acesso</a></li><li><a href="#s7-3">7.3. Princípios de gestão de privilégios</a></li><li><a href="#s7-4">7.4. Ciclo de vida de identidades (Joiner-Mover-Leaver)</a></li><li><a href="#s7-5">7.5. Auditoria de acessos e privilégios</a></li><li><a href="#s7-6">7.6. Monitoramento de acessos e privilégios</a></li><li><a href="#s7-7">7.7. Ferramentas e fontes</a></li><li><a href="#s7-8">7.8. Revisão periódica e recertificação</a></li></ul></li><li><a class="top" href="#s8"><b>5.13</b><span>Proteção de endpoints, credenciais e dados</span></a><ul><li><a href="#s8-1">8.1. Proteção de endpoints: camadas</a></li><li><a href="#s8-2">8.2. Proteção de credenciais</a></li><li><a href="#s8-3">8.3. Senhas, chaves, tokens e certificados</a></li><li><a href="#s8-4">8.4. Proteção de dados</a></li><li><a href="#s8-5">8.5. MDE e proteção de endpoints</a></li><li><a href="#s8-6">8.6. Proteção de servidores e workloads com EDR</a></li></ul></li><li><a class="top" href="#s9"><b>9</b><span>Arquitetura operacional de referência</span></a><ul><li><a href="#s9-1">9.1. Exemplo de integração de ferramentas</a></li><li><a href="#s9-2">9.2. Fluxo de vulnerabilidade até correção</a></li><li><a href="#s9-3">9.3. Fluxo de desvio de configuração</a></li><li><a href="#s9-4">9.4. Fluxo de incidente de endpoint</a></li></ul></li><li><a class="top" href="#s10"><b>10</b><span>Erros recorrentes e pegadinhas de prova</span></a></li><li><a class="top" href="#s11"><b>11</b><span>Checklist consultivo de implantação</span></a><ul><li><a href="#s11-1">11.1. Governança e inventário</a></li><li><a href="#s11-2">11.2. Zero Trust e identidade</a></li><li><a href="#s11-3">11.3. Servidores e hardening</a></li><li><a href="#s11-4">11.4. Atualizações</a></li><li><a href="#s11-5">11.5. Auditoria e privilégios</a></li><li><a href="#s11-6">11.6. Endpoints, credenciais e dados</a></li></ul></li><li><a class="top" href="#s12"><b>12</b><span>Referências teóricas e documentação para aprofundamento</span></a><ul><li><a href="#s12-1">Normas e frameworks</a></li><li><a href="#s12-2">Documentação de fabricantes</a></li><li><a href="#s12-3">Como usar as referências</a></li></ul></li><li><a class="top" href="#s13"><b>13</b><span>Síntese final</span></a></li></ol></nav>
+<main>
+<style>
+.hero h1{font-size:clamp(28px,5vw,42px);margin:0 0 6px;font-weight:800}.hero p{color:var(--mut);max-width:65ch;margin:0 0 14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.legend span{font:600 12px var(--body);padding:4px 10px;border-radius:4px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:16px 0}
+.map a{display:block;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-decoration:none;color:var(--ink);line-height:1.3;font-size:14px}.map a b{display:block;font:500 13px var(--mono);color:var(--acc)}
+.aside{max-width:72ch;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--mut)}
+.sec{margin-top:56px;scroll-margin-top:70px}.sec>header{border-bottom:3px solid var(--ink);margin-bottom:18px}
+.sec h2{font-size:clamp(22px,3.5vw,30px);margin:4px 0 10px;display:flex;gap:12px}.num{font:500 .7em var(--mono);color:var(--acc);padding-top:.28em}
+.topic{font:500 12px var(--mono);background:var(--accbg);color:var(--acc);padding:3px 8px;border-radius:4px}
+.sub{scroll-margin-top:70px}.sub>h3{font-size:20px;margin:34px 0 10px}h4{margin:22px 0 8px;font-size:16px;color:var(--acc)}
+main p,main>section li{max-width:70ch}
+mark{background:linear-gradient(transparent 12%,var(--mark) 12% 92%,transparent 92%);color:inherit;padding:0 2px}
+body.nomark mark{background:none}
+.co{border-left:4px solid;border-radius:0 8px 8px 0;padding:2px 16px;margin:12px 0}.co p{margin:10px 0}.co ul,.co ol{margin:8px 0;padding-left:20px}
+.co-def{border-color:var(--def);background:var(--defbg)}.co-def>p>strong:first-child{color:var(--def)}
+.co-ex{border-color:var(--ex);background:var(--exbg)}.co-ex>p>strong:first-child{color:var(--ex)}
+.co-nc{border-color:var(--nc);background:var(--ncbg)}.co-nc>p>strong:first-child{color:var(--nc)}
+.co-peg{border-color:var(--peg);background:var(--pegbg)}.co-peg>p>strong:first-child{color:var(--peg)}
+code{font-family:var(--mono);font-size:.88em;background:var(--accbg);padding:1px 5px;border-radius:4px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:440px;font-size:14px;background:var(--surf)}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--accbg)}
+#s9 .sub ol{list-style:none;padding:0;counter-reset:s}#s9 .sub ol li{counter-increment:s;position:relative;padding:0 0 14px 42px}
+#s9 .sub ol li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--surf);font:500 13px/28px var(--mono);text-align:center}
+#s9 .sub ol li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+body.review main .sub>*:not(h3):not(.co-def):not(.co-nc):not(.co-peg),body.review main .sec:not(#s10)>*:not(header):not(.sub):not(.co-def):not(.co-nc):not(.co-peg){display:none}
+body.review .hero .map,body.review #s11{display:none}
+</style>
+<div class="hero">
+<h1>Redes, identidades e sistemas operacionais</h1>
+<p>Seu material dos tópicos 5.7 a 5.13, organizado para estudar: do ativo à evidência.</p>
+<div class="legend"><span style="background:var(--defbg);color:var(--def)">Definição</span><span style="background:var(--exbg);color:var(--ex)">Exemplo</span><span style="background:var(--ncbg);color:var(--nc)">Não confundir / Distinção</span><span style="background:var(--pegbg);color:var(--peg)">Pegadinha</span><span style="background:var(--mark)">Frase-chave</span></div>
+<p>O botão <strong>Revisão</strong> esconde exemplos e listas e deixa definições, distinções e pegadinhas.</p>
+<div class="map"><a href="#s2"><b>5.7</b>Zero Trust</a><a href="#s3"><b>5.8</b>Servidores Windows e RHEL</a><a href="#s4"><b>5.9</b>Estações Windows 11</a><a href="#s5"><b>5.10</b>Hardening</a><a href="#s6"><b>5.11</b>Atualizações e correções</a><a href="#s7"><b>5.12</b>Auditoria e privilégios</a><a href="#s8"><b>5.13</b>Endpoints, credenciais e dados</a><a href="#s10"><b>Treino</b>24 pegadinhas</a></div>
+<div class="aside">
+<p><strong>Escopo.</strong> Este material organiza os princípios de Zero Trust, a proteção de servidores e estações Windows/Linux, hardening, atualização, auditoria de acessos e proteção de endpoints. O foco é operacional: políticas, arquitetura, evidências, automação e integração entre ferramentas como Red Hat Satellite, Ansible, Puppet, Red Hat Insights, Microsoft Defender for Endpoint (MDE), SCOM e plataformas SASE.</p>
+<p><strong>Nota de versão.</strong> Nomes de menus, recursos licenciados e capacidades variam por versão, sistema operacional e plano contratado. Os exemplos são padrões de implementação, não comandos universais. Validar em laboratório e consultar a documentação da versão implantada antes de aplicar em produção.</p>
+</div>
+<p class="aside" style="margin-top:10px"><strong>Nota acrescentada (não está no seu material):</strong> a Red Hat renomeou o <em>Red Hat Insights</em> para <a href="https://www.redhat.com/en/blog/red-hat-insights-now-red-hat-lightspeed">Red Hat Lightspeed</a>. O texto abaixo mantém “Insights”; para prova, reconheça os dois nomes.</p>
+</div>
+<section class="sec" id="s1"><header><h2><span class="num">1</span>Visão integrada: do ativo à evidência</h2></header><p>A segurança de redes, identidades e sistemas operacionais não é um conjunto de configurações isoladas. É um ciclo contínuo:</p>
+<ol type="1">
+<li><strong>Inventariar:</strong> saber quais ativos, identidades, aplicações, serviços e dados existem.</li>
+<li><strong>Definir estado desejado:</strong> estabelecer baseline, classificação de risco, regras de acesso e requisitos de proteção.</li>
+<li><strong>Aplicar:</strong> configurar sistemas, políticas, controles de identidade, rede e endpoint.</li>
+<li><strong>Verificar:</strong> coletar telemetria, avaliar conformidade e testar controles.</li>
+<li><strong>Detectar desvios:</strong> identificar vulnerabilidades, configurações inseguras, privilégios excessivos e comportamentos anômalos.</li>
+<li><strong>Corrigir:</strong> remediar, atualizar, revogar acessos ou isolar ativos.</li>
+<li><strong>Comprovar:</strong> manter logs, relatórios, trilhas de auditoria e evidências de exceções aprovadas.</li>
+</ol>
+<div class="co co-ex"><p><strong>Exemplo integrado.</strong> Um servidor RHEL hospeda uma aplicação crítica. O Satellite mantém inventário, repositórios e erratas; o Insights aponta recomendações e riscos; Ansible aplica uma correção aprovada; MDE ou outro EDR monitora o comportamento do host; SCOM acompanha disponibilidade e eventos operacionais; SIEM correlaciona alertas de identidade, endpoint e rede. <mark>Nenhuma dessas ferramentas, sozinha,</mark> representa o programa completo de segurança.</p></div>
+<div class="co co-nc"><p><strong>Distinções importantes</strong></p><ul>
+<li><strong>Inventário não é proteção:</strong> conhecer um ativo não significa que ele esteja protegido.</li>
+<li><strong>Conformidade não é ausência de risco:</strong> um host pode cumprir um baseline e ainda conter vulnerabilidade desconhecida.</li>
+<li><strong>Monitoramento não é resposta:</strong> detectar um evento não garante contenção ou correção.</li>
+<li><strong>Ferramenta não é controle:</strong> o controle é a capacidade/processo; a ferramenta o implementa, mede ou automatiza.</li>
+</ul></div>
+<p><strong>Referências-base:</strong> NIST Cybersecurity Framework 2.0; NIST SP 800-53 Rev. 5; CIS Critical Security Controls v8; ISO/IEC 27001:2022 e 27002:2022.</p><figure class="dg"><figcaption>O ciclo contínuo: o passo 7 realimenta o passo 1</figcaption>
+<ol class="cycle"><li><b>Inventariar</b><small>ativos, identidades, dados</small></li><li><b>Definir</b><small>baseline e regras</small></li><li><b>Aplicar</b><small>configurar controles</small></li><li><b>Verificar</b><small>telemetria e testes</small></li><li><b>Detectar</b><small>desvios e anomalias</small></li><li><b>Corrigir</b><small>remediar, revogar, isolar</small></li><li><b>Comprovar</b><small>logs e evidências</small></li></ol>
+<div class="loop">↺ volta ao inventário</div></figure></section>
+<section class="sec" id="s2"><header><span class="topic">Tópico 5.7</span><h2><span class="num">2</span>Princípios de Zero Trust</h2></header><div class="sub" id="s2-1"><h3>2.1. O que é Zero Trust</h3><div class="co co-def"><p><strong>Definição.</strong> Zero Trust (ZT) é uma abordagem de arquitetura e operação em que <mark>não se concede confiança implícita</mark> a uma identidade, dispositivo, aplicação ou conexão apenas porque está dentro da rede corporativa ou porque já foi autenticada. Cada solicitação de acesso deve ser avaliada segundo identidade, estado do dispositivo, recurso, contexto e política aplicável.</p></div>
+<p>A formulação do NIST enfatiza que a proteção deve se concentrar em recursos — ativos, serviços, fluxos de trabalho, contas e dados — e não em presumir que o perímetro de rede seja uma fronteira de confiança suficiente.</p>
+<div class="co co-ex"><p><strong>Exemplo concreto.</strong> Um empregado conectado à VPN e usando um notebook gerenciado solicita acesso ao console administrativo. A política exige MFA resistente a phishing, dispositivo em conformidade, função autorizada, origem compatível e elevação temporária. <mark>Estar na VPN não</mark> basta.</p></div>
+<div class="co co-nc"><p><strong>Não confundir</strong></p><ul>
+<li><strong>Zero Trust não significa “não confiar em ninguém” literalmente:</strong> significa não conceder confiança implícita e validar continuamente as condições de acesso.</li>
+<li><strong>Zero Trust não é um produto:</strong> é uma arquitetura, um conjunto de princípios e um programa de implementação.</li>
+<li><strong>Zero Trust não é sinônimo de VPN:</strong> VPN tradicional cria conectividade de rede; ZT avalia o acesso ao recurso e pode conceder conectividade restrita por aplicação.</li>
+<li><strong>Zero Trust não elimina firewalls:</strong> controles de rede continuam úteis, mas deixam de ser a única barreira de segurança.</li>
+</ul></div></div><div class="sub" id="s2-2"><h3>2.2. Princípios fundamentais</h3><h3>a) Verificação explícita</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Decidir com base em sinais disponíveis e relevantes, como identidade, autenticação, dispositivo, localização aproximada, risco, recurso solicitado, horário e comportamento.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um acesso ao sistema financeiro exige autenticação forte e dispositivo gerenciado; uma tentativa originada de dispositivo desconhecido é bloqueada ou submetida a autenticação adicional.</p></div>
+<div class="co co-nc"><p><strong>Distinção.</strong> <mark>Autenticação comprova uma alegação de identidade;</mark> <mark>autorização decide o que a identidade pode fazer</mark>. Verificar explicitamente pode envolver ambas, além da postura do dispositivo e do contexto.</p></div>
+<h3>b) Acesso com privilégio mínimo</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Conceder apenas os recursos, operações, escopo e duração <mark>necessários à tarefa</mark>.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um analista pode consultar logs, mas não alterar políticas de auditoria. Um administrador recebe permissão de escrita por uma janela aprovada, em vez de manter privilégio permanente.</p></div>
+<div class="co co-nc"><p><strong>Distinção.</strong> Privilégio mínimo não significa apenas restringir usuários comuns. Aplica-se a contas administrativas, serviços, aplicações, APIs, máquinas e processos automatizados.</p></div>
+<h3>c) Pressupor violação (assume breach)</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Projetar controles considerando que credenciais, dispositivos ou segmentos podem ser comprometidos. Isso favorece segmentação, contenção, telemetria, criptografia e capacidade de recuperação.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Mesmo após comprometer um servidor de aplicação, um invasor não deve alcançar livremente o banco de dados, o controlador de domínio e os consoles de gestão.</p></div>
+<div class="co co-nc"><p><strong>Distinção.</strong> Assume breach não significa aceitar a invasão; significa <mark>evitar que a segurança dependa da hipótese de que ela nunca ocorrerá</mark>.</p></div>
+<h3>d) Proteção centrada em recursos</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Proteger dados, aplicações, serviços, identidades e cargas de trabalho individualmente, com políticas adequadas à sensibilidade e ao risco.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> O acesso a uma base de dados classificada exige identidade de serviço específica, conexão criptografada e autorização por função, mesmo dentro de uma subnet corporativa.</p></div>
+<div class="co co-nc"><p><strong>Distinção.</strong> Segmentação de rede limita caminhos; proteção centrada em recursos também controla quem pode executar qual operação sobre o recurso.</p></div></div><div class="sub" id="s2-3"><h3>2.3. Verificação contínua de identidades</h3><div class="co co-def"><p><strong>Definição.</strong> <mark>Reavaliar a validade e o risco da sessão</mark> e da identidade ao longo do ciclo de acesso, em vez de tratar o login inicial como autorização permanente. A reavaliação pode ocorrer em eventos, em intervalos ou antes de operações sensíveis.</p></div>
+<p>Sinais típicos:</p>
+<ul>
+<li>força e método de autenticação (por exemplo, MFA e FIDO2);</li>
+<li>risco da conta e alertas de comprometimento;</li>
+<li>dispositivo conhecido, gerenciado e em conformidade;</li>
+<li>localização, rede e características da sessão;</li>
+<li>comportamento incompatível com o padrão esperado;</li>
+<li>mudança de função, desligamento, afastamento ou expiração de vínculo;</li>
+<li>sensibilidade do recurso e criticidade da operação.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Uma sessão autenticada continua ativa, mas o EDR identifica que o dispositivo foi comprometido. O mecanismo de acesso revoga tokens ou bloqueia novas solicitações; o SOC investiga e pode isolar o endpoint.</p></div>
+<div class="co co-nc"><p><strong>Não confundir</strong></p><ul>
+<li><strong>MFA não é verificação contínua:</strong> MFA reforça a autenticação; a avaliação contínua pode considerar sinais posteriores ao login.</li>
+<li><strong>Reautenticação não é necessariamente contínua:</strong> pedir senha novamente a cada hora é uma regra temporal, não uma avaliação contextual completa.</li>
+<li><strong>Identidade autenticada não implica dispositivo confiável:</strong> são dimensões distintas.</li>
+</ul></div>
+<div class="co co-ex"><p><strong>Aplicação prática.</strong> Integrar provedor de identidade (IdP), gestão de dispositivos, EDR e mecanismo de política. O IdP fornece sinais de identidade e risco; MDE fornece postura e detecção do endpoint; o acesso condicional ou ZTNA decide permitir, restringir, exigir MFA ou bloquear.</p></div><figure class="dg"><figcaption>Verificação contínua: o login não encerra a avaliação</figcaption>
+<div class="flow"><div class="nd">Login<small>MFA / FIDO2</small></div><i class="ar"></i><div class="nd good">Sessão ativa<small>acesso permitido</small></div><i class="ar"><em>sinal novo</em></i><div class="nd warn">EDR: dispositivo comprometido</div><i class="ar"></i><div class="nd bad">Revoga tokens / bloqueia<small>SOC investiga, isola</small></div></div></figure></div><div class="sub" id="s2-4"><h3>2.4. Controle de acesso contextual</h3><div class="co co-def"><p><strong>Definição.</strong> Decidir a permissão considerando atributos do sujeito, recurso, ação e ambiente. O contexto pode incluir risco, dispositivo, rede, localização, horário, classificação da informação e estado de segurança.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> A mesma pessoa pode ler um relatório em dispositivo pessoal, mas só pode exportá-lo em dispositivo corporativo gerenciado e com MFA forte. Para administrar produção, precisa usar estação privilegiada e sessão aprovada.</p></div>
+<p><strong>Modelos relacionados</strong></p>
+<ul>
+<li><strong>RBAC (Role-Based Access Control):</strong> autoriza com base em papéis. Ex.: membro da função “Operação” pode reiniciar serviços.</li>
+<li><strong>ABAC (Attribute-Based Access Control):</strong> avalia atributos do sujeito, objeto, ação e ambiente. Ex.: permitir leitura se <code>departamento = X</code>, <code>classificação = interna</code> e <code>dispositivo_conforme = verdadeiro</code>.</li>
+<li><strong>Regras contextuais/adaptive access:</strong> ajustam a decisão a sinais de risco e sessão. Podem complementar RBAC e ABAC.</li>
+</ul>
+<div class="co co-nc"><p><strong>Não confundir</strong></p><ul>
+<li>RBAC é simples de administrar em estruturas estáveis, mas pode produzir papéis excessivamente amplos.</li>
+<li>ABAC é mais expressivo, mas depende de atributos confiáveis, bem definidos e atualizados.</li>
+<li>Contexto não deve ser usado como desculpa para decisões opacas: <mark>políticas precisam ser explicáveis, testáveis e auditáveis</mark>.</li>
+</ul></div><figure class="dg sim" id="sim"><figcaption>Simulador: como as condições se combinam</figcaption>
+<p class="note">Modelo simplificado para estudo, montado a partir dos exemplos das seções 2.1 e 2.4. Ligue e desligue as condições.</p>
+<div aria-label="Cenário" class="seg" id="simsc" role="group"></div>
+<div class="gate"><div class="inputs" id="siminputs"></div><div aria-hidden="true" class="and"><span>E</span><small>todas</small></div><div aria-live="polite" class="result" id="simres"></div></div>
+<code class="expr" id="simexpr"></code></figure></div><div class="sub" id="s2-5"><h3>2.5. Componentes de uma arquitetura Zero Trust</h3><p>O NIST SP 800-207 descreve, em alto nível, componentes como:</p>
+<ul>
+<li><strong>Policy Engine (PE):</strong> <mark>decide conceder, negar ou revogar acesso</mark> segundo política e sinais.</li>
+<li><strong>Policy Administrator (PA):</strong> <mark>implementa a decisão</mark>, estabelecendo ou encerrando o caminho de acesso.</li>
+<li><strong>Policy Enforcement Point (PEP):</strong> <mark>aplica a decisão no caminho</mark> entre sujeito e recurso.</li>
+<li><strong>Fontes de telemetria e políticas:</strong> IdP, EDR, inventário, gestão de configuração, inteligência de ameaças, SIEM e classificação de recursos.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um gateway ZTNA funciona como PEP; o serviço de política avalia identidade e postura; o IdP fornece autenticação; o EDR informa o estado do endpoint.</p></div>
+<div class="co co-peg"><p><strong>Pegadinha.</strong> Um firewall pode ser um ponto de aplicação de política, mas não se torna, isoladamente, uma arquitetura Zero Trust. O valor está na decisão baseada em política e em sinais integrados.</p></div><figure class="dg"><figcaption>NIST SP 800-207: quem decide, quem executa, quem aplica</figcaption>
+<div class="sources"><span>IdP</span><span>EDR</span><span>Inventário</span><span>Gestão de configuração</span><span>Inteligência de ameaças</span><span>SIEM</span><span>Classificação</span></div>
+<div class="down">↓ sinais e políticas</div>
+<div class="plane"><div class="nd acc"><b>PE · Policy Engine</b><small>decide: conceder, negar, revogar</small></div><i class="ar"></i><div class="nd acc"><b>PA · Policy Administrator</b><small>abre ou encerra o caminho</small></div></div>
+<div class="down">↓ comando</div>
+<div class="flow"><div class="nd">Sujeito<small>+ dispositivo</small></div><i class="ar"><em>pede</em></i><div class="nd acc"><b>PEP</b><small>ex.: gateway ZTNA</small></div><i class="ar"><em>se permitido</em></i><div class="nd">Recurso</div></div></figure></div><div class="sub" id="s2-6"><h3>2.6. SASE, SSE, ZTNA, PoPs e SD-WAN</h3><h3>SASE (Secure Access Service Edge)</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Modelo arquitetural que combina capacidades de rede e segurança entregues como serviço, normalmente com componentes como SD-WAN, SWG, CASB, FWaaS e ZTNA. A composição exata varia por fornecedor.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Filiais e usuários remotos encaminham tráfego a uma plataforma SASE, que aplica políticas de acesso à internet, SaaS e aplicações privadas.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> <mark>SASE não é sinônimo de ZTNA</mark>. ZTNA é uma capacidade de acesso; SASE é uma arquitetura mais ampla que pode incluí-la.</p></div>
+<h3>SSE (Security Service Edge)</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Conjunto de serviços de segurança entregues na borda, geralmente incluindo ZTNA, Secure Web Gateway (SWG), Cloud Access Security Broker (CASB) e Firewall-as-a-Service. Em definições de mercado, SSE é a parte de segurança do SASE, <mark>sem necessariamente incluir</mark> SD-WAN.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Uma empresa mantém SD-WAN própria, mas contrata SSE para inspeção web, controle de SaaS e acesso privado.</p></div>
+<h3>PoP (Point of Presence)</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Ponto de presença distribuído do provedor, onde o tráfego pode entrar na rede do serviço e receber processamento de segurança e conectividade.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um usuário em Brasília conecta-se a um PoP regional, que autentica a sessão, aplica inspeção e encaminha o tráfego ao destino.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> <mark>PoP é um ponto de infraestrutura</mark>, não um controle de segurança por si só. Ter PoPs próximos pode reduzir latência, mas não garante política correta, disponibilidade ou privacidade.</p></div>
+<h3>ZTNA (Zero Trust Network Access)</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Acesso mediado por identidade e política a aplicações ou recursos específicos, evitando expor toda a rede interna ao usuário.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> O fornecedor acessa apenas a aplicação de suporte, não recebe rota ampla para toda a subnet do datacenter.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> VPN tradicional tende a conceder conectividade de rede; ZTNA busca conceder acesso granular a aplicações. Produtos podem combinar os dois modelos.</p></div>
+<h3>SWG, CASB e FWaaS</h3>
+<ul>
+<li><strong>SWG:</strong> aplica políticas ao tráfego web, incluindo filtragem, inspeção e proteção contra ameaças.</li>
+<li><strong>CASB:</strong> aplica controles sobre o uso de serviços em nuvem, como visibilidade, DLP e governança de SaaS.</li>
+<li><strong>FWaaS:</strong> fornece funções de firewall como serviço, com políticas centralizadas e distribuídas.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo integrado.</strong> SASE encaminha o tráfego ao PoP; SWG inspeciona navegação; CASB identifica uso de SaaS não autorizado; ZTNA autoriza acesso a uma aplicação interna; FWaaS aplica regras de rede.</p></div><figure class="dg"><figcaption>O que está dentro de quê</figcaption>
+<div class="box"><b>SASE</b> <small>rede + segurança como serviço</small>
+<div class="cols"><div class="box alt"><b>SD-WAN</b><small>rede</small></div><div class="box acc2"><b>SSE</b> <small>segurança</small><div class="cols c4"><div class="box"><b>ZTNA</b><small>app privada específica</small></div><div class="box"><b>SWG</b><small>tráfego web</small></div><div class="box"><b>CASB</b><small>uso de nuvem / SaaS</small></div><div class="box"><b>FWaaS</b><small>regras de rede</small></div></div></div></div></div>
+<div class="flow"><div class="nd">Usuário / filial</div><i class="ar"></i><div class="nd">PoP<small>ponto de entrada</small></div><i class="ar"><em>inspeção e política</em></i><div class="nd">Internet, SaaS ou app privada</div></div></figure>
+<figure class="dg"><figcaption>VPN tradicional e ZTNA: o alcance do acesso</figcaption>
+<div class="cols"><div><b>VPN: rota para a rede</b><div class="flow v"><div class="nd">Fornecedor</div><i class="ar"></i><div class="net open"><span>App suporte</span><span>Banco</span><span>Arquivos</span><span>Gestão</span></div></div></div>
+<div><b>ZTNA: só o aplicativo</b><div class="flow v"><div class="nd">Fornecedor</div><i class="ar"></i><div class="net"><span class="on">App suporte</span><span>Banco</span><span>Arquivos</span><span>Gestão</span></div></div></div></div></figure></div><div class="sub" id="s2-7"><h3>2.7. Implementação prática de Zero Trust</h3><ol type="1">
+<li>Inventariar usuários, dispositivos, aplicações, APIs, contas de serviço e dados.</li>
+<li>Classificar recursos por criticidade e sensibilidade.</li>
+<li>Mapear fluxos legítimos e dependências.</li>
+<li>Fortalecer IdP: MFA resistente a phishing, ciclo de vida de contas e proteção de administradores.</li>
+<li>Estabelecer postura de dispositivo: criptografia, EDR ativo, firewall, atualização e baseline.</li>
+<li>Implementar acesso contextual gradualmente, começando por aplicações críticas.</li>
+<li>Reduzir privilégios permanentes e adotar PAM/JIT/JEA.</li>
+<li>Segmentar redes e restringir comunicação lateral.</li>
+<li>Centralizar telemetria e testar revogação, bloqueio e recuperação.</li>
+<li>Medir exceções, acessos negados, dispositivos não conformes e contas privilegiadas.</li>
+</ol>
+<p><strong>Indicadores úteis:</strong> percentual de aplicações cobertas por acesso contextual; contas privilegiadas permanentes; dispositivos conformes; sessões com MFA resistente a phishing; acessos externos sem ZTNA; tempo para revogar sessão comprometida.</p></div></section>
+<section class="sec" id="s3"><header><span class="topic">Tópico 5.8</span><h2><span class="num">3</span>Segurança de servidores Windows e RHEL</h2></header><div class="sub" id="s3-1"><h3>3.1. Princípios comuns de segurança de servidores</h3><div class="co co-def"><p><strong>Definição.</strong> Segurança de servidores consiste em <mark>reduzir a superfície de ataque</mark> e proteger o sistema, suas aplicações, identidades, dados e comunicações, mantendo disponibilidade e capacidade de operação.</p></div>
+<p>Controles comuns:</p>
+<ul>
+<li>imagem-base aprovada e inventário atualizado;</li>
+<li>instalação mínima de componentes;</li>
+<li>serviços e portas estritamente necessários;</li>
+<li>correções de segurança em prazo definido por risco;</li>
+<li>autenticação forte e privilégio mínimo;</li>
+<li>firewall local e segmentação de rede;</li>
+<li>EDR/antimalware e telemetria;</li>
+<li>criptografia de dados em repouso e em trânsito;</li>
+<li>logs centralizados e sincronização de horário;</li>
+<li>backup testado e plano de recuperação;</li>
+<li>gestão de configuração e detecção de desvio.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um servidor web não deve executar como administrador/root, expor RDP/SSH à internet nem manter serviços de demonstração ativos. A camada de aplicação deve usar conta própria, com permissões limitadas aos diretórios necessários.</p></div>
+<div class="co co-nc"><p><strong>Não confundir</strong></p><ul>
+<li><strong>Hardening</strong> reduz a superfície de ataque; <strong>patching</strong> corrige defeitos conhecidos. Um servidor atualizado pode continuar mal configurado.</li>
+<li><strong>Backup</strong> permite recuperação; <strong>alta disponibilidade</strong> reduz interrupção. <mark>Replicação não substitui backup</mark>.</li>
+<li><strong>Antivírus/EDR</strong> não substitui firewall, gestão de identidade ou correção de vulnerabilidades.</li>
+</ul></div></div><div class="sub" id="s3-2"><h3>3.2. Segurança de servidores Windows</h3><h3>a) Baselines e políticas de segurança</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Conjunto de configurações recomendadas para reduzir riscos, aplicadas de forma consistente a servidores com funções semelhantes.</p></div>
+<p>Exemplos:</p>
+<ul>
+<li>Microsoft Security Baselines;</li>
+<li>políticas de domínio e Group Policy Objects (GPO);</li>
+<li>recomendações CIS Benchmarks;</li>
+<li>políticas específicas por função (AD DS, IIS, SQL Server, file server).</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Uma GPO de servidores de aplicação desabilita protocolos legados, restringe grupos administrativos locais, configura auditoria e define regras de firewall.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Baseline não é uma lista universal imutável. Deve ser adaptada à função, dependências e requisitos de negócio, com exceções documentadas.</p></div>
+<h3>b) Identidade e privilégios</h3>
+<p>Boas práticas:</p>
+<ul>
+<li>separar contas administrativas das contas de uso diário;</li>
+<li>restringir Domain Admins e outros grupos altamente privilegiados;</li>
+<li>usar contas gerenciadas de serviço quando compatíveis (gMSA);</li>
+<li>evitar contas de serviço interativas;</li>
+<li>aplicar Windows LAPS para senhas únicas de administrador local;</li>
+<li>usar PAM, JIT e JEA quando disponíveis;</li>
+<li>restringir logon local, RDP e logon como serviço conforme necessidade;</li>
+<li>proteger controladores de domínio como ativos de alta criticidade.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Uma aplicação usa gMSA para executar um serviço, evitando senha estática armazenada em arquivo de configuração.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong></p><ul>
+<li><strong>LAPS</strong> administra senhas de contas administrativas locais; não substitui PAM para todo o ciclo de privilégios.</li>
+<li><strong>gMSA</strong> gerencia a credencial de uma conta de serviço; não define, por si só, todas as permissões da aplicação.</li>
+<li><strong>JEA</strong> limita quais comandos/ações podem ser executados em uma sessão administrativa; não é simplesmente uma conta com poucos privilégios.</li>
+</ul></div>
+<h3>c) Proteção de rede e serviços</h3>
+<ul>
+<li>habilitar Windows Defender Firewall com perfil e regras adequadas;</li>
+<li>restringir RDP a redes administrativas, gateways ou estações privilegiadas;</li>
+<li>exigir NLA e MFA no caminho de acesso remoto, conforme arquitetura;</li>
+<li>desabilitar SMBv1 e protocolos legados quando não necessários;</li>
+<li>restringir WinRM e PowerShell Remoting a origens autorizadas;</li>
+<li>usar TLS moderno e certificados válidos;</li>
+<li>remover funções e recursos não utilizados.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> O RDP é permitido apenas a partir de uma subnet de jump servers; o firewall bloqueia conexões administrativas oriundas de redes de usuários.</p></div>
+<div class="co co-peg"><p><strong>Pegadinha.</strong> Desabilitar um serviço sem mapear dependências pode interromper aplicações. A remoção deve ser precedida de inventário e teste.</p></div>
+<h3>d) Auditoria e proteção</h3>
+<ul>
+<li>habilitar Advanced Audit Policy de acordo com casos de uso;</li>
+<li>encaminhar eventos relevantes ao SIEM;</li>
+<li>monitorar alterações em grupos privilegiados, GPOs, serviços, tarefas agendadas e políticas de auditoria;</li>
+<li>proteger logs contra alteração e exclusão;</li>
+<li>usar Defender for Endpoint para telemetria, detecção e resposta;</li>
+<li>acompanhar integridade, capacidade e disponibilidade via SCOM ou ferramenta equivalente.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Uma alteração inesperada no grupo Administrators local gera evento, alerta e investigação correlacionada com a identidade que realizou a mudança.</p></div></div><div class="sub" id="s3-3"><h3>3.3. Segurança de servidores Red Hat Enterprise Linux (RHEL)</h3><h3>a) Controles nativos essenciais</h3>
+<ul>
+<li><strong>SELinux:</strong> <mark>controle de acesso mandatório (MAC)</mark> baseado em políticas e rótulos.</li>
+<li><strong>firewalld/nftables:</strong> filtragem de tráfego de rede.</li>
+<li><strong>fapolicyd:</strong> <mark>controle de execução de aplicações</mark> baseado em política, quando aplicável.</li>
+<li><strong>auditd:</strong> auditoria de eventos do sistema.</li>
+<li><strong>journald/rsyslog:</strong> coleta e encaminhamento de logs.</li>
+<li><strong>OpenSCAP/SCAP Security Guide:</strong> avaliação de conformidade com perfis de segurança.</li>
+<li><strong>crypto-policies:</strong> política central de algoritmos e protocolos criptográficos.</li>
+<li><strong>dnf:</strong> gestão de pacotes e atualizações.</li>
+<li><strong>sudo:</strong> delegação controlada de privilégios administrativos.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um serviço web executa confinado por SELinux; firewalld permite apenas HTTPS; auditd registra alterações em arquivos críticos; logs são encaminhados ao SIEM.</p></div>
+<div class="co co-nc"><p><strong>Não confundir</strong></p><ul>
+<li><strong>SELinux não é firewall:</strong> controla acesso entre processos, objetos e domínios; firewalld controla tráfego de rede.</li>
+<li><strong>auditd não é EDR:</strong> registra eventos configurados; não oferece, sozinho, toda a análise comportamental e resposta de um EDR.</li>
+<li><strong>OpenSCAP avalia conformidade:</strong> a avaliação não garante ausência de vulnerabilidades nem substitui correções.</li>
+</ul></div>
+<h3>b) SELinux: modo e política</h3>
+<p>Modos:</p>
+<ul>
+<li><strong>Enforcing:</strong> política aplicada; <mark>violações são bloqueadas e</mark> registradas.</li>
+<li><strong>Permissive:</strong> violações são <mark>registradas, mas não bloqueadas</mark>.</li>
+<li><strong>Disabled:</strong> SELinux desabilitado; reduz a proteção e pode exigir cuidados adicionais ao reativar.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Durante diagnóstico de uma aplicação incompatível, pode-se usar permissive temporariamente em ambiente controlado para coletar AVCs e ajustar rótulos/políticas; a meta de produção deve ser enforcing sempre que tecnicamente viável.</p></div>
+<div class="co co-peg"><p><strong>Pegadinha.</strong> Desabilitar SELinux para “resolver” um erro não é correção de segurança. Investigue rótulos, booleanos e política; evite gerar regras permissivas indiscriminadamente.</p></div>
+<figure class="dg"><figcaption>A aplicação falhou com SELinux ativo. E agora?</figcaption>
+<div class="flow v"><div class="nd bad">Erro na aplicação</div><i class="ar"></i><div class="nd">Investigar rótulos, booleanos e política</div><i class="ar"><em>se precisar coletar AVCs</em></i><div class="nd warn">Permissive temporário, em ambiente controlado<small>registra, não bloqueia</small></div><i class="ar"><em>ajustar rótulos / política</em></i><div class="nd good">Voltar para Enforcing</div></div>
+<p class="note">Desabilitar o SELinux fica fora do fluxo: não é correção.</p></figure><h3>c) SSH e administração</h3>
+<ul>
+<li>desabilitar login direto de root quando possível;</li>
+<li>preferir chaves fortes e MFA por meio de arquitetura compatível;</li>
+<li>restringir usuários/grupos autorizados;</li>
+<li>restringir origem por firewall e bastion;</li>
+<li>remover algoritmos e protocolos obsoletos conforme compatibilidade;</li>
+<li>controlar <code>sudoers</code> com validação (<code>visudo</code>) e privilégio mínimo;</li>
+<li>proteger chaves privadas e evitar compartilhamento de contas.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Administradores entram por bastion, autenticam-se com chave protegida e MFA, e recebem <code>sudo</code> apenas para comandos necessários.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Chave SSH autentica; não autoriza automaticamente comandos root. A autorização depende da conta, grupos, <code>sudo</code> e controles adicionais.</p></div>
+<h3>d) Integridade e configuração</h3>
+<ul>
+<li>usar pacotes de repositórios confiáveis e assinaturas;</li>
+<li>limitar repositórios e controlar chaves;</li>
+<li>aplicar baseline CIS/RHEL e perfil SCAP apropriado;</li>
+<li>proteger arquivos como <code>/etc/passwd</code>, <code>/etc/shadow</code>, <code>/etc/ssh/sshd_config</code>, regras sudo e unidades systemd;</li>
+<li>monitorar alterações em binários, bibliotecas e configurações;</li>
+<li>restringir capabilities e privilégios de serviços.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Uma automação detecta que <code>PermitRootLogin</code> voltou a <code>yes</code> e corrige ou abre incidente de desvio de configuração.</p></div></div><div class="sub" id="s3-4"><h3>3.4. Satellite, Insights, Ansible e Puppet no ciclo de servidores</h3><h3>Red Hat Satellite</h3>
+<div class="co co-def"><p><strong>Papel típico.</strong> Gestão centralizada de conteúdo, subscrições, hosts, repositórios, erratas e ciclo de vida de conteúdo RHEL. Pode apoiar provisionamento, inventário, remote execution e aplicação coordenada de atualizações, conforme versão e arquitetura.</p></div>
+<p>Fluxo típico:</p>
+<ol type="1">
+<li>registrar hosts e associá-los a organização, localização, host group e lifecycle environment;</li>
+<li>sincronizar repositórios e conteúdo;</li>
+<li>promover conteúdo de Library para ambientes de desenvolvimento, homologação e produção;</li>
+<li>consultar erratas aplicáveis aos hosts;</li>
+<li>agendar instalação de erratas/pacotes em janelas aprovadas;</li>
+<li>verificar versão, reinicialização e conformidade após a mudança.</li>
+</ol>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Satellite identifica que 40 servidores RHEL têm uma errata de segurança aplicável. A equipe testa em homologação, promove o conteúdo e agenda a correção por grupos de produção.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Satellite não é simplesmente um “WSUS para Linux”: inclui gestão de conteúdo e ciclo de vida de hosts RHEL, entre outras funções. Também não substitui a decisão de risco, o teste e a gestão de mudança.</p></div>
+<h3>Red Hat Insights</h3>
+<div class="co co-def"><p><strong>Papel típico.</strong> Analisar dados dos sistemas RHEL e apresentar recomendações sobre riscos, configuração, disponibilidade, desempenho e vulnerabilidades, conforme os serviços habilitados.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Insights aponta um risco de configuração ou uma vulnerabilidade relevante em determinado host; a equipe avalia a aplicabilidade, prioriza e executa a remediação, possivelmente usando Satellite/Ansible.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Uma recomendação do Insights não equivale automaticamente a uma correção aplicada. Verificar se o recurso apenas recomenda, gera playbook ou executa uma ação integrada.</p></div>
+<h3>Ansible</h3>
+<div class="co co-def"><p><strong>Papel típico.</strong> Automação declarativa/procedural por playbooks, roles e módulos. Pode aplicar configurações, instalar pacotes, gerir serviços e executar tarefas idempotentes.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um playbook garante que o firewall esteja ativo, que um pacote esteja atualizado e que uma configuração SSH corresponda ao baseline.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Ansible não é, por si só, inventário completo de vulnerabilidades ou plataforma EDR. É mecanismo de automação e configuração, embora possa integrar fontes de inventário e segurança.</p></div>
+<h3>Puppet</h3>
+<div class="co co-def"><p><strong>Papel típico.</strong> Gestão declarativa contínua de configuração: o agente aplica periodicamente o estado desejado definido em manifests/classes e reporta desvios.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Puppet mantém um parâmetro de SSH, pacote e serviço em estado aprovado e corrige drift de configuração.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Ansible é frequentemente executado sob demanda ou por pipeline/orquestração; Puppet costuma operar com agente e convergência periódica. Ambos podem ser usados de outras formas e não são mutuamente exclusivos.</p></div>
+<h3>Escolha e integração</h3>
+<div class="scroll"><table style="width:97%;">
+<colgroup>
+<col style="width: 32%"/>
+<col style="width: 32%"/>
+<col style="width: 32%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Necessidade</th>
+<th style="text-align: left;">Componente típico</th>
+<th style="text-align: left;">Resultado esperado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Repositórios, erratas e ciclo de conteúdo RHEL</td>
+<td style="text-align: left;">Satellite</td>
+<td style="text-align: left;">Conteúdo controlado e hosts gerenciados</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Recomendações e análise de risco/configuração RHEL</td>
+<td style="text-align: left;">Insights</td>
+<td style="text-align: left;">Visibilidade e orientação de remediação</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Aplicar tarefas e estados por execução</td>
+<td style="text-align: left;">Ansible</td>
+<td style="text-align: left;">Mudanças automatizadas e reproduzíveis</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Manter estado desejado continuamente</td>
+<td style="text-align: left;">Puppet</td>
+<td style="text-align: left;">Correção recorrente de drift</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Saúde, disponibilidade e eventos operacionais Windows</td>
+<td style="text-align: left;">SCOM</td>
+<td style="text-align: left;">Monitoramento de infraestrutura e aplicações</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Telemetria, detecção e resposta de endpoint</td>
+<td style="text-align: left;">MDE</td>
+<td style="text-align: left;">Visibilidade de segurança e resposta</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Correlação e investigação central</td>
+<td style="text-align: left;">SIEM/SOAR</td>
+<td style="text-align: left;">Incidentes correlacionados e workflows</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Padrão consultivo:</strong> <mark>separar quem recomenda, quem aprova, quem executa</mark> e quem verifica. A automação deve produzir logs, resultados por host, códigos de falha e evidência de pós-validação.</p><figure class="dg"><figcaption>Do risco à evidência em um servidor RHEL</figcaption>
+<div class="flow"><div class="nd">Recomenda<small>Insights</small></div><i class="ar"></i><div class="nd">Aprova<small>gestão de mudança</small></div><i class="ar"></i><div class="nd acc">Executa<small>Satellite / Ansible</small></div><i class="ar"></i><div class="nd">Verifica<small>versão, reboot, SCOM, MDE</small></div><i class="ar"></i><div class="nd good">Evidência<small>log por host</small></div></div>
+<p class="note">Puppet atua em paralelo, corrigindo desvios de configuração periodicamente.</p></figure></div></section>
+<section class="sec" id="s4"><header><span class="topic">Tópico 5.9</span><h2><span class="num">4</span>Segurança de estações de trabalho Windows 11</h2></header><div class="sub" id="s4-1"><h3>4.1. Estação de trabalho como ativo de alto risco</h3><div class="co co-def"><p><strong>Definição.</strong> Endpoint é qualquer dispositivo que origina ou recebe conexões e executa software: desktops, notebooks, servidores, dispositivos móveis e workloads, dependendo do contexto. A estação de trabalho é especialmente exposta a phishing, navegação, anexos, aplicações e uso cotidiano de credenciais.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um notebook corporativo acessa e-mail, repositórios e sistemas internos. Se comprometido, pode expor tokens, sessões e dados, além de servir de pivô para movimento lateral.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Endpoint não é sinônimo de computador de usuário; servidores e dispositivos móveis também podem ser endpoints.</p></div></div><div class="sub" id="s4-2"><h3>4.2. Controles recomendados para Windows 11</h3><h3>a) Inicialização e integridade da plataforma</h3>
+<ul>
+<li>UEFI e Secure Boot habilitados;</li>
+<li>TPM 2.0 disponível e usado por recursos como BitLocker;</li>
+<li>proteção de firmware e atualização de BIOS/UEFI;</li>
+<li>Virtualization-Based Security (VBS) e recursos compatíveis, como HVCI/Memory Integrity, avaliados e habilitados conforme compatibilidade;</li>
+<li>proteção contra alteração não autorizada de configurações de boot.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um notebook com Secure Boot, TPM e BitLocker dificulta inicialização de componentes não autorizados e leitura offline do disco.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong></p><ul>
+<li>Secure Boot valida componentes do processo de inicialização; <mark>não cifra arquivos do usuário</mark>.</li>
+<li>TPM protege operações/segredos e mede componentes; <mark>não é um antivírus</mark>.</li>
+<li>BitLocker cifra volumes; <mark>não impede malware executado após</mark> o usuário desbloquear o dispositivo.</li>
+</ul></div>
+<h3>b) Identidade e sessão</h3>
+<ul>
+<li>Microsoft Entra ID ou Active Directory conforme arquitetura;</li>
+<li>MFA, preferencialmente resistente a phishing;</li>
+<li>Windows Hello for Business quando aplicável;</li>
+<li>bloqueio automático de tela;</li>
+<li>contas administrativas separadas;</li>
+<li>Windows LAPS para administradores locais;</li>
+<li>remoção de usuários de grupos administrativos locais sem justificativa;</li>
+<li>proteção de tokens e sessões.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> O usuário trabalha sem privilégio administrativo e eleva uma tarefa específica por fluxo controlado.</p></div>
+<div class="co co-peg"><p><strong>Pegadinha.</strong> Windows Hello é mecanismo de autenticação vinculado ao dispositivo; não equivale a simplesmente armazenar uma senha biométrica no lugar da senha.</p></div>
+<figure class="dg"><figcaption>Camadas do Windows 11: o que cada uma cobre e o que deixa de fora</figcaption>
+<div class="scroll"><table><thead><tr><th>Camada</th><th>Protege</th><th>Não faz</th></tr></thead><tbody>
+<tr><td>Secure Boot</td><td>Componentes da inicialização</td><td>Não cifra arquivos</td></tr>
+<tr><td>TPM 2.0</td><td>Segredos e medição de componentes</td><td>Não é antivírus</td></tr>
+<tr><td>BitLocker</td><td>Dados em repouso</td><td>Não barra malware após o desbloqueio</td></tr>
+<tr><td>Antivírus</td><td>Detecta e bloqueia ameaças</td><td>Não define o que é autorizado a rodar</td></tr>
+<tr><td>App Control / AppLocker</td><td>O que pode executar</td><td>Não substitui a detecção</td></tr>
+<tr><td>ASR</td><td>Técnicas de ataque específicas</td><td>Não é firewall de rede</td></tr>
+<tr><td>SmartScreen</td><td>Reputação de sites e arquivos</td><td>Não substitui EDR nem treinamento</td></tr></tbody></table></div></figure><h3>c) Proteção do sistema e aplicações</h3>
+<ul>
+<li>Microsoft Defender Antivirus com proteção em tempo real e cloud-delivered protection;</li>
+<li>Tamper Protection;</li>
+<li>SmartScreen e controles de reputação;</li>
+<li>Application Control for Business (App Control/WDAC) ou AppLocker, conforme cenário;</li>
+<li>Attack Surface Reduction (ASR) rules;</li>
+<li>firewall ativo;</li>
+<li>macros e scripts controlados;</li>
+<li>remoção de software não autorizado;</li>
+<li>navegador e aplicações atualizados.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> ASR reduz a possibilidade de Office iniciar processos filhos em cenários de alto risco; App Control restringe execução a software autorizado.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong></p><ul>
+<li>Antivírus detecta/bloqueia ameaças; application control decide o que pode executar.</li>
+<li>ASR reduz técnicas de ataque específicas; não é firewall de rede.</li>
+<li>SmartScreen usa reputação e sinais de risco; não substitui treinamento, EDR ou análise de arquivos.</li>
+</ul></div>
+<h3>d) Criptografia e dados</h3>
+<ul>
+<li>BitLocker com protetores adequados e recuperação de chave gerenciada;</li>
+<li>proteção de dados em trânsito via TLS;</li>
+<li>DLP conforme classificação e canais de saída;</li>
+<li>controle de mídias removíveis;</li>
+<li>sincronização e backup corporativos;</li>
+<li>restrição de cópia para serviços pessoais e nuvens não aprovadas.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Notebook perdido permanece com o volume cifrado; a chave de recuperação é obtida por fluxo administrativo autorizado.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Criptografia protege confidencialidade; DLP procura controlar movimentação/uso de dados. Uma não substitui a outra.</p></div></div><div class="sub" id="s4-3"><h3>4.3. MDE na estação Windows</h3><p><strong>Microsoft Defender for Endpoint (MDE)</strong> é uma plataforma de proteção e detecção/resposta de endpoint, com capacidades que podem incluir EDR, gestão de vulnerabilidades, investigação, resposta e integração com outros controles Microsoft, conforme licença e configuração.</p>
+<p>Fluxo operacional:</p>
+<ol type="1">
+<li>onboard do dispositivo;</li>
+<li>validar sensor, conectividade e telemetria;</li>
+<li>aplicar políticas de antivírus, EDR, ASR e firewall;</li>
+<li>acompanhar inventário e exposição a vulnerabilidades;</li>
+<li>investigar alertas e incidentes;</li>
+<li>executar resposta: isolamento de dispositivo, coleta/investigação, contenção e remediação, conforme autorização;</li>
+<li>verificar retorno à conformidade.</li>
+</ol>
+<div class="co co-ex"><p><strong>Exemplo.</strong> MDE detecta comportamento suspeito em notebook, cria alerta e relaciona processos, usuário e artefatos. O SOC investiga e, se necessário, isola o dispositivo da rede corporativa.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong></p><ul>
+<li><strong>EDR</strong> observa e responde a atividades suspeitas; <strong>antivírus</strong> é um componente de prevenção/detecção de malware.</li>
+<li><strong>MDE Vulnerability Management</strong> identifica exposição e recomenda correções; não significa que todo patch seja automaticamente instalado.</li>
+<li><strong>Intune/GPO</strong> podem distribuir configurações; MDE fornece telemetria e controles de segurança, com sobreposição de capacidades dependendo do produto.</li>
+</ul></div></div></section>
+<section class="sec" id="s5"><header><span class="topic">Tópico 5.10</span><h2><span class="num">5</span>Hardening de sistemas operacionais e serviços</h2></header><div class="sub" id="s5-1"><h3>5.1. Hardening</h3><div class="co co-def"><p><strong>Definição.</strong> Processo sistemático de reduzir a superfície de ataque de um sistema, removendo ou restringindo funções desnecessárias e aplicando configurações seguras, de acordo com a função e o risco do ativo.</p></div>
+<p>Atividades:</p>
+<ul>
+<li>instalar imagem mínima e confiável;</li>
+<li>remover software, pacotes, funções e serviços desnecessários;</li>
+<li>desabilitar protocolos e algoritmos obsoletos;</li>
+<li>aplicar permissões e privilégios mínimos;</li>
+<li>configurar firewall;</li>
+<li>proteger logs e auditoria;</li>
+<li>habilitar controles de integridade e execução;</li>
+<li>estabelecer baseline e verificar drift;</li>
+<li>documentar exceções e dependências.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um servidor dedicado a uma API não precisa de interface gráfica, servidor FTP, compartilhamento SMB ou ferramentas de compilação. Remover componentes reduz a quantidade de código exposto.</p></div>
+<div class="co co-nc"><p><strong>Não confundir</strong></p><ul>
+<li>Hardening é mais amplo que patching.</li>
+<li>Hardening não significa desabilitar tudo: um serviço necessário e corretamente protegido pode ser mais seguro do que uma remoção que provoque workaround inseguro.</li>
+<li>Hardening não é apenas aplicar um benchmark; é adaptar, testar e manter um estado seguro.</li>
+</ul></div></div><div class="sub" id="s5-2"><h3>5.2. Baselines e benchmarks</h3><div class="co co-def"><p><strong>Baseline de segurança:</strong> <mark>estado mínimo aprovado</mark> para uma classe de ativos.</p></div>
+<div class="co co-def"><p><strong>Benchmark:</strong> conjunto de recomendações técnicas, como CIS Benchmarks ou STIGs, que pode servir de base para criar o baseline.</p></div>
+<div class="co co-def"><p><strong>Perfil de conformidade:</strong> subconjunto de regras aplicável a um contexto (por exemplo, servidor, estação, ambiente de alta segurança).</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> A organização usa CIS RHEL 9 Level 1 Server como referência inicial, mas documenta exceções para uma aplicação legada.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Uma pontuação de benchmark mede aderência às regras avaliadas; não é uma probabilidade direta de invasão nem prova de que o host está livre de vulnerabilidades.</p></div></div><div class="sub" id="s5-3"><h3>5.3. Configuração segura de serviços</h3><p>Para cada serviço:</p>
+<ol type="1">
+<li>identificar proprietário e finalidade;</li>
+<li>mapear portas, protocolos, dependências e consumidores;</li>
+<li>definir conta de execução sem privilégios excessivos;</li>
+<li>restringir interfaces de escuta e origens permitidas;</li>
+<li>usar TLS e autenticação forte quando aplicável;</li>
+<li>proteger arquivos, segredos e diretórios;</li>
+<li>definir limites de recursos e comportamento de falha;</li>
+<li>habilitar logs relevantes;</li>
+<li>monitorar versão, vulnerabilidades e integridade;</li>
+<li>testar antes de desabilitar ou alterar.</li>
+</ol>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um serviço de aplicação escuta apenas em interface interna, executa com conta dedicada, lê somente seu diretório de configuração e conecta-se ao banco em porta específica.</p></div>
+<div class="co co-nc"><p><strong>Não confundir</strong></p><ul>
+<li>Porta aberta não prova que o serviço esteja vulnerável, mas amplia exposição.</li>
+<li>Serviço parado não é necessariamente removido; pode voltar a iniciar por dependência ou automação.</li>
+<li>Desabilitar serviço não corrige a vulnerabilidade do software se o pacote continua instalado e pode ser reativado.</li>
+</ul></div></div><div class="sub" id="s5-4"><h3>5.4. Gestão de configuração e drift</h3><div class="co co-def"><p><strong>Definição.</strong> Drift é a <mark>divergência entre o estado observado</mark> e o estado desejado/aprovado.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um administrador altera manualmente a política de SSH. Puppet detecta a divergência e restaura o valor aprovado; Ansible pode executar uma verificação e remediação em pipeline.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Drift pode ser uma mudança indevida, mas também uma alteração emergencial legítima ainda não incorporada ao código/configuração. O processo deve permitir exceção, aprovação e atualização do estado desejado.</p></div><figure class="dg"><figcaption>Decisão diante de um desvio (drift)</figcaption>
+<div class="flow v"><div class="nd">Estado observado ≠ estado desejado</div><i class="ar"></i><div class="nd acc">A mudança é legítima e aprovada?</div></div>
+<div class="cols branch"><div class="flow v"><i class="ar"><em>sim</em></i><div class="nd good">Registrar exceção e atualizar o estado desejado (código)</div></div><div class="flow v"><i class="ar"><em>não</em></i><div class="nd bad">Restaurar (Puppet / Ansible) ou abrir incidente</div></div></div></figure></div><div class="sub" id="s5-5"><h3>5.5. Automação segura do hardening</h3><p>Práticas:</p>
+<ul>
+<li>versionar playbooks, roles, manifests e templates;</li>
+<li>revisar mudanças por pares;</li>
+<li>testar em ambiente representativo;</li>
+<li>usar modo check/dry-run quando disponível;</li>
+<li>aplicar por anéis (piloto, homologação, produção);</li>
+<li>proteger credenciais do automation controller;</li>
+<li>usar cofre de segredos;</li>
+<li>produzir relatório por host;</li>
+<li>validar pós-execução;</li>
+<li>impedir que uma falha parcial seja reportada como sucesso global.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um playbook altera configuração SSH em 5% dos servidores, valida acesso por canal alternativo e só então avança para o próximo grupo.</p></div>
+<div class="co co-peg"><p><strong>Pegadinha.</strong> <mark>Automação acelera tanto correções quanto erros</mark>. Uma mudança de firewall distribuída em massa pode bloquear o acesso administrativo; rollback e acesso fora de banda precisam ser planejados.</p></div></div></section>
+<section class="sec" id="s6"><header><span class="topic">Tópico 5.11</span><h2><span class="num">6</span>Gestão de atualizações e correções de segurança</h2></header><div class="sub" id="s6-1"><h3>6.1. Atualização, patch, hotfix e upgrade</h3><ul>
+<li><strong>Atualização (update):</strong> termo amplo para disponibilização de versão, pacote ou componente atualizado.</li>
+<li><strong>Patch/correção:</strong> alteração destinada a corrigir defeito, vulnerabilidade ou comportamento.</li>
+<li><strong>Security patch:</strong> correção de segurança.</li>
+<li><strong>Hotfix:</strong> correção pontual, normalmente direcionada a problema específico e com distribuição própria.</li>
+<li><strong>Upgrade:</strong> mudança para versão mais nova, podendo introduzir alterações funcionais e de compatibilidade.</li>
+<li><strong>Firmware update:</strong> atualização de firmware de hardware ou dispositivo.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Instalar uma errata de segurança do RHEL é patching; migrar uma aplicação de versão principal pode ser upgrade.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Nem toda atualização é de segurança; nem toda correção de segurança é simples ou livre de risco operacional.</p></div></div><div class="sub" id="s6-2"><h3>6.2. Gestão de patches como processo de risco</h3><p>Etapas:</p>
+<ol type="1">
+<li><strong>Descoberta:</strong> inventariar ativos, sistemas, versões e software.</li>
+<li><strong>Identificação:</strong> associar boletins, CVEs, erratas e patches aos ativos afetados.</li>
+<li><strong>Priorização:</strong> avaliar severidade, exploração ativa, exposição, criticidade e mitigação.</li>
+<li><strong>Planejamento:</strong> definir janela, dependências, responsáveis, rollback e comunicação.</li>
+<li><strong>Teste:</strong> validar compatibilidade e comportamento.</li>
+<li><strong>Implantação:</strong> distribuir por ondas e grupos.</li>
+<li><strong>Verificação:</strong> confirmar instalação, versão, reinicialização e mitigação.</li>
+<li><strong>Exceção:</strong> registrar risco residual, justificativa, prazo e controles compensatórios.</li>
+<li><strong>Medição:</strong> acompanhar cobertura, atraso, falhas e reincidência.</li>
+</ol>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Uma CVE crítica explorada ativamente em um serviço exposto recebe prioridade superior a uma vulnerabilidade de severidade alta em biblioteca não utilizada e isolada.</p></div>
+<div class="co co-nc"><p><strong>Não confundir</strong></p><ul>
+<li>CVSS mede características técnicas da vulnerabilidade; não representa sozinho o risco organizacional.</li>
+<li>“Patch disponível” não significa “ativo corrigido”.</li>
+<li>“<mark>Patch instalado</mark>” não prova que a correção resolveu o problema: pode haver falha, reinicialização pendente ou versão vulnerável em outro caminho.</li>
+<li>Scanner sem credenciais pode não identificar todos os pacotes e configurações.</li>
+</ul></div><figure class="dg"><figcaption>Quatro afirmações diferentes sobre um patch</figcaption>
+<ol class="ladder"><li><b>Patch disponível</b><small>o fabricante publicou</small></li><li><b>Patch instalado</b><small>pode haver falha ou reinicialização pendente</small></li><li><b>Correção efetiva</b><small>versão certa em uso, sem cópia vulnerável em outro caminho</small></li><li><b>Correção comprovada</b><small>nova avaliação + evidência no ticket</small></li></ol></figure></div><div class="sub" id="s6-3"><h3>6.3. Priorização baseada em risco</h3><p>Sinais úteis:</p>
+<ul>
+<li>CVSS e vetor de ataque;</li>
+<li>exploração conhecida ou ativa (por exemplo, KEV);</li>
+<li>existência de PoC e maturidade de exploração;</li>
+<li>exposição à internet ou a redes não confiáveis;</li>
+<li>criticidade do ativo e do serviço;</li>
+<li>privilégio necessário para explorar;</li>
+<li>presença de controles compensatórios;</li>
+<li>disponibilidade e viabilidade de correção;</li>
+<li>dependências e impacto de indisponibilidade.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Duas vulnerabilidades têm CVSS 8,8. Uma está em servidor exposto, com exploração ativa e serviço crítico; a outra está em sistema isolado, sem componente vulnerável em execução. A primeira tende a exigir ação mais urgente.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> <mark>Severidade é propriedade técnica estimada; prioridade</mark> é decisão contextual de tratamento.</p></div><figure class="dg sim" id="risk"><figcaption>Simulador de prioridade de correção</figcaption>
+<p class="note">Regra ilustrativa criada para esta página. Seu material lista os sinais, mas não define uma fórmula, e não há nota oficial aqui.</p>
+<div aria-label="Exemplos com CVSS 8,8" class="seg" role="group"><button class="btn" data-preset="a">Servidor A (CVSS 8,8)</button><button class="btn" data-preset="b">Servidor B (CVSS 8,8)</button></div>
+<div class="gate two"><div class="inputs" id="riskinputs"></div><div aria-live="polite" class="result" id="riskres"></div></div></figure></div><div class="sub" id="s6-4"><h3>6.4. Satellite e atualização RHEL</h3><p>Fluxo recomendado:</p>
+<ul>
+<li>manter repositórios sincronizados;</li>
+<li>controlar quais versões de conteúdo estão disponíveis a cada ambiente;</li>
+<li>usar lifecycle environments para promover conteúdo testado;</li>
+<li>consultar erratas aplicáveis e hosts afetados;</li>
+<li>planejar atualização por host group, função e criticidade;</li>
+<li>usar remote execution ou automação integrada com RBAC;</li>
+<li>validar kernel, pacotes, serviços e reinicialização;</li>
+<li>manter trilha de auditoria e relatório de sucesso/falha.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Uma errata RHSA é sincronizada, aplicada primeiro a hosts de teste, promovida e depois implantada em lotes de servidores de produção.</p></div>
+<div class="co co-nc"><p><strong>Distinção.</strong> Satellite controla conteúdo e ciclo de vida; Insights ajuda a identificar recomendações/riscos; Ansible pode executar remediações. A integração entre eles deve ser configurada e validada.</p></div></div><div class="sub" id="s6-5"><h3>6.5. Windows: distribuição e validação</h3><p>Mecanismos possíveis:</p>
+<ul>
+<li>Windows Update for Business / políticas de atualização;</li>
+<li>Windows Server Update Services (WSUS), onde aplicável;</li>
+<li>Microsoft Intune e políticas de gerenciamento;</li>
+<li>Configuration Manager em ambientes que o utilizam;</li>
+<li>ferramentas de terceiros;</li>
+<li>scripts e automação controlada.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Atualizações são distribuídas em anéis: TI, piloto, usuários gerais e sistemas críticos, com prazos distintos e monitoramento de falhas.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> SCOM monitora saúde e eventos; não é, por si só, a plataforma padrão de distribuição de patches. A ferramenta de atualização deve ser diferenciada da ferramenta de observabilidade.</p></div></div><div class="sub" id="s6-6"><h3>6.6. SCOM no ciclo de atualização</h3><p><strong>System Center Operations Manager (SCOM)</strong> é voltado a monitoramento de infraestrutura, sistemas e aplicações por meio de management packs, agentes e regras/monitores.</p>
+<p>Pode ajudar a:</p>
+<ul>
+<li>acompanhar disponibilidade e saúde antes/depois da mudança;</li>
+<li>detectar falhas de serviço e degradação;</li>
+<li>correlacionar alertas operacionais;</li>
+<li>apoiar validação pós-patch.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Após patch de um servidor de aplicação, SCOM detecta falha no serviço e aumento de erros. A equipe interrompe a próxima onda e investiga.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> SCOM não substitui gestão de vulnerabilidades, EDR, inventário de software ou ferramenta de patch management.</p></div></div><div class="sub" id="s6-7"><h3>6.7. SLAs, exceções e indicadores</h3><p>Definir prazos por criticidade e contexto, não apenas por rótulo CVSS. Uma política pode estabelecer janelas menores para exploração ativa e ativos expostos.</p>
+<p>Indicadores:</p>
+<ul>
+<li>percentual de ativos inventariados;</li>
+<li>percentual de patches aplicados no prazo;</li>
+<li>idade média de vulnerabilidades críticas;</li>
+<li>número de exceções vencidas;</li>
+<li>taxa de falha de implantação;</li>
+<li>tempo entre publicação, identificação, aprovação e correção;</li>
+<li>reincidência de vulnerabilidades;</li>
+<li>percentual de ativos com reinicialização pendente.</li>
+</ul>
+<div class="co co-peg"><p><strong>Pegadinha.</strong> Um SLA de correção deve explicitar <mark>quando começa a</mark> contagem, como se trata ativo indisponível, como se comprova correção e quem aceita o risco residual.</p></div></div></section>
+<section class="sec" id="s7"><header><span class="topic">Tópico 5.12</span><h2><span class="num">7</span>Auditoria, monitoramento e controle de acessos e privilégios</h2></header><div class="sub" id="s7-1"><h3>7.1. Autenticação, autorização, auditoria e accounting</h3><ul>
+<li><strong>Autenticação:</strong> verifica a identidade alegada.</li>
+<li><strong>Autorização:</strong> determina quais ações a identidade pode realizar.</li>
+<li><strong>Auditoria:</strong> registra e permite examinar ações e eventos.</li>
+<li><strong>Accounting:</strong> mantém registros de uso/consumo e atribuição de ações; o termo é usado em modelos AAA.</li>
+<li><strong>Monitoramento:</strong> acompanha eventos e sinais para identificar comportamento relevante.</li>
+<li><strong>Controle de acesso:</strong> conjunto de políticas e mecanismos que permite, restringe ou nega acesso.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> O usuário autentica com MFA; a autorização permite leitura; o sistema registra consulta; o SIEM monitora volume anômalo de exportações.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Log de login não prova que a autorização foi correta; log de autorização não prova que a ação foi executada com sucesso.</p></div></div><div class="sub" id="s7-2"><h3>7.2. Modelos de controle de acesso</h3><h3>DAC — Discretionary Access Control</h3>
+<p>O proprietário do recurso pode conceder permissões a outros sujeitos.</p>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Dono de um arquivo concede leitura a um colega.</p></div>
+<div class="co co-nc"><p><strong>Distinção.</strong> É flexível, mas pode gerar permissões inconsistentes e compartilhamento excessivo.</p></div>
+<h3>MAC — Mandatory Access Control</h3>
+<p>A política central e rótulos de segurança determinam acesso; o usuário comum não pode simplesmente alterar a regra.</p>
+<div class="co co-ex"><p><strong>Exemplo.</strong> SELinux impõe políticas de acesso entre processos e objetos; em sistemas classificados, rótulos podem restringir acesso por nível.</p></div>
+<div class="co co-peg"><p><strong>Pegadinha.</strong> SELinux é um mecanismo MAC, mas nem todo MAC é SELinux.</p></div>
+<h3>RBAC — Role-Based Access Control</h3>
+<p>Permissões são associadas a papéis, e usuários recebem papéis.</p>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Papel “Auditor” permite leitura de trilhas, sem alteração de configurações.</p></div>
+<p><strong>Risco.</strong> Acúmulo de papéis pode gerar privilégio excessivo.</p>
+<h3>ABAC — Attribute-Based Access Control</h3>
+<p>A decisão considera atributos de sujeito, recurso, ação e ambiente.</p>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Permitir exportação apenas se o usuário pertencer à área autorizada, o documento for interno, o dispositivo estiver conforme e o risco da sessão for baixo.</p></div>
+<h3>ReBAC — Relationship-Based Access Control</h3>
+<p>A decisão considera relações entre sujeitos e recursos.</p>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um usuário acessa um projeto porque é membro da equipe vinculada ao projeto.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> RBAC pergunta “<mark>qual papel possui?</mark>”; ABAC pergunta “<mark>quais atributos satisfazem a política?</mark>”; ReBAC pergunta “<mark>qual relação</mark> existe com o recurso?”.</p></div><figure class="dg"><figcaption>A pergunta que cada modelo faz</figcaption>
+<div class="models"><div><b>DAC</b><q>O dono liberou?</q></div><div><b>MAC</b><q>A política central e os rótulos permitem?</q></div><div><b>RBAC</b><q>Qual papel possui?</q></div><div><b>ABAC</b><q>Quais atributos satisfazem a política?</q></div><div><b>ReBAC</b><q>Qual relação existe com o recurso?</q></div></div>
+<p class="note">Exemplo ABAC: área autorizada <b>E</b> documento interno <b>E</b> dispositivo conforme <b>E</b> risco baixo → pode exportar.</p></figure></div><div class="sub" id="s7-3"><h3>7.3. Princípios de gestão de privilégios</h3><ul>
+<li><strong>Least privilege:</strong> menor privilégio necessário.</li>
+<li><strong>Need to know:</strong> acesso somente à informação necessária.</li>
+<li><strong>Segregation of Duties (SoD):</strong> separar etapas incompatíveis para reduzir fraude/erro.</li>
+<li><strong>JIT (Just-in-Time):</strong> conceder privilégio por período limitado.</li>
+<li><strong>JEA (Just Enough Administration):</strong> limitar a sessão às ações administrativas necessárias.</li>
+<li><strong>PAM (Privileged Access Management):</strong> governar contas, credenciais, sessões e operações privilegiadas.</li>
+<li><strong>Break-glass:</strong> acesso emergencial controlado, monitorado e revisado.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Quem solicita pagamento não pode aprová-lo sozinho. Um administrador recebe privilégio por 30 minutos, com aprovação e gravação de sessão.</p></div>
+<div class="co co-nc"><p><strong>Não confundir</strong></p><ul>
+<li><mark>JIT limita o tempo; JEA limita o escopo das ações</mark>.</li>
+<li>PAM é uma disciplina/plataforma mais ampla; cofre de senhas é apenas uma capacidade possível.</li>
+<li>Conta de emergência não deve ser uma conta compartilhada sem rastreabilidade.</li>
+</ul></div><figure class="dg"><figcaption>JIT e JEA são eixos diferentes e podem ser combinados</figcaption>
+<div class="matrix"><span></span><b>Escopo amplo</b><b>Escopo limitado (JEA)</b><b>Permanente</b><div class="bad">Privilégio permanente e amplo: pior cenário</div><div class="warn">Poucas ações, mas sempre disponíveis</div><b>Temporário (JIT)</b><div class="warn">Janela curta, mas pode fazer tudo</div><div class="good">Janela curta e poucas ações: melhor combinação</div></div></figure></div><div class="sub" id="s7-4"><h3>7.4. Ciclo de vida de identidades (Joiner-Mover-Leaver)</h3><div class="co co-def"><p><strong>Definição.</strong> Processo que administra criação, alteração e encerramento de identidades e permissões quando alguém ingressa, muda de função ou sai da organização.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Na transferência de área, a pessoa recebe os acessos da nova função e perde os privilégios incompatíveis da anterior.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Desabilitar a conta não garante que <mark>sessões, tokens,</mark> chaves, contas locais, certificados e acessos de terceiros tenham sido revogados.</p></div><figure class="dg"><figcaption>Joiner, Mover, Leaver</figcaption>
+<div class="flow"><div class="nd good">Joiner<small>cria identidade e acessos</small></div><i class="ar"></i><div class="nd warn">Mover<small>ganha os novos e perde os antigos</small></div><i class="ar"></i><div class="nd bad">Leaver<small>conta, sessões, tokens, chaves, certificados, contas locais</small></div></div></figure></div><div class="sub" id="s7-5"><h3>7.5. Auditoria de acessos e privilégios</h3><p>Eventos relevantes:</p>
+<ul>
+<li>logon bem-sucedido e malsucedido;</li>
+<li>elevação de privilégio;</li>
+<li>alteração de grupos e papéis;</li>
+<li>criação, exclusão e desabilitação de contas;</li>
+<li>alteração de políticas de autenticação;</li>
+<li>uso de contas de serviço;</li>
+<li>acesso a dados sensíveis;</li>
+<li>alteração de ACLs e permissões;</li>
+<li>uso de ferramentas administrativas;</li>
+<li>mudança em logs e configurações de auditoria.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo Windows.</strong> Auditar alterações em grupos privilegiados e logons administrativos; correlacionar usuário, host, origem e processo.</p></div>
+<div class="co co-ex"><p><strong>Exemplo RHEL.</strong> Configurar auditd para registrar mudanças em arquivos críticos e operações administrativas; encaminhar eventos ao coletor central.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Auditoria é a capacidade de reconstruir o que ocorreu; monitoramento é observar e alertar; controle é prevenir ou limitar. Os três se complementam.</p></div></div><div class="sub" id="s7-6"><h3>7.6. Monitoramento de acessos e privilégios</h3><div class="co co-def"><p><strong>Definição.</strong> Análise contínua de eventos de autenticação, autorização e atividade para detectar desvios, abuso ou comprometimento.</p></div>
+<p>Casos de uso:</p>
+<ul>
+<li>logins impossíveis ou incomuns;</li>
+<li>autenticações repetidamente malsucedidas;</li>
+<li>uso de conta administrativa fora da janela;</li>
+<li>criação inesperada de usuário privilegiado;</li>
+<li>execução de ferramenta administrativa por usuário não usual;</li>
+<li>acesso de serviço a dados fora do padrão;</li>
+<li>desativação de EDR ou auditoria;</li>
+<li>tentativa de movimento lateral.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> SIEM correlaciona login incomum, criação de conta administrativa e execução de PowerShell; MDE fornece árvore de processos e contexto do endpoint.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Uma anomalia não é necessariamente incidente confirmado. Alertas devem ser enriquecidos e triados para reduzir falsos positivos.</p></div></div><div class="sub" id="s7-7"><h3>7.7. Ferramentas e fontes</h3><ul>
+<li><strong>AD/Entra ID:</strong> identidades, grupos, autenticação e eventos de diretório.</li>
+<li><strong>GPO/Intune:</strong> distribuição de políticas e configurações.</li>
+<li><strong>Windows Event Forwarding/SIEM:</strong> coleta e correlação de eventos.</li>
+<li><strong>MDE:</strong> contexto de endpoint, detecção e resposta.</li>
+<li><strong>SCOM:</strong> saúde operacional e alertas de infraestrutura.</li>
+<li><strong>auditd/journald/rsyslog:</strong> eventos Linux.</li>
+<li><strong>Satellite/Insights:</strong> inventário, estado e recomendações de hosts RHEL.</li>
+<li><strong>PAM:</strong> controle de contas e sessões privilegiadas.</li>
+<li><strong>IGA:</strong> governança de identidades, aprovações, certificações e segregação de funções.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo de fluxo.</strong> Um usuário é incluído em grupo privilegiado; o diretório registra o evento; o SIEM alerta; o SOC verifica ticket de mudança; PAM registra a sessão subsequente; a revisão periódica confirma se o acesso ainda é necessário.</p></div></div><div class="sub" id="s7-8"><h3>7.8. Revisão periódica e recertificação</h3><div class="co co-def"><p><strong>Definição.</strong> Revisão formal em que gestores e proprietários confirmam se permissões e papéis continuam necessários e adequados.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> A cada trimestre, proprietários de sistemas revisam membros de grupos privilegiados e acessos de fornecedores; acessos sem justificativa são removidos.</p></div>
+<div class="co co-peg"><p><strong>Pegadinha.</strong> Uma campanha de recertificação só é efetiva se houver dados completos, responsáveis definidos, decisão explícita e remoção verificável dos acessos rejeitados.</p></div></div></section>
+<section class="sec" id="s8"><header><span class="topic">Tópico 5.13</span><h2><span class="num">8</span>Proteção de endpoints, credenciais e dados</h2></header><div class="sub" id="s8-1"><h3>8.1. Proteção de endpoints: camadas</h3><div class="co co-def"><p><strong>Definição.</strong> Conjunto de controles preventivos, detectivos e responsivos aplicados a dispositivos e workloads para reduzir comprometimento, detectar atividade maliciosa e conter incidentes.</p></div>
+<p>Camadas típicas:</p>
+<ul>
+<li>hardening e configuração segura;</li>
+<li>atualização e gestão de vulnerabilidades;</li>
+<li>antimalware e EDR;</li>
+<li>firewall local e segmentação;</li>
+<li>controle de aplicações e dispositivos;</li>
+<li>proteção de identidade e credenciais;</li>
+<li>criptografia e DLP;</li>
+<li>logs, telemetria e resposta;</li>
+<li>backup e recuperação.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um notebook tem BitLocker, firewall, ASR, EDR, atualização automática controlada, usuário sem admin local e política de acesso condicional.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> EPP, EDR e XDR são conceitos relacionados, mas não idênticos:</p><ul>
+<li><strong>EPP (Endpoint Protection Platform):</strong> prevenção, como antimalware e controles de execução.</li>
+<li><strong>EDR:</strong> detecção, investigação e resposta baseada em telemetria do endpoint.</li>
+<li><strong>XDR:</strong> correlaciona sinais de múltiplos domínios (endpoint, identidade, e-mail, nuvem e rede), conforme produto.</li>
+</ul></div><figure class="dg"><figcaption>EPP, EDR e XDR</figcaption>
+<div class="cols c3"><div class="box"><b>EPP</b><small>prevenir: antimalware, controle de execução</small></div><div class="box"><b>EDR</b><small>detectar, investigar e responder no endpoint</small></div><div class="box acc2"><b>XDR</b><small>correlacionar endpoint + identidade + e-mail + nuvem + rede</small></div></div></figure></div><div class="sub" id="s8-2"><h3>8.2. Proteção de credenciais</h3><div class="co co-def"><p><strong>Definição.</strong> Proteger senhas, chaves, tokens, certificados, segredos de aplicações e mecanismos de autenticação contra roubo, exposição, reutilização e abuso.</p></div>
+<p>Controles:</p>
+<ul>
+<li>MFA resistente a phishing quando possível;</li>
+<li>senhas únicas e robustas, com bloqueio de credenciais comprometidas;</li>
+<li>gerenciador de senhas corporativo;</li>
+<li>cofre de segredos para aplicações e automações;</li>
+<li>rotação/revogação de chaves e tokens;</li>
+<li>credenciais gerenciadas e identidade de workload;</li>
+<li>proteção de memória e processos que armazenam credenciais;</li>
+<li>desabilitar protocolos de autenticação legados;</li>
+<li>monitorar vazamentos e uso anômalo;</li>
+<li>impedir segredos em código, scripts, imagens e logs.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um playbook Ansible obtém uma credencial de um cofre em tempo de execução, sem armazená-la em texto claro no repositório Git.</p></div>
+<div class="co co-nc"><p><strong>Não confundir</strong></p><ul>
+<li><strong>Hash de senha</strong> não é criptografia reversível: é <mark>representação derivada usada para verificação</mark>.</li>
+<li><strong>Criptografia</strong> protege segredo recuperável com chave; <strong>hashing</strong> é função unidirecional.</li>
+<li><strong>MFA</strong> reduz risco de senha roubada, mas não impede todos os ataques de sessão/token.</li>
+<li><strong>Rotação</strong> não resolve exposição se o segredo antigo continuar válido ou se o novo for armazenado inseguramente.</li>
+</ul></div><figure class="dg"><figcaption>Hash e criptografia</figcaption>
+<div class="flow"><div class="nd">Senha</div><i class="ar"><em>hash (só ida)</em></i><div class="nd">Valor derivado<small>usado para verificar</small></div></div>
+<div class="flow"><div class="nd">Segredo</div><i class="ar both"><em>cifra ⇄ decifra, com chave</em></i><div class="nd">Texto cifrado<small>recuperável</small></div></div></figure></div><div class="sub" id="s8-3"><h3>8.3. Senhas, chaves, tokens e certificados</h3><div class="scroll"><table style="width:98%;">
+<colgroup>
+<col style="width: 22%"/>
+<col style="width: 26%"/>
+<col style="width: 22%"/>
+<col style="width: 26%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Elemento</th>
+<th style="text-align: left;">Função</th>
+<th style="text-align: left;">Exemplo</th>
+<th style="text-align: left;">Risco típico</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Senha</td>
+<td style="text-align: left;">Segredo memorizado</td>
+<td style="text-align: left;">Senha de conta</td>
+<td style="text-align: left;">Phishing, reutilização, brute force</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Chave criptográfica</td>
+<td style="text-align: left;">Operação criptográfica</td>
+<td style="text-align: left;">Chave privada SSH</td>
+<td style="text-align: left;">Cópia/exfiltração, uso indevido</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Token</td>
+<td style="text-align: left;">Representa autorização/sessão</td>
+<td style="text-align: left;">OAuth access token</td>
+<td style="text-align: left;">Replay, roubo de sessão</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Certificado</td>
+<td style="text-align: left;">Associa identidade a chave pública</td>
+<td style="text-align: left;">Certificado TLS</td>
+<td style="text-align: left;">Chave privada exposta, emissão indevida</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Segredo de aplicação</td>
+<td style="text-align: left;">Credencial usada por software</td>
+<td style="text-align: left;">API key</td>
+<td style="text-align: left;">Vazamento em código/log</td>
+</tr>
+</tbody>
+</table></div>
+<div class="co co-peg"><p><strong>Pegadinha.</strong> <mark>Certificado não é a chave privada</mark>. O certificado contém uma chave pública e informações assinadas; a chave privada deve permanecer protegida.</p></div></div><div class="sub" id="s8-4"><h3>8.4. Proteção de dados</h3><div class="co co-def"><p><strong>Definição.</strong> Controles para preservar confidencialidade, integridade e disponibilidade dos dados durante armazenamento, processamento, transmissão, compartilhamento e descarte.</p></div>
+<h3>a) Classificação e rotulagem</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Categorizar dados conforme sensibilidade, impacto e requisitos de proteção.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Dados públicos podem ser publicados; dados internos exigem autenticação; dados restritos exigem criptografia, acesso nominal e registro de uso.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Classificação define requisitos; rotulagem aplica identificadores; DLP tenta detectar/controlar movimentação. Uma política de classificação sem controles técnicos não protege dados automaticamente.</p></div>
+<h3>b) Criptografia em repouso e em trânsito</h3>
+<ul>
+<li><strong>Em repouso:</strong> BitLocker, LUKS, criptografia de banco, storage e backups.</li>
+<li><strong>Em trânsito:</strong> TLS, SSH e protocolos seguros.</li>
+<li><strong>Em uso:</strong> técnicas de proteção de memória/ambiente de execução, quando aplicáveis; é um problema diferente e mais complexo.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um banco cifra o volume e usa TLS entre aplicação e banco; o backup também é cifrado com chave administrada separadamente.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> Criptografar o disco não protege dados já acessíveis por uma sessão comprometida. TLS não protege dados após chegarem ao endpoint destinatário.</p></div>
+<h3>c) DLP (Data Loss Prevention)</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Controles que identificam, monitoram e podem bloquear ou restringir transferência de dados sensíveis por canais como e-mail, web, endpoint, SaaS e armazenamento.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Um usuário tenta enviar planilha classificada para domínio pessoal; a política alerta, bloqueia ou exige justificativa.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> DLP não é sinônimo de criptografia, backup ou classificação. DLP depende de identificação de dados e contexto e pode produzir falsos positivos/negativos.</p></div>
+<h3>d) Backup, retenção e descarte</h3>
+<div class="co co-def"><p><strong>Definição.</strong> Backup mantém cópias recuperáveis; retenção define por quanto tempo dados e registros são preservados; descarte seguro reduz a possibilidade de recuperação não autorizada.</p></div>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Backups seguem regra 3-2-1, incluem cópia offline/imutável quando apropriado e são testados periodicamente.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> <mark>Sincronização replica alterações e exclusões</mark>; não é necessariamente backup. Um ransomware pode criptografar arquivos sincronizados.</p></div></div><div class="sub" id="s8-5"><h3>8.5. MDE e proteção de endpoints</h3><p>Capacidades que podem compor a operação:</p>
+<ul>
+<li>onboarding e inventário de dispositivos;</li>
+<li>detecção e resposta (EDR);</li>
+<li>investigação de alertas e incidentes;</li>
+<li>isolamento de dispositivo;</li>
+<li>coleta de evidências e análise de processos;</li>
+<li>gestão de vulnerabilidades e recomendações;</li>
+<li>avaliação de exposição e configuração;</li>
+<li>integração com SIEM/SOAR e identidade.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> MDE identifica uma aplicação vulnerável em endpoints, correlaciona exposição com alertas de exploração e permite priorizar a atualização. A implantação do patch é feita pela ferramenta de gestão apropriada; o resultado é validado no inventário e na telemetria.</p></div>
+<div class="co co-nc"><p><strong>Não confundir.</strong> MDE não deve ser tratado como substituto automático de Satellite, Intune, ferramenta de distribuição de software, SIEM ou PAM. A sobreposição de recursos depende do licenciamento e da arquitetura.</p></div></div><div class="sub" id="s8-6"><h3>8.6. Proteção de servidores e workloads com EDR</h3><p>EDR em servidor exige atenção a:</p>
+<ul>
+<li>suporte oficial à distribuição/versão;</li>
+<li>compatibilidade com kernel e aplicações;</li>
+<li>exclusões estritamente justificadas;</li>
+<li>impacto de desempenho;</li>
+<li>proteção contra desinstalação/tampering;</li>
+<li>telemetria e conectividade;</li>
+<li>processo de isolamento que não derrube serviços críticos sem coordenação.</li>
+</ul>
+<div class="co co-ex"><p><strong>Exemplo.</strong> Antes de habilitar uma política de bloqueio em servidores de banco, executar piloto, validar exclusões necessárias e estabelecer procedimento de contenção com o responsável pelo serviço.</p></div>
+<div class="co co-peg"><p><strong>Pegadinha.</strong> Exclusões amplas para “evitar impacto” podem criar pontos cegos. <mark>Toda exclusão deve ter escopo, proprietário, justificativa, prazo</mark> e revisão.</p></div></div></section>
+<section class="sec" id="s9"><header><h2><span class="num">9</span>Arquitetura operacional de referência</h2></header><div class="sub" id="s9-1"><h3>9.1. Exemplo de integração de ferramentas</h3><figure class="dg arch"><figcaption>Arquitetura de referência</figcaption>
+<div class="layer"><small>Identidade e acesso</small><div class="nd">IdP · AD · Entra ID · MFA · PAM</div></div><div class="down">↓</div>
+<div class="layer"><small>Decisão</small><div class="nd acc">Política contextual: identidade + dispositivo + risco + recurso</div></div><div class="down">↓</div>
+<div class="layer"><small>Conectividade</small><div class="cols"><div class="nd">SASE / ZTNA<small>PoPs · SWG · CASB</small></div><div class="nd">Rede interna<small>segmentação · firewall</small></div></div></div><div class="down">↓</div>
+<div class="layer"><small>Servidores e endpoints</small><div class="cols"><div class="nd">Windows<small>MDE · GPO · Intune · SCOM (saúde)</small></div><div class="nd">RHEL<small>Satellite · Insights · Ansible · Puppet · SCAP</small></div></div></div><div class="down">↓</div>
+<div class="layer"><small>Telemetria e resposta</small><div class="nd">SIEM · SOAR · SOC · ITSM · CMDB</div></div><div class="down">↓</div>
+<div class="nd good">Incidente · correção · evidência</div></figure><p><strong>Leitura do diagrama.</strong> IdP e PAM controlam identidade e privilégio; SASE/ZTNA e firewalls aplicam política de conectividade; ferramentas de endpoint e configuração protegem os hosts; SIEM/SOAR correlacionam eventos e coordenam resposta. CMDB/ITSM dão contexto de propriedade, criticidade e mudança.</p></div><div class="sub" id="s9-2"><h3>9.2. Fluxo de vulnerabilidade até correção</h3><ol type="1">
+<li>MDE, scanner, Insights ou outra fonte identifica exposição.</li>
+<li>Inventário/CMDB determina proprietário, função, criticidade e ambiente.</li>
+<li>Gestão de vulnerabilidades valida aplicabilidade e prioriza risco.</li>
+<li>ITSM registra tarefa, prazo, aprovação e janela.</li>
+<li>Satellite distribui conteúdo/errata RHEL; ferramenta Windows distribui update; Ansible/Puppet aplicam configuração quando apropriado.</li>
+<li>SCOM e telemetria verificam saúde; scanner/MDE/Insights verificam estado de segurança.</li>
+<li>Evidências são anexadas ao ticket e exceções são revisadas.</li>
+</ol>
+<div class="co co-peg"><p><strong>Ponto crítico:</strong> não confundir “vulnerabilidade fechada no scanner” com “correção comprovada”. Verificar versão instalada, reinicialização, componente efetivamente em uso e resultado de nova avaliação.</p></div></div><div class="sub" id="s9-3"><h3>9.3. Fluxo de desvio de configuração</h3><ol type="1">
+<li>Baseline define estado aprovado.</li>
+<li>SCAP, MDE, scripts, Satellite, Puppet ou Ansible coletam estado.</li>
+<li>Desvio é classificado: risco, impacto, causa e proprietário.</li>
+<li>Mudança é aprovada ou tratada como incidente.</li>
+<li>Automação corrige ou abre exceção formal.</li>
+<li>Verificação confirma convergência.</li>
+<li>Evidência e exceção são registradas.</li>
+</ol></div><div class="sub" id="s9-4"><h3>9.4. Fluxo de incidente de endpoint</h3><ol type="1">
+<li>MDE gera alerta.</li>
+<li>SOC valida contexto: usuário, dispositivo, processo, rede, criticidade.</li>
+<li>Se necessário, isola endpoint ou revoga sessões/tokens.</li>
+<li>Investiga persistência, movimento lateral e exposição de credenciais.</li>
+<li>Corrige causa: patch, remoção de malware, reimagem, rotação de segredos.</li>
+<li>Reintegra o ativo após validação.</li>
+<li>Atualiza regras, baseline e indicadores.</li>
+</ol></div></section>
+<section class="sec" id="s10"><header><h2><span class="num">10</span>Erros recorrentes e pegadinhas de prova</h2></header><p>Antes de abrir a correção, diga em voz alta <strong>por que</strong> a frase está errada (ou incompleta).</p><div class="quizbar"><span id="qscore"></span><button aria-pressed="false" class="btn" id="qfilter">Só as que preciso rever</button><button class="btn" id="qreset">Recomeçar</button></div><div class="cards"><div class="card" data-q="1"><span class="qn">1</span><p class="claim">“A rede interna é confiável.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso em Zero Trust: localização na rede não concede confiança implícita.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="2"><span class="qn">2</span><p class="claim">“MFA é Zero Trust.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: MFA é um controle importante, mas não representa toda a arquitetura.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="3"><span class="qn">3</span><p class="claim">“VPN e ZTNA são equivalentes.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: VPN tradicional concede conectividade de rede; ZTNA tende a mediar acesso a recursos específicos.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="4"><span class="qn">4</span><p class="claim">“PoP é um firewall.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: PoP é ponto de presença; pode hospedar serviços de segurança.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="5"><span class="qn">5</span><p class="claim">“SASE é apenas ZTNA.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: SASE combina capacidades de rede e segurança.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="6"><span class="qn">6</span><p class="claim">“SSE inclui necessariamente SD-WAN.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Em geral, não; SD-WAN é componente de rede associado ao SASE.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="7"><span class="qn">7</span><p class="claim">“SELinux substitui firewalld.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: controles diferentes, complementares.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="8"><span class="qn">8</span><p class="claim">“auditd é EDR.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: auditoria de eventos não equivale a detecção e resposta abrangente.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="9"><span class="qn">9</span><p class="claim">“Servidor atualizado está hardenizado.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: patching e hardening tratam dimensões diferentes.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="10"><span class="qn">10</span><p class="claim">“CIS Level 1 é sempre obrigatório e sem exceções.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: baseline deve considerar função, compatibilidade e risco.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="11"><span class="qn">11</span><p class="claim">“SCOM distribui patches.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Não é sua função principal; é plataforma de monitoramento.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="12"><span class="qn">12</span><p class="claim">“MDE instala todos os patches.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Não necessariamente; pode identificar exposição e recomendar correção, enquanto a implantação cabe a outra ferramenta/processo.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="13"><span class="qn">13</span><p class="claim">“Satellite é apenas um repositório.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: também apoia gestão de conteúdo, hosts e ciclo de vida RHEL.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="14"><span class="qn">14</span><p class="claim">“Ansible e Puppet são scanners de vulnerabilidade.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: são ferramentas de automação/gestão de configuração.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="15"><span class="qn">15</span><p class="claim">“Patching encerra a vulnerabilidade automaticamente.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: é necessário validar aplicabilidade, instalação, reinicialização e resultado.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="16"><span class="qn">16</span><p class="claim">“Desabilitar serviço é sempre seguro.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: pode quebrar dependências e induzir soluções alternativas inseguras.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="17"><span class="qn">17</span><p class="claim">“Autenticação e autorização são a mesma coisa.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: provar identidade não define permissões.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="18"><span class="qn">18</span><p class="claim">“RBAC e ABAC são sinônimos.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: papéis versus atributos.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="19"><span class="qn">19</span><p class="claim">“JIT e JEA são equivalentes.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: duração versus escopo da administração.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="20"><span class="qn">20</span><p class="claim">“Backup e sincronização são iguais.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: sincronização pode replicar exclusões e corrupção.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="21"><span class="qn">21</span><p class="claim">“BitLocker impede qualquer roubo de dados.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: protege principalmente dados em repouso, não uma sessão já comprometida.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="22"><span class="qn">22</span><p class="claim">“Certificado é a chave privada.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: certificado contém chave pública e identidade; a chave privada deve ser protegida.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="23"><span class="qn">23</span><p class="claim">“EDR elimina a necessidade de hardening.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: EDR é uma camada, não substituto de configuração segura.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div><div class="card" data-q="24"><span class="qn">24</span><p class="claim">“Conformidade com baseline prova ausência de risco.”</p><button aria-expanded="false" class="btn reveal">Ver correção</button><div class="ans" hidden=""><p>Falso: controles avaliados não cobrem todas as ameaças e vulnerabilidades.</p><div class="self"><button class="btn ok">Eu sabia</button><button class="btn bad">Preciso rever</button></div></div></div></div></section>
+<section class="sec" id="s11"><header><h2><span class="num">11</span>Checklist consultivo de implantação</h2></header><div class="ck-top"><div class="meter"><i id="ckbar"></i></div><span id="ckall"></span><button class="btn" id="ckreset">Desmarcar tudo</button></div><p class="note">As marcações ficam salvas só neste navegador.</p><div class="sub" id="s11-1"><h3>11.1. Governança e inventário <span class="ckn"></span></h3><ul class="checks"><li><label for="ck-1-1"><input class="ck" id="ck-1-1" type="checkbox"/><span>Existe inventário confiável de servidores, endpoints, aplicações e identidades?</span></label></li><li><label for="ck-1-2"><input class="ck" id="ck-1-2" type="checkbox"/><span>Cada ativo possui proprietário, criticidade, ambiente e função?</span></label></li><li><label for="ck-1-3"><input class="ck" id="ck-1-3" type="checkbox"/><span>Há baselines distintos para Windows Server, RHEL e Windows 11?</span></label></li><li><label for="ck-1-4"><input class="ck" id="ck-1-4" type="checkbox"/><span>Exceções possuem justificativa, aprovador, prazo e controle compensatório?</span></label></li><li><label for="ck-1-5"><input class="ck" id="ck-1-5" type="checkbox"/><span>Mudanças de configuração são versionadas e auditáveis?</span></label></li></ul></div><div class="sub" id="s11-2"><h3>11.2. Zero Trust e identidade <span class="ckn"></span></h3><ul class="checks"><li><label for="ck-2-1"><input class="ck" id="ck-2-1" type="checkbox"/><span>Acesso não é concedido apenas por estar na rede interna/VPN?</span></label></li><li><label for="ck-2-2"><input class="ck" id="ck-2-2" type="checkbox"/><span>MFA é exigido para acessos sensíveis e administrativos?</span></label></li><li><label for="ck-2-3"><input class="ck" id="ck-2-3" type="checkbox"/><span>Há avaliação de postura do dispositivo?</span></label></li><li><label for="ck-2-4"><input class="ck" id="ck-2-4" type="checkbox"/><span>Sessões e tokens podem ser revogados após risco/comprometimento?</span></label></li><li><label for="ck-2-5"><input class="ck" id="ck-2-5" type="checkbox"/><span>Privilégios permanentes são minimizados?</span></label></li><li><label for="ck-2-6"><input class="ck" id="ck-2-6" type="checkbox"/><span>Acesso contextual considera identidade, dispositivo, recurso e risco?</span></label></li><li><label for="ck-2-7"><input class="ck" id="ck-2-7" type="checkbox"/><span>Aplicações críticas estão cobertas por ZTNA ou controle equivalente?</span></label></li></ul></div><div class="sub" id="s11-3"><h3>11.3. Servidores e hardening <span class="ckn"></span></h3><ul class="checks"><li><label for="ck-3-1"><input class="ck" id="ck-3-1" type="checkbox"/><span>Imagens-base e configurações mínimas são aprovadas?</span></label></li><li><label for="ck-3-2"><input class="ck" id="ck-3-2" type="checkbox"/><span>Serviços e portas desnecessários foram removidos/restritos?</span></label></li><li><label for="ck-3-3"><input class="ck" id="ck-3-3" type="checkbox"/><span>Windows usa GPO/baselines e controles de privilégio?</span></label></li><li><label for="ck-3-4"><input class="ck" id="ck-3-4" type="checkbox"/><span>RHEL usa SELinux, firewall, auditd e política criptográfica adequados?</span></label></li><li><label for="ck-3-5"><input class="ck" id="ck-3-5" type="checkbox"/><span>SSH/RDP estão restritos a origens e grupos autorizados?</span></label></li><li><label for="ck-3-6"><input class="ck" id="ck-3-6" type="checkbox"/><span>Logs são centralizados e protegidos?</span></label></li><li><label for="ck-3-7"><input class="ck" id="ck-3-7" type="checkbox"/><span>Há detecção de drift e remediação controlada?</span></label></li></ul></div><div class="sub" id="s11-4"><h3>11.4. Atualizações <span class="ckn"></span></h3><ul class="checks"><li><label for="ck-4-1"><input class="ck" id="ck-4-1" type="checkbox"/><span>Existe inventário de versões e software?</span></label></li><li><label for="ck-4-2"><input class="ck" id="ck-4-2" type="checkbox"/><span>Vulnerabilidades são priorizadas por risco e exploração?</span></label></li><li><label for="ck-4-3"><input class="ck" id="ck-4-3" type="checkbox"/><span>Há anéis de implantação e testes?</span></label></li><li><label for="ck-4-4"><input class="ck" id="ck-4-4" type="checkbox"/><span>Satellite controla conteúdo e erratas RHEL?</span></label></li><li><label for="ck-4-5"><input class="ck" id="ck-4-5" type="checkbox"/><span>Windows possui mecanismo definido de distribuição?</span></label></li><li><label for="ck-4-6"><input class="ck" id="ck-4-6" type="checkbox"/><span>Há validação pós-patch e tratamento de reinicialização?</span></label></li><li><label for="ck-4-7"><input class="ck" id="ck-4-7" type="checkbox"/><span>Exceções vencidas são escaladas?</span></label></li></ul></div><div class="sub" id="s11-5"><h3>11.5. Auditoria e privilégios <span class="ckn"></span></h3><ul class="checks"><li><label for="ck-5-1"><input class="ck" id="ck-5-1" type="checkbox"/><span>Logons, elevações e alterações de grupos privilegiados são auditados?</span></label></li><li><label for="ck-5-2"><input class="ck" id="ck-5-2" type="checkbox"/><span>Contas de serviço são inventariadas e protegidas?</span></label></li><li><label for="ck-5-3"><input class="ck" id="ck-5-3" type="checkbox"/><span>Há PAM/JIT/JEA para operações críticas?</span></label></li><li><label for="ck-5-4"><input class="ck" id="ck-5-4" type="checkbox"/><span>Acessos são recertificados periodicamente?</span></label></li><li><label for="ck-5-5"><input class="ck" id="ck-5-5" type="checkbox"/><span>Desligamentos e mudanças de função revogam acessos e sessões?</span></label></li><li><label for="ck-5-6"><input class="ck" id="ck-5-6" type="checkbox"/><span>Alertas possuem contexto e fluxo de triagem?</span></label></li></ul></div><div class="sub" id="s11-6"><h3>11.6. Endpoints, credenciais e dados <span class="ckn"></span></h3><ul class="checks"><li><label for="ck-6-1"><input class="ck" id="ck-6-1" type="checkbox"/><span>MDE/EDR está implantado e saudável nos ativos suportados?</span></label></li><li><label for="ck-6-2"><input class="ck" id="ck-6-2" type="checkbox"/><span>Antimalware, firewall, ASR e proteção contra adulteração estão configurados?</span></label></li><li><label for="ck-6-3"><input class="ck" id="ck-6-3" type="checkbox"/><span>Discos são cifrados e chaves de recuperação protegidas?</span></label></li><li><label for="ck-6-4"><input class="ck" id="ck-6-4" type="checkbox"/><span>Credenciais e segredos não ficam em código, scripts ou logs?</span></label></li><li><label for="ck-6-5"><input class="ck" id="ck-6-5" type="checkbox"/><span>Dados são classificados e protegidos por canal?</span></label></li><li><label for="ck-6-6"><input class="ck" id="ck-6-6" type="checkbox"/><span>DLP e controles de mídia removível são adequados?</span></label></li><li><label for="ck-6-7"><input class="ck" id="ck-6-7" type="checkbox"/><span>Backups são isolados/imutáveis quando apropriado e testados?</span></label></li></ul></div></section>
+<section class="sec" id="s12"><header><h2><span class="num">12</span>Referências teóricas e documentação para aprofundamento</h2></header><div class="sub" id="s12-1"><h3>Normas e frameworks</h3><ol type="1">
+<li><strong>NIST SP 800-207 — Zero Trust Architecture.</strong> Referência central para conceitos, componentes e modelos de implantação Zero Trust.</li>
+<li><strong>NIST SP 800-53 Rev. 5 — Security and Privacy Controls for Information Systems and Organizations.</strong> Catálogo de controles, incluindo AC (Access Control), AU (Audit and Accountability), CM (Configuration Management), IA (Identification and Authentication), SI (System and Information Integrity) e SC (System and Communications Protection).</li>
+<li><strong>NIST SP 800-63B — Digital Identity Guidelines: Authentication and Authenticator Management.</strong> Referência para autenticadores e autenticação digital; consultar a revisão vigente.</li>
+<li><strong>NIST SP 800-40 Rev. 4 — Guide to Enterprise Patch Management Planning.</strong> Planejamento e governança de gestão de patches.</li>
+<li><strong>NIST SP 800-128 — Guide for Security-Focused Configuration Management of Information Systems.</strong> Gestão de configuração orientada à segurança.</li>
+<li><strong>CIS Critical Security Controls v8/v8.1.</strong> Controles priorizados de cibersegurança, incluindo inventário, configuração segura, gestão de vulnerabilidades, controle de acesso e defesa contra malware.</li>
+<li><strong>CIS Benchmarks.</strong> Recomendações técnicas de hardening por sistema e produto.</li>
+<li><strong>ISO/IEC 27001:2022 e ISO/IEC 27002:2022.</strong> Sistema de gestão e catálogo de controles de segurança da informação.</li>
+<li><strong>MITRE ATT&amp;CK.</strong> Base de conhecimento de táticas e técnicas adversárias, útil para construir casos de detecção e validar telemetria.</li>
+<li><strong>Microsoft Security Baselines.</strong> Referências de configuração segura para Windows e produtos Microsoft.</li>
+</ol></div><div class="sub" id="s12-2"><h3>Documentação de fabricantes</h3><ul>
+<li><strong>Microsoft Learn — Microsoft Defender for Endpoint:</strong> onboarding, EDR, investigação, resposta e gestão de vulnerabilidades.</li>
+<li><strong>Microsoft Learn — Windows Security:</strong> BitLocker, Defender Antivirus, ASR, SmartScreen, VBS, Credential Guard, Windows Hello for Business e Windows LAPS.</li>
+<li><strong>Microsoft Learn — System Center Operations Manager:</strong> agentes, management packs, monitores, regras e alertas.</li>
+<li><strong>Red Hat Product Documentation — Red Hat Enterprise Linux:</strong> SELinux, firewalld, audit, crypto-policies, OpenSCAP e gestão de pacotes.</li>
+<li><strong>Red Hat Satellite Documentation:</strong> content management, errata, host management, lifecycle environments e remote execution.</li>
+<li><strong>Red Hat Insights Documentation:</strong> Advisor, Vulnerability, Compliance e remediação, conforme serviços disponíveis.</li>
+<li><strong>Ansible Documentation:</strong> playbooks, roles, inventory, privilege escalation, Vault e execução.</li>
+<li><strong>Puppet Documentation:</strong> manifests, resources, catalog, agents e reports.</li>
+<li><strong>CISA — Known Exploited Vulnerabilities Catalog:</strong> priorização de vulnerabilidades conhecidamente exploradas.</li>
+<li><strong>CISA — Zero Trust Maturity Model:</strong> evolução de maturidade em pilares de identidade, dispositivos, redes, aplicações/workloads e dados.</li>
+</ul></div><div class="sub" id="s12-3"><h3>Como usar as referências</h3><ul>
+<li>Para <strong>definição de Zero Trust</strong>, comece pelo NIST SP 800-207.</li>
+<li>Para <strong>controles e auditoria</strong>, use NIST SP 800-53 e ISO/IEC 27002.</li>
+<li>Para <strong>hardening</strong>, use CIS Benchmarks, Microsoft Security Baselines e documentação RHEL.</li>
+<li>Para <strong>patch management</strong>, use NIST SP 800-40, boletins do fabricante e CISA KEV.</li>
+<li>Para <strong>detecção</strong>, relacione casos de uso ao MITRE ATT&amp;CK e valide se logs/telemetria realmente permitem observá-los.</li>
+<li>Para <strong>execução operacional</strong>, use documentação da versão efetivamente implantada de Satellite, Insights, Ansible, Puppet, MDE e SCOM.</li>
+</ul></div></section>
+<section class="sec" id="s13"><header><h2><span class="num">13</span>Síntese final</h2></header><p>A implementação madura desses tópicos depende de cinco capacidades articuladas:</p>
+<ol type="1">
+<li><strong>Identidade confiável e acesso contextual:</strong> verificar explicitamente, aplicar privilégio mínimo e reavaliar risco.</li>
+<li><strong>Sistemas endurecidos:</strong> manter baselines adequados, serviços mínimos, controles nativos e configuração consistente.</li>
+<li><strong>Correção contínua:</strong> descobrir, priorizar, testar, implantar e validar patches com base no risco.</li>
+<li><strong>Auditoria e resposta:</strong> registrar ações relevantes, monitorar desvios e conter incidentes com evidências.</li>
+<li><strong>Proteção de credenciais e dados:</strong> reduzir roubo de identidade, limitar movimentação de dados e garantir recuperação.</li>
+</ol>
+<p>A ferramenta correta é aquela que implementa uma parte claramente definida do processo e produz evidência verificável. A maturidade não se mede pelo número de produtos instalados, mas pela capacidade de conhecer os ativos, aplicar políticas coerentes, detectar desvios, corrigir riscos e demonstrar que os controles funcionam.</p></section>
+</main></div>
+<style>
+.dg{margin:22px 0;padding:16px;background:var(--surf);border:1px solid var(--line);border-radius:12px}
+.dg figcaption{font:700 16px/1.3 var(--disp);margin-bottom:12px}.note{font-size:13px;color:var(--mut);margin:8px 0}
+.flow{display:flex;align-items:stretch;gap:6px;margin:10px 0}.flow.v{flex-direction:column;align-items:center}
+.nd{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:8px;font-size:14px;font-weight:600;line-height:1.3;background:var(--surf)}
+.flow.v .nd{flex:none;width:min(100%,380px)}.nd small,.box small{font-weight:400;font-size:12px;color:var(--mut);display:block}
+.nd.acc{border-color:var(--acc);background:var(--accbg)}.good{background:var(--good)!important}.warn{background:var(--warn)!important}.bad{background:var(--bad)!important}
+.ar{font-style:normal;align-self:center;display:flex;flex-direction:column;align-items:center;color:var(--acc);font-size:18px}.ar::after{content:"→"}.ar.both::after{content:"⇄"}.flow.v .ar::after{content:"↓"}
+.ar em{font:500 11px var(--mono);font-style:normal;color:var(--mut);max-width:96px;text-align:center;line-height:1.25}.flow.v .ar em{max-width:none}
+.down{text-align:center;color:var(--acc);font:500 12px var(--mono);margin:4px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0;text-align:center}.cols.c3{grid-template-columns:repeat(3,1fr)}.cols.c4{grid-template-columns:repeat(4,1fr)}
+.box{border:1.5px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:14px;line-height:1.3;min-width:0}.box.alt{align-self:stretch;display:flex;flex-direction:column;justify-content:center}.acc2{border-color:var(--acc);background:var(--accbg)}.acc2 .box{background:var(--surf)}
+.dg .box>.cols:first-of-type{grid-template-columns:1fr 3fr}.dg .box .box .cols{grid-template-columns:repeat(4,1fr)!important}
+.net{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border:2px dashed var(--line);border-radius:8px;width:100%}.net span{padding:8px 4px;border-radius:6px;font-size:13px;border:1px solid var(--line);color:var(--mut)}.net.open span,.net span.on{background:var(--accbg);color:var(--ink);border-color:var(--acc);font-weight:600}
+.cycle{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;counter-reset:c}.cycle li{counter-increment:c;border:1.5px solid var(--acc);border-radius:8px;padding:8px 10px;line-height:1.3}.cycle li::before{content:counter(c);font:500 12px var(--mono);color:var(--acc);display:block}.cycle small,.ladder small{display:block;color:var(--mut);font-size:12px}.loop{text-align:right;font:500 12px var(--mono);color:var(--acc);margin-top:8px}
+.ladder{list-style:none;padding:0;margin:0}.ladder li{border:1.5px solid var(--line);border-left:5px solid var(--acc);border-radius:6px;padding:8px 12px;margin:0 0 6px}.ladder li:nth-child(2){margin-left:5%}.ladder li:nth-child(3){margin-left:10%}.ladder li:nth-child(4){margin-left:15%;background:var(--good)}
+.sources{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.sources span{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+.plane{display:flex;gap:6px}
+.models{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.models div{border:1.5px solid var(--line);border-radius:8px;padding:10px}.models b{display:block;font:700 18px var(--disp);color:var(--acc)}.models q{font-size:14px}
+.matrix{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;font-size:13px;line-height:1.35}.matrix b{align-self:center;font-size:12px}.matrix div{padding:10px;border-radius:8px}
+.layer>small{display:block;text-align:center;font:500 11px var(--mono);color:var(--mut);margin-bottom:3px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.gate{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:12px;align-items:center}.gate.two{grid-template-columns:1fr 1fr}
+.inputs{display:flex;flex-direction:column;gap:6px}
+.sw{display:flex;gap:10px;align-items:center;text-align:left;font:14px/1.3 var(--body);color:var(--ink);background:var(--surf);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+.sw::before{content:"0";font:500 13px var(--mono);min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--line)}
+.sw[aria-pressed="true"]{border-color:var(--acc);background:var(--accbg)}.sw[aria-pressed="true"]::before{content:"1";background:var(--acc);color:var(--surf)}
+.sw.neg[aria-pressed="true"]{border-color:var(--peg);background:var(--bad)}.sw.neg[aria-pressed="true"]::before{background:var(--peg)}
+.and{display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;height:72px;border:2px solid var(--acc);border-radius:8px 36px 36px 8px;font:800 22px var(--disp)}.and small{font:400 10px var(--body);color:var(--mut)}
+.result{border-radius:10px;padding:14px;border:1.5px solid var(--line);font-size:14px}.result strong{display:block;font:800 20px/1.2 var(--disp);margin-bottom:6px}.result ul{margin:6px 0;padding-left:18px}
+.expr{display:block;margin-top:12px;padding:8px 10px;white-space:normal;line-height:1.7}
+.ck-top,.quizbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0;font:500 13px var(--mono)}
+.meter{flex:1 1 140px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--acc)}
+.checks{list-style:none;padding:0}.checks li{margin:0 0 4px}.checks label{display:flex;gap:10px;padding:8px 10px;background:var(--surf);border:1px solid var(--line);border-radius:8px;cursor:pointer}.checks input{width:18px;height:18px;flex:none;margin-top:4px;accent-color:var(--acc)}.checks input:checked+span{color:var(--mut);text-decoration:line-through}.ckn{font:500 12px var(--mono);color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.card{background:var(--surf);border:1px solid var(--line);border-top:4px solid var(--peg);border-radius:8px;padding:12px}.card.ok-st{border-top-color:var(--ex)}.card.bad-st{border-top-color:var(--nc);background:var(--ncbg)}
+.qn{font:500 12px var(--mono);color:var(--mut)}.claim{font-weight:600;margin:4px 0 10px}.self{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:640px){.flow:not(.v),.plane{flex-direction:column;align-items:center}.flow:not(.v) .nd,.plane .nd{flex:none;width:100%}.flow:not(.v) .ar::after,.plane .ar::after{content:"↓"}.flow:not(.v) .ar.both::after{content:"⇅"}.flow:not(.v) .ar em{max-width:none}
+.gate,.gate.two{grid-template-columns:1fr}.and{justify-self:center;width:72px;height:52px;border-radius:8px 8px 36px 36px}.cols.c3,.cols.c4,.dg .box>.cols:first-of-type{grid-template-columns:1fr}.dg .box .box .cols{grid-template-columns:1fr 1fr!important}.cols.branch{grid-template-columns:1fr 1fr}.dg{padding:12px}.matrix{font-size:12px}}
+@media print{nav,.bar{display:none}.wrap{display:block}}
+</style>
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SC={
+ adm:{n:'Console administrativo',c:[['mfa','MFA resistente a phishing'],['conf','Dispositivo em conformidade'],['role','Função autorizada'],['orig','Origem compatível'],['jit','Elevação temporária ativa']],extra:['vpn','Conectado à VPN (não entra na regra)'],v:'PERMITIR CONSOLE'},
+ read:{n:'Ler relatório',c:[['auth','Identidade autenticada']],extra:['pers','Dispositivo pessoal (não impede leitura)'],v:'PERMITIR LEITURA'},
+ exp:{n:'Exportar relatório',c:[['auth','Identidade autenticada'],['corp','Dispositivo corporativo gerenciado'],['mfaf','MFA forte']],v:'PERMITIR EXPORTAÇÃO'},
+ prod:{n:'Administrar produção',c:[['auth','Identidade autenticada'],['paw','Estação privilegiada'],['sess','Sessão aprovada']],v:'PERMITIR ADMINISTRAÇÃO'}};
+const RK=[['kev','Exploração ativa / conhecida'],['net','Exposto à internet ou rede não confiável'],['use','Componente vulnerável está em uso'],['crit','Ativo ou serviço crítico'],['comp','Há controles compensatórios']];
+let st={sc:'adm',sim:{mfa:1,conf:1,role:1,orig:1,jit:0,vpn:1,auth:1,pers:1,corp:0,mfaf:0,paw:0,sess:0,edr:0},risk:{kev:1,net:1,use:1,crit:1,comp:0},q:{},open:{},only:false,search:''};
+function sw(id,label,on,neg){return `<button type="button" class="sw${neg?' neg':''}" data-k="${id}" aria-pressed="${!!on}">${label}</button>`}
+function sim(){
+ const s=SC[st.sc],v=st.sim;
+ $('#simsc').innerHTML=Object.entries(SC).map(([k,x])=>`<button type="button" class="btn" data-sc="${k}" aria-pressed="${k===st.sc}">${x.n}</button>`).join('');
+ $('#siminputs').innerHTML=s.c.map(([k,l])=>sw(k,l,v[k])).join('')+(s.extra?sw(s.extra[0],s.extra[1],v[s.extra[0]]):'')+sw('edr','Alerta do EDR: dispositivo comprometido',v.edr,1);
+ const miss=s.c.filter(([k])=>!v[k]),r=$('#simres');
+ if(v.edr){r.className='result bad';r.innerHTML='<strong>BLOQUEAR / REVOGAR</strong>O alerta se sobrepõe às demais condições: tokens revogados e investigação pelo SOC.'}
+ else if(miss.length){r.className='result warn';r.innerHTML='<strong>NÃO PERMITIR</strong>Falta:<ul>'+miss.map(m=>'<li>'+m[1]+'</li>').join('')+'</ul>'}
+ else{r.className='result good';r.innerHTML=`<strong>${s.v}</strong>Todas as condições atendidas e nenhum alerta. A avaliação continua durante a sessão.`}
+ $('#simexpr').textContent=s.v+' = '+s.c.map(c=>c[1]).join(' E ')+' E NÃO(alerta do EDR)';
+}
+function risk(){
+ const v=st.risk;$('#riskinputs').innerHTML=RK.map(([k,l])=>sw(k,l,v[k])).join('');
+ let lv,why;
+ if(!v.use){lv=0;why='Confirme a aplicabilidade: o componente não está em uso. Registre a análise e acompanhe, pois ele pode ser reativado.'}
+ else{if(v.kev&&(v.net||v.crit))lv=3;else if(v.kev||(v.net&&v.crit))lv=2;else lv=1;
+  if(v.comp&&lv>1)lv--;
+  why=['','Tratar na janela regular, dentro do prazo definido.','Antecipar a janela e acompanhar de perto.','Agir já: testar rápido, implantar por ondas e aplicar mitigação enquanto isso.'][lv];
+  if(v.comp)why+=' Controles compensatórios reduzem a pressa, mas não corrigem a falha.'}
+ const r=$('#riskres');r.className='result '+['','good','warn','bad'][lv];
+ r.innerHTML=`<strong>${['Verificar aplicabilidade','Planejada','Alta','Urgente'][lv]}</strong>${why}`;
+}
+function quiz(){
+ let ok=0,bad=0;
+ $$('.card').forEach(c=>{const id=c.dataset.q,s=st.q[id],o=!!st.open[id];ok+=s===1;bad+=s===2;
+  c.classList.toggle('ok-st',s===1);c.classList.toggle('bad-st',s===2);
+  c.querySelector('.ans').hidden=!o;const b=c.querySelector('.reveal');b.setAttribute('aria-expanded',o);b.textContent=o?'Ocultar correção':'Ver correção';
+  c.querySelector('.ok').setAttribute('aria-pressed',s===1);c.querySelector('.bad').setAttribute('aria-pressed',s===2);
+  c.hidden=st.only&&s!==2});
+ $('#qscore').textContent=`Sabia: ${ok} · Rever: ${bad} · Faltam: ${24-ok-bad}`;$('#qfilter').setAttribute('aria-pressed',st.only);
+}
+function checks(){
+ const a=$$('.ck'),n=a.filter(c=>c.checked).length;$('#ckall').textContent=n+' de '+a.length;$('#ckbar').style.width=100*n/a.length+'%';
+ $$('#s11 .sub').forEach(s=>{const c=[...s.querySelectorAll('.ck')];s.querySelector('.ckn').textContent=c.filter(x=>x.checked).length+'/'+c.length});
+ store.set('zt-checks',a.filter(c=>c.checked).map(c=>c.id));
+}
+const units=$$('.sec').flatMap(s=>{const t=s.querySelector('h2').lastChild.textContent;const subs=[...s.querySelectorAll('.sub')];return subs.length?subs.map(u=>({id:u.id,t:u.querySelector('h3').firstChild.textContent,p:t,x:u.textContent})):[{id:s.id,t,p:'Seção',x:s.textContent}]});
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function search(){
+ const q=norm($('#q').value.trim()),h=$('#hits');
+ if(q.length<2){h.hidden=true;return}
+ const f=units.filter(u=>norm(u.x).includes(q));
+ h.innerHTML=f.length?f.map(u=>`<a href="#${u.id}"><small>${u.p}</small>${u.t}</a>`).join(''):'<a>Nada encontrado. Tente um termo mais curto.</a>';h.hidden=false;
+}
+function setrev(on){document.body.classList.toggle('review',on);$('#trev').setAttribute('aria-pressed',on)}
+function menu(o){$('#nav').classList.toggle('open',o);$('#menu').setAttribute('aria-expanded',o)}
+function barh(){document.documentElement.style.setProperty('--barh',$('.bar').offsetHeight+'px')}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,a');
+ if(!e.target.closest('.search'))$('#hits').hidden=true;
+ if(!e.target.closest('nav,#menu'))menu(false);
+ if(!t)return;
+ if(t.tagName==='A'){const h=t.getAttribute('href')||'';if(h[0]==='#'){menu(false);$('#hits').hidden=true;const el=document.getElementById(h.slice(1));if(el&&el.offsetParent===null)setrev(false)}return}
+ const c=t.closest('.card');
+ if(t.id==='menu')menu(!$('#nav').classList.contains('open'));
+ else if(t.id==='tmark'){const off=document.body.classList.toggle('nomark');t.setAttribute('aria-pressed',!off)}
+ else if(t.id==='trev')setrev(!document.body.classList.contains('review'));
+ else if(t.dataset.sc){st.sc=t.dataset.sc;sim()}
+ else if(t.dataset.preset){st.risk=t.dataset.preset==='a'?{kev:1,net:1,use:1,crit:1,comp:0}:{kev:0,net:0,use:0,crit:0,comp:0};risk()}
+ else if(t.dataset.k){const inR=!!t.closest('#risk'),o=inR?st.risk:st.sim,k=t.dataset.k;o[k]=o[k]?0:1;inR?risk():sim();(inR?$('#risk'):$('#sim')).querySelector(`[data-k="${k}"]`).focus()}
+ else if(t.id==='qfilter'){st.only=!st.only;quiz()}
+ else if(t.id==='qreset'){st.q={};st.open={};st.only=false;quiz();store.set('zt-quiz',st.q)}
+ else if(c){const id=c.dataset.q;if(t.classList.contains('reveal'))st.open[id]=!st.open[id];else{st.q[id]=t.classList.contains('ok')?1:2;store.set('zt-quiz',st.q)}quiz()}
+ else if(t.id==='ckreset'){$$('.ck').forEach(x=>x.checked=false);checks()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);$('#hits').hidden=true}});
+$('#q').addEventListener('input',search);$('#q').addEventListener('focus',search);
+document.addEventListener('change',e=>{if(e.target.classList.contains('ck'))checks()});
+let tick=false;
+function spy(){tick=false;const d=document.documentElement;$('#prog').style.width=100*scrollY/Math.max(1,d.scrollHeight-innerHeight)+'%';
+ let cur=null;for(const el of $$('.sec,.sub')){if(el.offsetParent&&el.getBoundingClientRect().top<140)cur=el}
+ $$('.toc a').forEach(a=>a.classList.toggle('on',!!cur&&a.hash==='#'+cur.id));
+ const sec=cur&&cur.closest('.sec');$$('.toc>li').forEach(li=>li.classList.toggle('open',!!sec&&li.firstElementChild.hash==='#'+sec.id))}
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(spy)}},{passive:true});
+addEventListener('resize',barh);
+function start(d){
+ const saved=store.get('zt-checks',[]);saved.forEach(i=>{const e=document.getElementById(i);if(e)e.checked=true});
+ st.q=store.get('zt-quiz',{});
+ if(d&&d.st){st=Object.assign(st,d.st);$('#q').value=st.search||'';setrev(!!d.rev)}
+ sim();risk();quiz();checks();barh();spy();
+}
+window.claude?.hot?.snapshot(()=>({st:Object.assign(st,{search:$('#q').value}),rev:document.body.classList.contains('review')}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+})();
+</script>
+</body>
+</html>
