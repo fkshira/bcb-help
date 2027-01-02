@@ -120,7 +120,7 @@ c) Precisão e suficiência
 
 A justificativa deve ser suficientemente completa para que o candidato compreenda o erro sem precisar consultar imediatamente o documento original.
 
-7. Esquema obrigatório do JSON
+6. Esquema obrigatório do JSON
 
 O resultado deve ser um array JSON contendo os objetos das questões.
 
